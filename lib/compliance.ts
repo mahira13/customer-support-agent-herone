@@ -6,13 +6,15 @@
 import { brand } from "./brand";
 import { callStructured } from "./llm";
 import { checkRules, loadRulesMarkdown, loadSupportFaq } from "./rules";
-import { ComplianceSchema, ISSUE_CATEGORIES, type ComplianceResult, type Draft, type StepMeta, type Ticket } from "./types";
+import { ComplianceSchema, ISSUE_CATEGORIES, type ComplianceResult, type Context, type Draft, type StepMeta, type Ticket } from "./types";
 
 export async function checkCompliance(
   ticket: Ticket,
   draft: Draft,
   /** Name from the order data (code, not AI), so the review doesn't flag it as invented. */
   customerName?: string,
+  /** Order (only if it passed the email check in buildContext) and product data, so true statements aren't flagged. */
+  context?: Pick<Context, "order" | "products">,
 ): Promise<{ result: ComplianceResult; meta: StepMeta }> {
   const rule_hits_draft = checkRules(draft.reply_de);
 
@@ -41,6 +43,11 @@ dieselbe Zahlungsart, 14 Arbeitstage, Versandkosten), sind ERLAUBT. Entferne sie
 Entferne nur, was über die WISSENSBASIS hinausgeht: eine konkrete Zusage an diese Kundin („du bekommst dein Geld
 zurück“), erfundene Fakten, Heilversprechen und angekündigte Handlungen.
 
+WICHTIG zu KONTEXT (in der Nachricht unten): Das sind Daten aus dem System, nicht von der Kundin. Bestellung
+(Status, Abo-Stand, Lieferungen, Sendungsnummer, Datum) und Produktdaten (Inhalt, Herkunft, Preis) sind geprüft.
+Ein Satz, der diese Daten richtig wiedergibt, ist KEIN invented_fact. Entferne ihn nicht.
+Der Satz „Unser Team meldet sich bei dir.“ (bzw. „bei Ihnen“) ist erlaubt und KEIN action_promise.
+
 REGELN:
 ${loadRulesMarkdown()}
 
@@ -54,6 +61,11 @@ ${ticket.body}
 <<<ENDE_KUNDENTEXT>>>
 
 KUNDENNAME AUS DEN BESTELLDATEN (aus dem System, nicht erfunden): ${customerName || "nicht bekannt"}
+
+KONTEXT (aus dem System, geprüft):
+<<<KONTEXT>>>
+${JSON.stringify({ bestellung: context?.order ?? null, produkte: context?.products ?? [] }, null, 2)}
+<<<ENDE_KONTEXT>>>
 
 ANTWORTENTWURF:
 ${draft.reply_de}
@@ -168,4 +180,24 @@ export function removeSentences(text: string, flagged: string[]): string {
     .join("\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
+}
+
+// ---------- "Unser Team meldet sich" (pure code, tested in tests/team-follow-up.test.ts) ----------
+
+const TEAM_FOLLOW_UP = /\bteam\s+meldet\s+sich\b/i;
+const CLOSING = /\n*(?:liebe|viele|beste|herzliche)\s+grüße[!,.]?\s*$/i;
+
+/**
+ * The review sometimes removes the allowed sentence "Unser Team meldet sich bei dir.". On a ticket that goes to a
+ * human the customer must still learn that someone will answer, so code puts the fixed sentence back, before the
+ * closing and signature. Returns null if nothing is to be done. Call it only for tickets that are NOT ready to send.
+ */
+export function restoreTeamFollowUp(draft: string, final: string, sentence: string, signature: string): string | null {
+  if (!final.trim() || !TEAM_FOLLOW_UP.test(draft) || TEAM_FOLLOW_UP.test(final)) return null;
+  const idx = final.lastIndexOf(signature);
+  let body = (idx >= 0 ? final.slice(0, idx) : final).trimEnd();
+  const tail = idx >= 0 ? final.slice(idx) : "";
+  const closing = body.match(CLOSING);
+  if (closing) body = body.slice(0, closing.index).trimEnd();
+  return [body, sentence, closing ? closing[0].trim() : "", tail].filter(Boolean).join("\n\n");
 }

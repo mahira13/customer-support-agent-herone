@@ -140,6 +140,8 @@ export type ComplianceResult = {
   final_reply_de: string;
   /** True when the AI review added or reworded text and code fell back to deleting sentences. */
   remove_only_fallback?: boolean;
+  /** Code put "Unser Team meldet sich bei dir." back after the review removed it (only on tickets for a human). */
+  team_follow_up_restored?: boolean;
 };
 
 // ---------- Final result ----------

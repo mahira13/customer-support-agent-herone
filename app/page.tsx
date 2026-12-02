@@ -397,7 +397,7 @@ function TryTab({ data, onSent }: { data: InboxData; onSent: () => void }) {
 }
 
 function ResultsTab({ runs }: { runs: TestRun[] }) {
-  const slots = [runs[0], runs[1]]; // run 1 vs run 2
+  const slots = runs.length ? runs : [undefined];
   const ids = runs[0]?.rows.map((r) => r.id) ?? [];
   return (
     <div className="results">
@@ -409,7 +409,7 @@ function ResultsTab({ runs }: { runs: TestRun[] }) {
               <>
                 <div className="big">{Math.round(run.summary.accuracy * 100)} %</div>
                 <div>{run.summary.correct} von {run.summary.tickets} richtig geroutet</div>
-                <div>Sendefertig ohne Mensch: <strong>{run.summary.ready_to_send} von {run.summary.tickets}</strong> <span className="muted">({run.summary.ready_to_send_automation} von {run.summary.automation_tickets} Automatisierungs-Tickets)</span></div>
+                <div>Sendefertig ohne Mensch: <strong>{run.summary.ready_to_send_automation} von {run.summary.automation_tickets}</strong> <span className="muted">Automatisierungs-Tickets</span></div>
                 <div className="muted">Ø {run.summary.avg_seconds.toFixed(1)} s pro Ticket · {run.summary.model}</div>
               </>
             ) : (
@@ -423,18 +423,18 @@ function ResultsTab({ runs }: { runs: TestRun[] }) {
         <div className="card">
           <table>
             <thead>
-              <tr><th>Ticket</th><th>Thema</th><th>Erwartet</th><th>Lauf 1</th><th>Lauf 2</th></tr>
+              <tr><th>Ticket</th><th>Thema</th><th>Erwartet</th>{runs.map((_, i) => <th key={i}>Lauf {i + 1}</th>)}</tr>
             </thead>
             <tbody>
               {ids.map((id) => {
-                const a = runs[0]?.rows.find((r) => r.id === id);
-                const b = runs[1]?.rows.find((r) => r.id === id);
+                const cells = runs.map((run) => run.rows.find((r) => r.id === id));
+                const a = cells[0];
                 return (
                   <tr key={id}>
                     <td>{id}</td>
-                    <td>{a?.topic}</td>
+                    <td>{a?.topic}{a?.note && <div className="muted small">{a.note}</div>}</td>
                     <td><RouteChip route={a?.expected} small /></td>
-                    {[a, b].map((r, i) => (
+                    {cells.map((r, i) => (
                       <td key={i} className={r && !r.ok ? "wrong" : ""}>
                         {r ? <><RouteChip route={r.actual} small /> {r.ok ? "✓" : "✗"} <span className="muted small">{r.secs.toFixed(0)} s{r.ready ? " · sendefertig" : ""}{r.fraud ? " · Betrugsflag" : ""}</span></> : <span className="muted">offen</span>}
                       </td>

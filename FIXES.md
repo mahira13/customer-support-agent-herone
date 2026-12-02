@@ -133,3 +133,45 @@ code rules win on purpose.
 **Decision:** Left as it is. The rule errs on the safe side (a human looks at it), and a narrower rule could let real
 data requests through. Documented in `tests/herone_tickets.json` (`known_false_alarm`) and in a test that checks the
 false alarm is still there, so a change to it is a conscious one.
+
+## 9. The review removed true statements from order and product data (run 2, H-03, H-06)
+
+**Problem:** In run 2 the review deleted "Dein Abo ist aktuell aktiv" (H-03, it is in the order data) and "hergestellt
+in Deutschland und der EU" (H-06, it is in the product list) as `invented_fact`. Every deletion puts the ticket on
+"Mensch prüft", so H-03 and H-06 were no longer ready to send (run 1: ready, run 2: not ready).
+
+**Cause:** Since entry 4 the review knew the knowledge base, but not the KONTEXT that the draft was written from. A
+sentence based on order or product data looked invented to it.
+
+**Fix:** `checkCompliance()` (`lib/compliance.ts`) now also gets the context: the order (only the one that passed
+the email check in `buildContext`, so never a foreign order) and the product data. The prompt says that correct
+statements from this data are not `invented_fact` and must not be removed. With a foreign order number the review is
+not called at all (security template, entry 3). Test: `tests/team-follow-up.test.ts`.
+
+## 10. The review removed "Unser Team meldet sich bei dir." (run 2, H-02, H-08)
+
+**Problem:** The rules (entry 4) allow exactly this sentence when a human takes over. The review still removed it as
+`action_promise`. In H-02 the customer was then no longer told that anyone would answer.
+
+**Cause:** The AI applied the new rule against announced actions too broadly. "Allowed" was only written in the
+rules, not checked in code.
+
+**Fix:** Two parts. The review prompt now says explicitly that this sentence is not an `action_promise`. And in code
+(`restoreTeamFollowUp()` in `lib/compliance.ts`, called in `runAgent()`): if the draft had the sentence, the review
+removed it and the ticket goes to a human anyway (`needs_review`), the fixed sentence from `lib/brand.ts`
+(`teamFollowUp`) is put back before the closing and signature. Never on "ready to send" tickets (they answer the
+question themselves), never on blocked ones, never on the security template. This is the only text code may add
+after the review, and it is a fixed sentence, not AI text. `team_follow_up_restored` marks it in the result. Test:
+`tests/team-follow-up.test.ts`.
+
+**Metric changed at the same time:** "ready to send" now counts only the 7 tickets whose expected route is
+Automatisierung. The other 13 must never go out without a human, so counting them in the total only hid the number.
+H-02 and H-07 are marked in `tests/herone_tickets.json` and in the results: "braucht absichtlich einen Menschen,
+Fakt nicht öffentlich" (entry 5).
+
+**Result (run 3, `tests/results/run3.json`):** ready to send 4/7 Automatisierung tickets (run 1: 3/7, run 2: 2/7).
+H-03 and H-06 are ready again, H-05 stays ready. The 3 that are not: H-04 (known false alarm, entry 8) and H-02,
+H-07 (fact not public, on purpose). So every Automatisierung ticket that can go out without a human did. In H-09 the
+review removed "Unser Team meldet sich bei dir und prüft die Möglichkeit, die nächste Abbuchung zu stoppen" (an
+announced action) and code put back only the fixed sentence. Routing 19/20 as before, no final reply with a
+word-list hit, 25.2 s average (max. 42.8 s).

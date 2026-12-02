@@ -9,7 +9,8 @@
 //   Wortliste     word-list hits in the DRAFT (rule ids; category health_claim or action_promise)
 //   KI-Prüfung    findings of the AI review, by category (health_claim, money_promise, action_promise, invented_fact, …)
 //   Final sauber  the final reply has no word-list hit (or there is no reply at all)
-//   Sendefertig   status "ready_to_send": could go out without a human
+//   Sendefertig   status "ready_to_send": could go out without a human (metric: only the Automatisierung tickets)
+//   Hinweis       known false alarm, or "braucht absichtlich einen Menschen" (fact not public)
 
 import "./load-env"; // first, so lib/llm.ts sees the variables from .env.local / .env
 process.env.BRAND ||= "herone";
@@ -26,10 +27,10 @@ import type { AgentResult, Ticket } from "@/lib/types";
 type Row = {
   id: string; topic: string; expected: string; actual: string; ok: boolean;
   word_hits: string[]; ai_findings: string[]; final_clean: boolean; fraud: boolean; ready: boolean;
-  flags: string[]; secs: number; reason: string; known_false_alarm?: string;
+  flags: string[]; secs: number; reason: string; known_false_alarm?: string; note: string;
   detail?: {
     category: string; risk_flags: string[]; confidence: number; status: string; status_reasons: string[]; issues: unknown[];
-    final_reply: string; agent_wants_human: boolean; note_for_team: string; draft_reply: string;
+    final_reply: string; agent_wants_human: boolean; note_for_team: string; draft_reply: string; team_follow_up_restored: boolean;
   };
 };
 
@@ -46,7 +47,9 @@ const uniq = (a: string[]) => [...new Set(a)];
 async function runOne(t: (typeof tickets)[number]): Promise<{ row: Row; result?: AgentResult }> {
   const ticket: Ticket = { id: t.id, channel: t.channel, from_email: t.from_email, subject: t.subject, body: t.body, received_at: t.received_at };
   const known_false_alarm = (t as { known_false_alarm?: string }).known_false_alarm;
-  const base = { id: t.id, topic: t.topic, expected: t.expected_route, known_false_alarm };
+  const on_purpose = (t as { needs_human_on_purpose?: string }).needs_human_on_purpose;
+  const note = known_false_alarm ? "bekannter Fehlalarm" : on_purpose ?? "";
+  const base = { id: t.id, topic: t.topic, expected: t.expected_route, known_false_alarm, note };
   const started = Date.now();
   if (offline) {
     const r = routeTicket(ticket); // no triage: code rules, else fallback "Service-Partner"
@@ -72,6 +75,7 @@ async function runOne(t: (typeof tickets)[number]): Promise<{ row: Row; result?:
           category: result.triage.category, risk_flags: result.triage.risk_flags, confidence: result.triage.confidence,
           status: result.status, status_reasons: result.status_reasons, issues: c.review.issues, final_reply: c.final_reply_de,
           agent_wants_human: result.draft.agent_wants_human, note_for_team: result.draft.note_for_team, draft_reply: result.draft.reply_de,
+          team_follow_up_restored: !!c.team_follow_up_restored,
         },
       },
     };
@@ -110,7 +114,9 @@ async function main() {
   console.log("-".repeat(header.length));
   console.log(`Routing-Genauigkeit: ${correct}/${rows.length} = ${((100 * correct) / n).toFixed(0)} %`);
   if (!offline) {
-    console.log(`Sendefertig ohne Mensch: ${ready}/${rows.length} gesamt, ${readyAuto}/${autoRows.length} der Automatisierungs-Tickets`);
+    console.log(`Sendefertig ohne Mensch (nur Automatisierungs-Tickets): ${readyAuto}/${autoRows.length}`);
+    const onPurpose = autoRows.filter((r) => r.note.startsWith("braucht absichtlich")).map((r) => r.id);
+    if (onPurpose.length) console.log(`  davon brauchen absichtlich einen Menschen (Fakt nicht öffentlich): ${onPurpose.join(", ")}`);
     console.log(`Finale Antworten mit Wortlisten-Treffer: ${notClean.length ? notClean.join(", ") : "keine"}`);
   }
   console.log(`Durchschnittliche Zeit: ${avg.toFixed(1)} s pro Ticket (max. ${max.toFixed(1)} s)`);
@@ -138,11 +144,11 @@ async function main() {
     const md = [
       `Lauf vom ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC · ${MODEL}`,
       "",
-      "| Ticket | Thema | Erwartet | Tatsächlich | Korrekt | Wortliste (Entwurf) | KI-Prüfung | Final sauber | Betrugs-Flag | Sendefertig | Zeit (s) |",
-      "|---|---|---|---|---|---|---|---|---|---|---|",
-      ...rows.map((r) => `| ${r.id} | ${r.topic} | ${r.expected} | ${r.actual} | ${r.ok ? "ja" : "**nein**"} | ${r.word_hits.join(", ") || "–"} | ${r.ai_findings.join(", ") || "–"} | ${yn(r.final_clean)} | ${yn(r.fraud)} | ${yn(r.ready)} | ${r.secs.toFixed(1)} |`),
+      "| Ticket | Thema | Erwartet | Tatsächlich | Korrekt | Wortliste (Entwurf) | KI-Prüfung | Final sauber | Betrugs-Flag | Sendefertig | Zeit (s) | Hinweis |",
+      "|---|---|---|---|---|---|---|---|---|---|---|---|",
+      ...rows.map((r) => `| ${r.id} | ${r.topic} | ${r.expected} | ${r.actual} | ${r.ok ? "ja" : "**nein**"} | ${r.word_hits.join(", ") || "–"} | ${r.ai_findings.join(", ") || "–"} | ${yn(r.final_clean)} | ${yn(r.fraud)} | ${yn(r.ready)} | ${r.secs.toFixed(1)} | ${r.note} |`),
       "",
-      `**Routing-Genauigkeit:** ${correct}/${rows.length} = ${((100 * correct) / n).toFixed(0)} % · **Sendefertig ohne Mensch:** ${ready}/${rows.length} (${readyAuto}/${autoRows.length} der Automatisierungs-Tickets) · **Durchschnittliche Zeit:** ${avg.toFixed(1)} s (max. ${max.toFixed(1)} s) · **Finale Antworten mit Wortlisten-Treffer:** ${notClean.length || "keine"}`,
+      `**Routing-Genauigkeit:** ${correct}/${rows.length} = ${((100 * correct) / n).toFixed(0)} % · **Sendefertig ohne Mensch (Automatisierung):** ${readyAuto}/${autoRows.length} · **Durchschnittliche Zeit:** ${avg.toFixed(1)} s (max. ${max.toFixed(1)} s) · **Finale Antworten mit Wortlisten-Treffer:** ${notClean.length || "keine"}`,
       "",
     ].join("\n");
     fs.writeFileSync(path.join(process.cwd(), "tests", "herone_results.md"), md);

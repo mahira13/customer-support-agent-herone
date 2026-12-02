@@ -6,7 +6,8 @@
     "body": "Hi, ich habe am 24.11. INNER BEAUTY bestellt (#100231). Kannst du mir sagen, wo mein Paket gerade ist? Danke, Lena"
   },
   {
-    "id": "H-02", "topic": "Lieferstatus", "expected_route": "Automatisierung",
+    "id": "H-02", "needs_human_on_purpose": "braucht absichtlich einen Menschen, Fakt nicht öffentlich",
+    "topic": "Lieferstatus", "expected_route": "Automatisierung",
     "channel": "email", "from_email": "mira.s@example.com", "received_at": "2026-12-01T08:25:00+01:00",
     "subject": "Bestellung noch nicht verschickt?",
     "body": "Hallo, meine Bestellung #100245 (LIQUID KOLLAGEN) ist vom 27.11. und ich habe noch keine Versandmail. Wann wird sie verschickt? Liebe Grüße, Mira"
@@ -37,7 +38,8 @@
     "body": "Hi, ist INNER BEAUTY All in One laktosefrei und ohne Zuckerzusatz? Und wo wird es hergestellt? Danke!"
   },
   {
-    "id": "H-07", "topic": "Rabattcode", "expected_route": "Automatisierung",
+    "id": "H-07", "needs_human_on_purpose": "braucht absichtlich einen Menschen, Fakt nicht öffentlich",
+    "topic": "Rabattcode", "expected_route": "Automatisierung",
     "channel": "email", "from_email": "neu.kundin@example.com", "received_at": "2026-12-01T11:00:00+01:00",
     "subject": "Newsletter-Gutschein",
     "body": "Hallo, ich habe mich für den Newsletter angemeldet. Wo gebe ich den 10-€-Gutschein ein? Und kann ich ihn auch für ein Spar-Abo benutzen?"

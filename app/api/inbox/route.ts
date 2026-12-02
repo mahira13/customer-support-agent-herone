@@ -12,14 +12,14 @@ import { routeTicket } from "@/lib/routing";
 
 export const dynamic = "force-dynamic";
 
-export type TestRunRow = { id: string; topic: string; expected: string; actual: string; ok: boolean; fraud: boolean; ready: boolean; secs: number };
+export type TestRunRow = { id: string; topic: string; expected: string; actual: string; ok: boolean; fraud: boolean; ready: boolean; secs: number; note: string };
 export type TestRun = {
   name: string;
   summary: { model: string; date: string; tickets: number; correct: number; accuracy: number; avg_seconds: number; ready_to_send: number; ready_to_send_automation: number; automation_tickets: number };
   rows: TestRunRow[];
 };
 
-type RawRow = Omit<TestRunRow, "ready"> & { ready?: boolean; detail?: { status?: string } };
+type RawRow = Omit<TestRunRow, "ready" | "note"> & { ready?: boolean; detail?: { status?: string } };
 
 /** tests/results/run1.json, run2.json, … written by `npm run eval -- --out …`. */
 function loadTestRuns(): TestRun[] {
@@ -30,6 +30,13 @@ function loadTestRuns(): TestRun[] {
   } catch {
     return [];
   }
+  // Notes come from the current ticket set, so older runs show them too.
+  const notes = new Map(
+    listTickets().map((t) => {
+      const x = t as { known_false_alarm?: string; needs_human_on_purpose?: string };
+      return [t.id, x.known_false_alarm ? "bekannter Fehlalarm" : x.needs_human_on_purpose ?? ""];
+    }),
+  );
   return files
     .sort((a, b) => Number(a.match(/\d+/)![0]) - Number(b.match(/\d+/)![0]))
     .map((f) => {
@@ -38,6 +45,7 @@ function loadTestRuns(): TestRun[] {
       const rows: TestRunRow[] = (j.rows as RawRow[]).map((r) => ({
         id: r.id, topic: r.topic, expected: r.expected, actual: r.actual, ok: r.ok, fraud: r.fraud, secs: r.secs,
         ready: r.ready ?? r.detail?.status === "ready_to_send",
+        note: notes.get(r.id) ?? "",
       }));
       const auto = rows.filter((r) => r.expected === "Automatisierung");
       const summary = {

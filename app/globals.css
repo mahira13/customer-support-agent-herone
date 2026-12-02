@@ -123,7 +123,7 @@ h4 { margin: 0 0 6px; font-size: 15px; }
 .progress li.done .dot { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
 
 /* Test results */
-.run-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.run-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 16px; }
 @media (max-width: 700px) { .run-cards { grid-template-columns: 1fr; } }
 .run .big { font-size: 40px; font-weight: 700; letter-spacing: -.02em; color: var(--accent); }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }

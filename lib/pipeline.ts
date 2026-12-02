@@ -5,7 +5,7 @@
 
 import { draftReply, triageTicket } from "./agent";
 import { MODEL } from "./llm";
-import { checkCompliance } from "./compliance";
+import { checkCompliance, restoreTeamFollowUp } from "./compliance";
 import { buildContext } from "./data";
 import { routeTicket, type RouteDecision } from "./routing";
 import { brand } from "./brand";
@@ -167,12 +167,21 @@ export async function runAgent(ticket: Ticket, onStep?: OnStep): Promise<AgentRe
       await emit(onStep, "draft", "done", "Entwurf fertig", draft.data);
 
       await emit(onStep, "compliance", "running", "Compliance-Prüfung läuft …");
-      compliance = await checkCompliance(ticket, draft.data, context.order?.customer_name);
+      compliance = await checkCompliance(ticket, draft.data, context.order?.customer_name, context);
       steps.compliance = compliance.meta;
       await emit(onStep, "compliance", "done", complianceLabel(compliance.result), compliance.result);
     }
 
     const decision = { ...decideStatus(triage.data, context, draft.data, compliance.result, routing), routing };
+
+    // A human takes over, but the review removed "Unser Team meldet sich bei dir.": put the fixed sentence back.
+    // Never on "ready to send" (that reply answers the question itself) and never on the security template.
+    if (decision.status === "needs_review" && !security) {
+      const restored = restoreTeamFollowUp(draft.data.reply_de, compliance.result.final_reply_de, brand().teamFollowUp, brand().signature);
+      if (restored) {
+        compliance.result = { ...compliance.result, final_reply_de: restored, rule_hits_final: checkRules(restored), team_follow_up_restored: true };
+      }
+    }
     await emit(onStep, "decision", "done", decisionLabel(decision.status, decision.route_to), decision);
 
     return {
