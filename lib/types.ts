@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { RouteDecision } from "./routing";
 
 // ---------- Mock data (would come from Gorgias / Shopify / ERP in production) ----------
 
@@ -9,6 +10,8 @@ export type Ticket = {
   subject: string;
   body: string;
   received_at: string;
+  /** Test set only: the route a human expects (tests/herone_tickets.json). */
+  expected_route?: string;
 };
 
 export type OrderItem = { sku: string; qty: number; batch: string | null };
@@ -25,11 +28,18 @@ export type Order = {
   /** Shop orders: link from the order confirmation. Amazon orders: null (invoice is in the Amazon account). */
   invoice_url: string | null;
   items: OrderItem[];
+  /** HER ONE only: Spar-Abo state of this order (made-up example data). */
+  subscription?: {
+    status: "active" | "paused" | "cancelled" | string;
+    deliveries_done: number;
+    min_deliveries: number;
+    interval_days: number;
+  } | null;
 };
 
 export type Product = {
   sku: string;
-  brand: "maorika" | "nedura";
+  brand: string;
   name: string;
   type: string;
   usage_note: string;
@@ -46,6 +56,7 @@ export type Batch = {
 
 // ---------- Step 1: triage (AI, structured output) ----------
 
+/** maorika categories. HER ONE has its own list in lib/brand.ts. */
 export const CATEGORIES = [
   "order_status",
   "batch_certificate",
@@ -65,12 +76,13 @@ export const RISK_FLAGS = [
   "child_under_12_months",
   "child",
   "allergy",
+  "skin_reaction",
   "money_request",
 ] as const;
 
 export const TriageSchema = z.object({
-  category: z.enum(CATEGORIES),
-  brand: z.enum(["maorika", "nedura", "unknown"]),
+  category: z.string(), // allowed values per brand: brand().categories
+  brand: z.string(),
   sentiment: z.enum(["positive", "neutral", "frustrated", "angry"]),
   risk_flags: z.array(z.enum(RISK_FLAGS)),
   summary_de: z.string(),
@@ -85,6 +97,8 @@ export type Context = {
   order_found_by: "order_number" | "email" | null;
   products: Product[];
   batch: Batch | null;
+  /** The text names an order of ANOTHER customer (sender email ≠ order email). The order is not attached. */
+  order_owner_mismatch?: boolean;
 };
 
 // ---------- Step 3: draft reply (AI) ----------
@@ -119,6 +133,8 @@ export type ComplianceResult = {
   review: ComplianceReview;
   rule_hits_final: RuleHit[];
   final_reply_de: string;
+  /** True when the AI review added or reworded text and code fell back to deleting sentences. */
+  remove_only_fallback?: boolean;
 };
 
 // ---------- Final result ----------
@@ -136,5 +152,7 @@ export type AgentResult = {
   status: FinalStatus;
   status_reasons: string[];
   route_to: "support" | "support_lead" | "sales";
+  /** Exactly one route with a one-line reason (lib/routing.ts). */
+  routing: RouteDecision;
   meta: { model: string; total_ms: number; steps: Record<string, StepMeta> };
 };

@@ -60,7 +60,7 @@ describe("continueIntake: Schreib-Warteschlange", () => {
     // Writes kept their order, and the ticket was finished last.
     const [ticket] = await store.listRecent(1);
     expect(ticket.steps.map((s) => `${s.step}:${s.state}`)).toEqual([
-      "triage:running", "triage:done", "context:running", "context:done",
+      "triage:running", "triage:done", "routing:done", "context:running", "context:done",
       "draft:running", "draft:done", "compliance:running", "compliance:done", "decision:done",
     ]);
     expect(log[log.length - 1]).toBe("write:finish");

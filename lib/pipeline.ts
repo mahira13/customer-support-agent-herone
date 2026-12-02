@@ -7,11 +7,12 @@ import { draftReply, triageTicket } from "./agent";
 import { MODEL } from "./llm";
 import { checkCompliance } from "./compliance";
 import { buildContext } from "./data";
+import { routeTicket, type RouteDecision } from "./routing";
 import type { AgentResult, ComplianceResult, Context, Draft, FinalStatus, Ticket, Triage } from "./types";
 
 // Progress callback so a caller (the live inbound pipeline) can write each
 // step to the store as it happens, for the live-ticking timeline on the page.
-export type PipelineStep = "triage" | "context" | "draft" | "compliance" | "decision" | "error";
+export type PipelineStep = "triage" | "routing" | "context" | "draft" | "compliance" | "decision" | "error";
 export type StepState = "running" | "done" | "error";
 export type OnStep = (step: PipelineStep, state: StepState, label_de: string, detail?: unknown) => void | Promise<void>;
 
@@ -49,6 +50,7 @@ const HUMAN_FLAGS = new Set([
   "child_under_12_months",
   "child",
   "allergy",
+  "skin_reaction",
   "money_request",
 ]);
 
@@ -57,6 +59,7 @@ export function decideStatus(
   context: Context,
   draft: Draft,
   compliance: ComplianceResult,
+  routing?: RouteDecision,
 ): { status: FinalStatus; reasons: string[]; route_to: AgentResult["route_to"] } {
   const reasons: string[] = [];
 
@@ -74,8 +77,11 @@ export function decideStatus(
   if (triage.category === "b2b_inquiry") reasons.push("Händleranfrage → Vertrieb");
   if (["order_status", "damage_return", "cancellation", "invoice"].includes(triage.category) && !context.order)
     reasons.push("Keine passende Bestellung gefunden");
+  if (context.order_owner_mismatch) reasons.push("Bestellnummer gehört zu einer anderen E-Mail-Adresse – Identität prüfen");
   if (triage.confidence < 0.7) reasons.push(`Unsichere Einordnung (${triage.confidence})`);
   if (draft.agent_wants_human) reasons.push("Agent empfiehlt menschliche Prüfung");
+  // Only the "Automatisierung" route may ever be sent without a human.
+  if (routing && routing.route !== "Automatisierung") reasons.push(`Route ${routing.route}: ${routing.reason}`);
 
   const route_to =
     triage.category === "b2b_inquiry"
@@ -97,6 +103,10 @@ export async function runAgent(ticket: Ticket, onStep?: OnStep): Promise<AgentRe
     steps.triage = triage.meta;
     await emit(onStep, "triage", "done", `Kategorie: ${triage.data.category}`, triage.data);
 
+    // Plain code: hard rules first, then the AI category (lib/routing.ts)
+    const routing = routeTicket(ticket, triage.data);
+    await emit(onStep, "routing", "done", `Route: ${routing.route} – ${routing.reason}`, routing);
+
     await emit(onStep, "context", "running", "Suche Bestellung, Charge und Produkt …");
     const t0 = Date.now();
     const context = buildContext(ticket);
@@ -113,7 +123,7 @@ export async function runAgent(ticket: Ticket, onStep?: OnStep): Promise<AgentRe
     steps.compliance = compliance.meta;
     await emit(onStep, "compliance", "done", complianceLabel(compliance.result), compliance.result);
 
-    const decision = decideStatus(triage.data, context, draft.data, compliance.result);
+    const decision = { ...decideStatus(triage.data, context, draft.data, compliance.result, routing), routing };
     await emit(onStep, "decision", "done", decisionLabel(decision.status, decision.route_to), decision);
 
     return {
@@ -125,6 +135,7 @@ export async function runAgent(ticket: Ticket, onStep?: OnStep): Promise<AgentRe
       status: decision.status,
       status_reasons: decision.reasons,
       route_to: decision.route_to,
+      routing,
       meta: { model: MODEL, total_ms: Date.now() - started, steps },
     };
   } catch (err) {

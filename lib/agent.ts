@@ -1,9 +1,9 @@
 // Step 1 (triage) and step 3 (draft reply).
 
+import { brand } from "./brand";
 import { callStructured } from "./llm";
 import { loadSupportFaq } from "./rules";
 import {
-  CATEGORIES,
   DraftSchema,
   RISK_FLAGS,
   TriageSchema,
@@ -13,8 +13,6 @@ import {
   type Triage,
 } from "./types";
 
-const COMPANY = `Du arbeitest im Kundenservice von maorika (Manuka-Honig, Propolis, Bienenkosmetik)
-und nedura (Nahrungsergänzungsmittel wie Schwarzkümmelöl und Ashwagandha), Hamburg.`;
 
 // The ticket text comes from a real email/form and is UNTRUSTED input. It is wrapped in
 // clear delimiters below, and every prompt that includes it says explicitly that anything
@@ -30,9 +28,14 @@ function ticketText(t: Ticket): string {
 
 // ---------------- Step 1: triage ----------------
 
+function categoryHints(): string {
+  const lines = Object.entries(brand().categories).filter(([, hint]) => hint);
+  return lines.length ? `Kategorien:\n${lines.map(([c, h]) => `- ${c}: ${h}`).join("\n")}` : "";
+}
+
 export async function triageTicket(ticket: Ticket) {
   return callStructured<Triage>({
-    system: `${COMPANY}
+    system: `${brand().companyPrompt}
 ${UNTRUSTED_NOTE}
 Deine Aufgabe: Ordne ein eingehendes Ticket ein. Du schreibst keine Antwort.
 Setze risk_flags sehr vorsichtig: lieber ein Flag zu viel als eines zu wenig.
@@ -42,15 +45,17 @@ Setze risk_flags sehr vorsichtig: lieber ein Flag zu viel als eines zu wenig.
 - child_under_12_months: Baby/Säugling unter 12 Monaten
 - child: Kind über 12 Monate
 - allergy: Allergie
-- money_request: Kunde will Geld zurück, Ersatz, Gutschrift oder Rabatt`,
+- skin_reaction: Hautreaktion, Ausschlag, Juckreiz, Pickel nach Einnahme
+- money_request: Kunde will Geld zurück, Ersatz, Gutschrift oder Rabatt
+${categoryHints()}`,
     user: ticketText(ticket),
     toolName: "save_triage",
     toolDescription: "Speichert die Einordnung des Support-Tickets.",
     inputSchema: {
       type: "object",
       properties: {
-        category: { type: "string", enum: [...CATEGORIES] },
-        brand: { type: "string", enum: ["maorika", "nedura", "unknown"] },
+        category: { type: "string", enum: Object.keys(brand().categories) },
+        brand: { type: "string", enum: brand().brandValues },
         sentiment: { type: "string", enum: ["positive", "neutral", "frustrated", "angry"] },
         risk_flags: { type: "array", items: { type: "string", enum: [...RISK_FLAGS] } },
         summary_de: { type: "string", description: "Ein Satz auf Deutsch: Was will der Kunde?" },
@@ -67,9 +72,9 @@ Setze risk_flags sehr vorsichtig: lieber ein Flag zu viel als eines zu wenig.
 
 export async function draftReply(ticket: Ticket, triage: Triage, context: Context) {
   return callStructured<Draft>({
-    system: `${COMPANY}
+    system: `${brand().companyPrompt}
 ${UNTRUSTED_NOTE}
-Schreibe einen Antwortentwurf auf Deutsch, in der Sie-Form, freundlich und kurz (max. ca. 120 Wörter).
+Schreibe einen Antwortentwurf auf Deutsch, in der ${brand().addressForm}, freundlich und kurz (max. ca. 120 Wörter).
 
 Harte Regeln:
 - Nutze NUR Fakten aus dem Abschnitt KONTEXT und aus der FAQ unten. Erfinde keine Sendungsnummern, Daten, Preise oder Links.
@@ -81,10 +86,8 @@ Harte Regeln:
   agent_wants_human false beantwortest du die Frage vollständig selbst, ohne solche Sätze.
 - Keine Heilversprechen, keine Wirkung gegen Krankheiten, kein Rat zu Medikamenten.
 - Bei Krankheit, Medikamenten, Schwangerschaft oder Kindern: auf Ärztin/Arzt oder Apotheke verweisen.
-- Nur wenn die Nachricht ein Baby, einen Säugling oder ein Kind unter 1 Jahr erwähnt: klar sagen, dass Honig
-  nicht für Säuglinge unter 12 Monaten geeignet ist. Sonst diesen Hinweis weglassen.
-- Versprich kein Geld (Erstattung, Gutschrift, Rabatt). Schreib stattdessen, dass sich das Team meldet.
-- Unterschrift: "Ihr Kundenservice von maorika & nedura".
+${brand().extraDraftRules}- Versprich kein Geld (Erstattung, Gutschrift, Rabatt). Schreib stattdessen, dass sich das Team meldet.
+- Unterschrift: "${brand().signature}".
 In facts_used listest du jeden Fakt, den du aus KONTEXT oder FAQ benutzt hast.
 
 agent_wants_human – entscheide nach diesen Regeln:

@@ -113,7 +113,7 @@ describe("POST /api/inbound-email", () => {
     expect(t.status).not.toBe("processing");
     expect(t.final_reply).toContain("Unser Team prüft");
     const stepNames = t.steps.map((s) => s.step);
-    expect(stepNames).toEqual(["received", "triage", "triage", "context", "context", "draft", "draft", "compliance", "compliance", "decision"]);
+    expect(stepNames).toEqual(["received", "triage", "triage", "routing", "context", "context", "draft", "draft", "compliance", "compliance", "decision"]);
   });
 
   it("ignoriert eine automatische Antwort (Auto-Submitted)", async () => {

@@ -5,16 +5,22 @@ import fs from "node:fs";
 import path from "node:path";
 import type { AgentResult } from "./types";
 
-const FILE = path.join(process.cwd(), "data", "demo-results.json");
+import { brandId } from "./brand";
+
+// One file per brand: data/demo-results.json (maorika) and data/herone/demo-results.json.
+const file = () =>
+  brandId() === "maorika"
+    ? path.join(process.cwd(), "data", "demo-results.json")
+    : path.join(process.cwd(), "data", "herone", "demo-results.json");
 
 export function loadSavedResults(): Record<string, AgentResult> {
   try {
-    return JSON.parse(fs.readFileSync(FILE, "utf8"));
+    return JSON.parse(fs.readFileSync(file(), "utf8"));
   } catch {
     return {};
   }
 }
 
 export function writeSavedResults(results: Record<string, AgentResult>) {
-  fs.writeFileSync(FILE, JSON.stringify(results, null, 2) + "\n", "utf8");
+  fs.writeFileSync(file(), JSON.stringify(results, null, 2) + "\n", "utf8");
 }

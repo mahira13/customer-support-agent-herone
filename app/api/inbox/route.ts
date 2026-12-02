@@ -5,6 +5,7 @@ import { loadSavedResults } from "@/lib/saved-results";
 import { getStore, type StoredTicket } from "@/lib/store";
 import { MODEL } from "@/lib/llm";
 import { liveEnabled } from "@/lib/intake";
+import { brand } from "@/lib/brand";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +22,18 @@ export async function GET() {
     live_error = true;
   }
 
+  const b = brand();
   return NextResponse.json({
+    brand: {
+      id: b.id,
+      displayName: b.displayName,
+      disclaimer: b.disclaimer,
+      chip: b.chip,
+      subline: b.subline,
+      formPlaceholder: b.formPlaceholder,
+      wordListExamples: b.wordListExamples,
+      defaultExampleId: b.defaultExampleId,
+    },
     live,
     live_error,
     examples: listTickets().map((ticket) => ({ ticket, result: saved[ticket.id] ?? null })),

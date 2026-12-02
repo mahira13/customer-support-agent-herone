@@ -6,28 +6,45 @@ import ordersJson from "@/data/orders.json";
 import productsJson from "@/data/products.json";
 import batchesJson from "@/data/batches.json";
 import ticketsJson from "@/data/tickets.json";
+import heroneOrdersJson from "@/data/herone/orders.json";
+import heroneProductsJson from "@/data/herone/products.json";
+import heroneTicketsJson from "@/tests/herone_tickets.json";
+import { brandId } from "./brand";
 import type { Batch, Context, Order, Product, Ticket } from "./types";
 
-const orders = ordersJson as Order[];
-const products = productsJson as Product[];
-const batches = batchesJson as Batch[];
-const tickets = ticketsJson as Ticket[];
+// One data set per brand (see lib/brand.ts). HER ONE has no batch certificates.
+const DATA = {
+  maorika: {
+    orders: ordersJson as Order[],
+    products: productsJson as Product[],
+    batches: batchesJson as Batch[],
+    tickets: ticketsJson as Ticket[],
+    // Shopify order numbers (MA-12345 / NE-12345) and Amazon order ids (123-1234567-1234567)
+    orderPatterns: [/\b(?:MA|NE)-\d{5}\b/gi, /\b\d{3}-\d{7}-\d{7}\b/g],
+  },
+  herone: {
+    orders: heroneOrdersJson as Order[],
+    products: heroneProductsJson as Product[],
+    batches: [] as Batch[],
+    tickets: heroneTicketsJson as Ticket[],
+    // Shopify order numbers as HER ONE writes them: #123456
+    orderPatterns: [/#\d{6}\b/g],
+  },
+};
+const d = () => DATA[brandId()];
 
 export function listTickets(): Ticket[] {
-  return tickets;
+  return d().tickets;
 }
 
 export function getTicket(id: string): Ticket | undefined {
-  return tickets.find((t) => t.id === id);
+  return d().tickets.find((t) => t.id === id);
 }
-
-// Shopify order numbers (MA-12345 / NE-12345) and Amazon order ids (123-1234567-1234567)
-const ORDER_PATTERNS = [/\b(?:MA|NE)-\d{5}\b/gi, /\b\d{3}-\d{7}-\d{7}\b/g];
 // Batch ids like M550-2409, SK-2608-B, SKK-2607
 const BATCH_PATTERN = /\b[A-Z]{1,4}\d{0,4}-\d{4}(?:-[A-Z])?\b/g;
 
 export function extractOrderNumbers(text: string): string[] {
-  const found = ORDER_PATTERNS.flatMap((p) => text.match(p) ?? []);
+  const found = d().orderPatterns.flatMap((p) => text.match(p) ?? []);
   return [...new Set(found.map((s) => s.toUpperCase()))];
 }
 
@@ -36,21 +53,21 @@ export function extractBatchIds(text: string): string[] {
 }
 
 export function findOrder(orderNumber: string): Order | undefined {
-  return orders.find((o) => o.order_number.toUpperCase() === orderNumber.toUpperCase());
+  return d().orders.find((o) => o.order_number.toUpperCase() === orderNumber.toUpperCase());
 }
 
 export function findLatestOrderByEmail(email: string): Order | undefined {
-  return orders
+  return d().orders
     .filter((o) => o.customer_email.toLowerCase() === email.toLowerCase())
     .sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
 }
 
 export function findBatch(id: string): Batch | undefined {
-  return batches.find((b) => b.batch === id);
+  return d().batches.find((b) => b.batch === id);
 }
 
 export function findProduct(sku: string): Product | undefined {
-  return products.find((p) => p.sku === sku);
+  return d().products.find((p) => p.sku === sku);
 }
 
 /**
@@ -62,13 +79,19 @@ export function buildContext(ticket: Ticket): Context {
 
   let order: Order | null = null;
   let order_found_by: Context["order_found_by"] = null;
+  let order_owner_mismatch = false;
   for (const nr of extractOrderNumbers(text)) {
     const o = findOrder(nr);
-    if (o) {
-      order = o;
-      order_found_by = "order_number";
-      break;
+    if (!o) continue;
+    // Anyone can type an order number. Only attach it (name, tracking, …) if the sender owns it,
+    // otherwise a stranger would get another customer's data in the reply.
+    if (o.customer_email.toLowerCase() !== ticket.from_email.toLowerCase()) {
+      order_owner_mismatch = true;
+      continue;
     }
+    order = o;
+    order_found_by = "order_number";
+    break;
   }
   if (!order) {
     const o = findLatestOrderByEmail(ticket.from_email);
@@ -91,5 +114,5 @@ export function buildContext(ticket: Ticket): Context {
   if (batch) skus.add(batch.sku);
   const relevant = [...skus].map(findProduct).filter((p): p is Product => Boolean(p));
 
-  return { order, order_found_by, products: relevant.length ? relevant : products, batch };
+  return { order, order_found_by, products: relevant.length ? relevant : d().products, batch, order_owner_mismatch };
 }

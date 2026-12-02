@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { brand } from "@/lib/brand";
 
 export const metadata: Metadata = {
-  title: "Support-Agent Prototyp",
-  description: "KI-Support-Agent mit Compliance-Check – Prototyp für maorika & nedura (Beispieldaten)",
+  title: `Support-Agent · ${brand().displayName} (${brand().chip})`,
+  description: `KI-Support-Agent mit Routing und Compliance-Check · ${brand().disclaimer}`,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

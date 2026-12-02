@@ -159,7 +159,7 @@ export async function continueIntake(ticket_id: string, ticket: Ticket): Promise
     writes.push("finishTicket", () =>
       store.finishTicket(ticket_id, {
         status: result.status,
-        route_to: result.route_to,
+        route_to: result.routing.route,
         final_reply: result.compliance.final_reply_de,
       }),
     );

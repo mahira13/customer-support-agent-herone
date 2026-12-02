@@ -193,7 +193,9 @@ class SheetStore implements TicketStore {
   }
 }
 
-let store: TicketStore | null = null;
+// Kept on globalThis: in `next dev` every API route is its own bundle, so a plain module
+// variable gave /api/submit and /api/inbox two different MemoryStores (form tickets never showed up).
+const g = globalThis as { __ticketStore?: TicketStore | null };
 
 /** Writes must never crash the agent. Wraps a store call, logs failures, swallows them. */
 export async function safeWrite(label: string, fn: () => Promise<void>): Promise<void> {
@@ -205,14 +207,14 @@ export async function safeWrite(label: string, fn: () => Promise<void>): Promise
 }
 
 export function getStore(): TicketStore {
-  if (store) return store;
+  if (g.__ticketStore) return g.__ticketStore;
   const url = process.env.SHEET_API_URL;
   const secret = process.env.SHEET_API_SECRET;
-  store = url && secret ? new SheetStore(url, secret) : new MemoryStore();
-  return store;
+  g.__ticketStore = url && secret ? new SheetStore(url, secret) : new MemoryStore();
+  return g.__ticketStore;
 }
 
 /** Test-only: force a fresh store (e.g. a clean MemoryStore) next time getStore() is called. */
 export function resetStore(): void {
-  store = null;
+  g.__ticketStore = null;
 }

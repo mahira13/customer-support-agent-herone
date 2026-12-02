@@ -1,0 +1,32 @@
+[
+  {
+    "order_number": "#100231", "channel": "shopify", "customer_email": "lena.k@example.com", "customer_name": "Lena Krüger",
+    "created_at": "2026-11-24", "status": "shipped", "carrier": "DHL", "tracking_number": "00340434170000100231",
+    "invoice_url": null, "items": [{ "sku": "HO-IB-AIO", "qty": 1, "batch": null }],
+    "subscription": { "status": "active", "deliveries_done": 4, "min_deliveries": 3, "interval_days": 30 }
+  },
+  {
+    "order_number": "#100245", "channel": "shopify", "customer_email": "mira.s@example.com", "customer_name": "Mira Schulz",
+    "created_at": "2026-11-27", "status": "processing", "carrier": null, "tracking_number": null,
+    "invoice_url": null, "items": [{ "sku": "HO-LIQ-KOL", "qty": 1, "batch": null }],
+    "subscription": null
+  },
+  {
+    "order_number": "#100198", "channel": "shopify", "customer_email": "anna.b@example.com", "customer_name": "Anna Berg",
+    "created_at": "2026-11-12", "status": "delivered", "carrier": "Hermes", "tracking_number": "H1001980000000001",
+    "invoice_url": null, "items": [{ "sku": "HO-IB-DISC", "qty": 1, "batch": null }],
+    "subscription": { "status": "active", "deliveries_done": 1, "min_deliveries": 3, "interval_days": 30 }
+  },
+  {
+    "order_number": "#100177", "channel": "shopify", "customer_email": "sophie.w@example.com", "customer_name": "Sophie Wagner",
+    "created_at": "2026-11-05", "status": "shipped", "carrier": "DHL", "tracking_number": "00340434170000100177",
+    "invoice_url": null, "items": [{ "sku": "HO-KREA-120", "qty": 2, "batch": null }],
+    "subscription": null
+  },
+  {
+    "order_number": "#100260", "channel": "shopify", "customer_email": "julia.m@example.com", "customer_name": "Julia Meyer",
+    "created_at": "2026-11-29", "status": "delivered", "carrier": "Hermes", "tracking_number": "H1002600000000001",
+    "invoice_url": null, "items": [{ "sku": "HO-IB-AIO", "qty": 1, "batch": null }],
+    "subscription": { "status": "active", "deliveries_done": 2, "min_deliveries": 3, "interval_days": 30 }
+  }
+]

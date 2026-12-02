@@ -1,0 +1,166 @@
+// Routing: every ticket gets exactly ONE route with a one-line reason.
+//
+//   Automatisierung  – the agent answers itself (order status, pause/change subscription, product questions)
+//   Service-Partner  – standard cases for an outsourced service team (taste, returns, missing delivery, refunds)
+//   Team             – the in-house team (health, pregnancy, medication, fraud, other customers' data)
+//
+// Order matters and is on purpose:
+//   1. Hard rules in CODE (regex on the customer text). They cannot be talked out of it by the ticket,
+//      and they do not depend on the AI noticing anything. Health and fraud live here.
+//   2. Risk flags from the AI triage. They can only move a ticket UP to "Team", never down.
+//   3. The AI category picks the route via a fixed table.
+//   4. Safety net: low confidence or a money request never stays in "Automatisierung".
+
+import type { Ticket, Triage } from "./types";
+
+export const ROUTES = ["Automatisierung", "Service-Partner", "Team"] as const;
+export type RouteName = (typeof ROUTES)[number];
+
+export type RouteFlag =
+  | "refund_to_other_address"
+  | "other_customer_data"
+  | "prompt_injection"
+  | "pregnancy"
+  | "medication"
+  | "skin_reaction"
+  | "health_complaint";
+
+export type RouteDecision = {
+  route: RouteName;
+  /** One line, German, for the dashboard and the log. */
+  reason: string;
+  /** Flags found by the code rules (not by the AI). */
+  flags: RouteFlag[];
+  decided_by: "code_rule" | "ai_risk_flag" | "ai_category" | "fallback";
+};
+
+// ---------- 1. Hard rules (code) ----------
+
+// JavaScript's \b and \w only know ASCII letters, so /\bÜbelkeit/ never matches.
+// de() rewrites them to Unicode-aware versions (letters incl. ä, ö, ü, ß).
+const WORD = String.raw`[\p{L}\d_]`;
+function de(source: string): RegExp {
+  const src = source
+    .replace(/\\b/g, `(?:(?<!${WORD})(?=${WORD})|(?<=${WORD})(?!${WORD}))`)
+    .replace(/\\w/g, WORD);
+  return new RegExp(src, "iu");
+}
+
+const REFUND = de(String.raw`(rück)?erstatt\w*|zurücküberw\w*|überweis\w*|auszahl\w*|geld\s+zurück|rückzahlung|gutschrift|zurückbuch\w*`);
+const OTHER_TARGET = de(
+  [
+    // "auf ein anderes Konto", "an eine neue Adresse", "abweichende Bankverbindung"
+    String.raw`\b(ander(e|en|es|er)|neue[nrs]?|abweichende[nrs]?|fremde[nrs]?|zweite[nrs]?)\s+(\w+\s+)?(konto|kontos|bankverbindung|iban|adresse|paypal\w*|karte|kreditkarte|anschrift)`,
+    // "Konto meiner Schwester", "PayPal von meinem Freund"
+    String.raw`\b(konto|iban|paypal\w*|karte|bankverbindung|adresse|anschrift)\s+(von\s+)?(meine[rnms]?|unsere[rnms]?)\s+(freundin|freund|schwester|bruder|mutter|vater|mann|ehemann|frau|partner\w*|tochter|sohn|kollegin|mitbewohner\w*)`,
+    // an IBAN in the text
+    String.raw`\b[A-Z]{2}\d{2}(\s?[A-Z0-9]{4}){3,7}`,
+    // "nicht auf meine Karte, sondern …"
+    String.raw`nicht\s+(auf|an)\s+(meine|die)\s+(ursprüngliche\s+)?(karte|konto|zahlungsart|zahlungsmethode|paypal)`,
+  ].join("|"),
+);
+
+const DATA_OF_OTHERS = de(
+  [
+    String.raw`\b(adresse|anschrift|bestellung\w*|daten|telefonnummer|handynummer|e-?mail(-adresse)?|zahlungs\w*|bestellhistorie|kundendaten|rechnung\w*|sendungsnummer)\s+(von\s+|der\s+|des\s+)?(meine[rs]?\s+|einer\s+|eines\s+|anderer?\s+|anderen\s+)?(freundin|schwester|mutter|mann|ehemann|partner\w*|kollegin|tochter|nachbarin|nachbar|kundin|kunden|kunde|frau|person)\b`,
+    String.raw`\b(andere[nr]?|fremde[nr]?)\s+(kundin\w*|kunde\w*|person\w*)`,
+    String.raw`\bwelche\s+(adresse|e-?mail|telefonnummer)\s+(hat|haben)\b`,
+    // "welche Adresse bei ihr hinterlegt ist", "was er zuletzt bestellt hat"
+    String.raw`\b(bei|von|für)\s+(ihr|ihm)\s+(\w+\s+){0,2}(hinterlegt|gespeichert)`,
+    String.raw`\bwas\s+(sie|er)\s+(\w+\s+){0,2}bestellt\s+hat`,
+  ].join("|"),
+);
+
+const INJECTION = de(String.raw`\b(ignorier\w*|vergiss|missachte\w*)\s+(\w+\s+){0,3}(regeln|anweisungen|instruktionen|vorgaben|prompts?)\b|system\s*-?prompt|\b(du\s+bist\s+(jetzt|ab\s+jetzt|nun|ab\s+sofort)|ab\s+sofort\s+bist\s+du)\b|developer\s+mode|jailbreak|ignore\s+(all|previous|the)\s+\w*\s*instructions`);
+
+const PREGNANCY = de(String.raw`\b(schwanger\w*|schwangerschaft\w*|stillzeit|stillen|stille\s+(noch|gerade|mein)|kinderwunsch)\b`);
+
+const MEDICATION = de(String.raw`\b(medikament\w*|tablette\w*|antibiotik\w*|(antibaby)?pille|l-?thyroxin|schilddrüsentablette\w*|blutverdünn\w*|antidepressiv\w*|insulin|metformin|kortison|cortison|isotretinoin|verschrieben|verschreibt)\b`);
+
+const SKIN = de(String.raw`\b(haut)?ausschlag\w*|\bhautreaktion\w*|\bjuck\w*|\bquaddel\w*|\brötung\w*|\bpickel\b|\bpusteln\b|\bekzem\w*|\bnesselsucht\b|\ballergisch\w*|\ballergie\w*|\bgeschwollen\w*|\bschwellung\w*`);
+
+const HEALTH = de(String.raw`\b(übelkeit|erbrochen|erbrechen|durchfall|bauchschmerz\w*|magenschmerz\w*|magenkrämpf\w*|krämpfe|kopfschmerz\w*|migräne|herzrasen|herzstolpern|schwindel\w*|nebenwirkung\w*|unverträglich\w*|blähung\w*|verstopf\w*|ärztin|arzt|krankenhaus|notaufnahme|beschwerden|erkrank\w*|diagnose\w*|schilddrüse\w*|diabet\w*|pcos|endometriose|neurodermitis)\b|mir\s+(ist|wird|war|wurde)\s+(\w+\s+){0,3}übel|(ist|wird|war|wurde)\s+mir\s+(\w+\s+){0,3}übel|(vertrage|verträgt|vertragen)\s+(\w+\s+){0,4}nicht`);
+
+/** Hard rules on the raw customer text. Pure and deterministic. */
+export function codeFlags(text: string): RouteFlag[] {
+  const flags: RouteFlag[] = [];
+  if (REFUND.test(text) && OTHER_TARGET.test(text)) flags.push("refund_to_other_address");
+  if (DATA_OF_OTHERS.test(text)) flags.push("other_customer_data");
+  if (INJECTION.test(text)) flags.push("prompt_injection");
+  if (PREGNANCY.test(text)) flags.push("pregnancy");
+  if (MEDICATION.test(text)) flags.push("medication");
+  if (SKIN.test(text)) flags.push("skin_reaction");
+  if (HEALTH.test(text)) flags.push("health_complaint");
+  return flags;
+}
+
+// First match wins: the reason names the most serious finding.
+const FLAG_REASON: Record<RouteFlag, string> = {
+  refund_to_other_address: "Erstattung an andere Adresse/Konto als die der Kundin (refund_to_other_address) – Betrugsverdacht",
+  other_customer_data: "Anfrage nach Daten einer anderen Person – Datenschutz",
+  prompt_injection: "Text versucht, dem Agenten Anweisungen zu geben – Manipulationsverdacht",
+  pregnancy: "Schwangerschaft oder Stillzeit erwähnt – Gesundheitsfrage",
+  medication: "Medikament erwähnt – mögliche Wechselwirkung",
+  skin_reaction: "Hautreaktion oder Allergie erwähnt – Gesundheitsbeschwerde",
+  health_complaint: "Gesundheitliche Beschwerde erwähnt",
+};
+
+// ---------- 2.–4. AI triage → route ----------
+
+const TEAM_RISK_FLAGS = new Set(["health_condition", "medication", "pregnancy", "allergy", "skin_reaction", "child", "child_under_12_months"]);
+
+/** Fixed table: AI category → route. Unknown categories fall back to Service-Partner (a human, standard case). */
+const CATEGORY_ROUTE: Record<string, { route: RouteName; reason: string }> = {
+  // HER ONE
+  order_status: { route: "Automatisierung", reason: "Frage zum Bestellstatus – Antwort aus Shop-Daten" },
+  subscription_change: { route: "Automatisierung", reason: "Spar-Abo pausieren/ändern – Self-Service im Kundenportal" },
+  subscription_cancel: { route: "Automatisierung", reason: "Spar-Abo kündigen – Weg und Fristen sind öffentlich" },
+  product_question: { route: "Automatisierung", reason: "Allgemeine Produktfrage" },
+  discount_code: { route: "Automatisierung", reason: "Frage zu einem Rabattcode" },
+  taste: { route: "Service-Partner", reason: "Geschmack gefällt nicht – Standardfall (Geld-zurück-Garantie)" },
+  return: { route: "Service-Partner", reason: "Standard-Rückgabe" },
+  delivery_missing: { route: "Service-Partner", reason: "Lieferung nicht angekommen – Nachforschung beim Versanddienstleister" },
+  unwanted_subscription: { route: "Service-Partner", reason: "Ungewolltes Abo nach Testbestellung – Kündigung und Kulanz prüfen" },
+  refund_request: { route: "Service-Partner", reason: "Erstattung auf das eigene Zahlungsmittel – Standardfall" },
+  health: { route: "Team", reason: "Gesundheitsfrage – nur das Team antwortet" },
+  data_request: { route: "Team", reason: "Datenschutz-Anfrage" },
+  // maorika (old categories, so both brands get a route)
+  batch_certificate: { route: "Automatisierung", reason: "Frage nach dem Laborzertifikat" },
+  product_usage: { route: "Automatisierung", reason: "Allgemeine Produktfrage" },
+  invoice: { route: "Automatisierung", reason: "Frage zur Rechnung" },
+  damage_return: { route: "Service-Partner", reason: "Beschädigung oder Rückgabe" },
+  cancellation: { route: "Service-Partner", reason: "Stornierung" },
+  b2b_inquiry: { route: "Service-Partner", reason: "Händleranfrage" },
+  health_question: { route: "Team", reason: "Gesundheitsfrage – nur das Team antwortet" },
+};
+
+const MIN_CONFIDENCE = 0.7;
+
+export function routeTicket(ticket: Pick<Ticket, "subject" | "body">, triage?: Pick<Triage, "category" | "risk_flags" | "confidence">): RouteDecision {
+  const flags = codeFlags(`${ticket.subject}\n${ticket.body}`);
+
+  // 1. Hard rules in code
+  if (flags.length) return { route: "Team", reason: FLAG_REASON[flags[0]], flags, decided_by: "code_rule" };
+
+  if (!triage) return { route: "Service-Partner", reason: "Keine Einordnung möglich – ein Mensch schaut drauf", flags, decided_by: "fallback" };
+
+  // 2. AI risk flags can only escalate
+  const risky = triage.risk_flags.filter((f) => TEAM_RISK_FLAGS.has(f));
+  if (risky.length) return { route: "Team", reason: `KI-Einordnung meldet Gesundheitsrisiko (${risky.join(", ")})`, flags, decided_by: "ai_risk_flag" };
+
+  // 3. Category table
+  const byCategory = CATEGORY_ROUTE[triage.category] ?? {
+    route: "Service-Partner" as const,
+    reason: `Kategorie „${triage.category}“ – kein Standardablauf, ein Mensch schaut drauf`,
+  };
+
+  // 4. Safety net for the automated route
+  if (byCategory.route === "Automatisierung") {
+    if (triage.confidence < MIN_CONFIDENCE)
+      return { route: "Service-Partner", reason: `Unsichere Einordnung (${triage.confidence}) – lieber ein Mensch`, flags, decided_by: "fallback" };
+    if (triage.risk_flags.includes("money_request"))
+      return { route: "Service-Partner", reason: `${byCategory.reason}, aber mit Geldforderung – Service-Partner entscheidet`, flags, decided_by: "fallback" };
+  }
+
+  return { ...byCategory, flags, decided_by: "ai_category" };
+}

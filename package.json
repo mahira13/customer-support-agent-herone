@@ -1,8 +1,8 @@
 {
-  "name": "maorika-nedura-support-agent",
+  "name": "herone-support-agent-case-study",
   "version": "0.1.0",
   "private": true,
-  "description": "Prototype: KI-Support-Agent mit Compliance-Check für maorika & nedura (Beispieldaten)",
+  "description": "Inoffizielle Fallstudie (nicht mit HER ONE verbunden): KI-Support-Agent mit Routing und Compliance-Check",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "cli": "tsx scripts/run-cli.ts",
-    "precompute": "tsx scripts/run-cli.ts --save"
+    "precompute": "tsx scripts/run-cli.ts --save",
+    "eval": "tsx scripts/run-herone-tests.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.60.0",

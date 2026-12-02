@@ -5,6 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import blockedJson from "@/rules/blocked-phrases.json";
+import { brand } from "./brand";
 import type { RuleHit } from "./types";
 
 type BlockedPhrase = { id: string; pattern: string; reason: string };
@@ -33,17 +34,19 @@ export function checkRules(text: string): RuleHit[] {
   return hits;
 }
 
-let cachedRules: string | null = null;
-export function loadRulesMarkdown(): string {
-  if (cachedRules) return cachedRules;
-  cachedRules = fs.readFileSync(path.join(process.cwd(), "rules", "compliance-rules.md"), "utf8");
-  return cachedRules;
+// Rule and FAQ files per brand: rules/<brand>/… (see lib/brand.ts).
+const cache = new Map<string, string>();
+function readBrandFile(name: string): string {
+  const file = path.join(process.cwd(), "rules", brand().rulesDir, name);
+  if (!cache.has(file)) cache.set(file, fs.readFileSync(file, "utf8"));
+  return cache.get(file)!;
 }
 
-let cachedFaq: string | null = null;
-/** Example support policies (rules/support-faq.md) for the draft prompt. In production: the team's Gorgias macros. */
+export function loadRulesMarkdown(): string {
+  return readBrandFile("compliance-rules.md");
+}
+
+/** Support knowledge for the draft prompt (rules/<brand>/support-faq.md). In production: the team's helpdesk macros. */
 export function loadSupportFaq(): string {
-  if (cachedFaq) return cachedFaq;
-  cachedFaq = fs.readFileSync(path.join(process.cwd(), "rules", "support-faq.md"), "utf8");
-  return cachedFaq;
+  return readBrandFile("support-faq.md");
 }

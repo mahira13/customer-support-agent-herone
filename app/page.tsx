@@ -3,11 +3,24 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { AgentResult, ComplianceResult, Context, Draft, FinalStatus, RuleHit, Ticket, Triage } from "@/lib/types";
 import type { StoredStep, StoredTicket } from "@/lib/store";
+import type { RouteDecision } from "@/lib/routing";
 import { findNewTickets, newTicketAction, type Selection } from "@/lib/new-tickets";
 
 type ExampleEntry = { ticket: Ticket; result: AgentResult | null };
 
+type BrandUi = {
+  id: string;
+  displayName: string;
+  disclaimer: string;
+  chip: string;
+  subline: string;
+  formPlaceholder: string;
+  wordListExamples: string[];
+  defaultExampleId: string;
+};
+
 type InboxData = {
+  brand: BrandUi;
   live: StoredTicket[];
   live_error: boolean;
   examples: ExampleEntry[];
@@ -31,17 +44,11 @@ const ROUTE_TEXT: Record<string, string> = { support: "Support-Team", support_le
 const STEP_ORDER: { key: string; label: string }[] = [
   { key: "received", label: "Empfangen" },
   { key: "triage", label: "Einordnung" },
+  { key: "routing", label: "Routing" },
   { key: "context", label: "Daten aus Shop & ERP" },
   { key: "draft", label: "Antwortentwurf" },
   { key: "compliance", label: "Compliance-Check" },
   { key: "decision", label: "Entscheidung" },
-];
-
-const WORD_LIST_EXAMPLES = [
-  "Unser Schwarzkümmelöl hilft gegen Diabetes.",
-  "Manuka Honig stärkt Ihr Immunsystem.",
-  "Bitte reduzieren Sie Ihre Medikamente nicht ohne Ihre Ärztin.",
-  "Ihr Paket ist mit DHL unterwegs.",
 ];
 
 function highlight(text: string, hits: RuleHit[]) {
@@ -75,12 +82,22 @@ type ResultView = {
   status: FinalStatus | "processing";
   status_reasons: string[];
   route_to?: AgentResult["route_to"];
+  routing?: RouteDecision;
+  expected_route?: string;
   metaLine: string;
   /** Set when the ticket never ran the agent at all (limit, live mode off, …). */
   notProcessedLabel?: string;
   /** Live only: the step that is running right now and its label. */
   running?: { step: string; label: string };
 };
+
+// Quick fills for the "Neues Ticket" form: one per route.
+const FORM_EXAMPLES = [
+  { subject: "Abo pausieren", body: "Hallo, ich bin im Februar verreist. Kann ich mein Spar-Abo einen Monat pausieren?" },
+  { subject: "Paket nicht angekommen", body: "Laut Sendungsverfolgung wurde mein Paket zugestellt, aber es ist nicht da. Was kann ich tun?" },
+  { subject: "Juckreiz nach Einnahme", body: "Seit ich das Pulver nehme, juckt meine Haut. Soll ich weitermachen?" },
+  { subject: "Erstattung auf anderes Konto", body: "Bitte überweist meine Erstattung auf das Konto meines Freundes, meine Karte ist gesperrt." },
+];
 
 const TOAST_MS = 6_000;
 const HIGHLIGHT_MS = 4_000;
@@ -104,6 +121,8 @@ function exampleToView(ticket: Ticket, result: AgentResult): ResultView {
     status: result.status,
     status_reasons: result.status_reasons,
     route_to: result.route_to,
+    routing: result.routing,
+    expected_route: ticket.expected_route,
     metaLine: `Gespeichertes Ergebnis eines echten Durchlaufs (${result.meta.model}) · ${(result.meta.total_ms / 1000).toFixed(1)} s`,
   };
 }
@@ -130,6 +149,7 @@ function liveToView(t: StoredTicket): ResultView {
     status: (t.status as FinalStatus) || "processing",
     status_reasons: decision?.reasons ?? [],
     route_to: (t.route_to as AgentResult["route_to"]) || undefined,
+    routing: detailOf<RouteDecision>(t.steps, "routing"),
     metaLine: triage ? `Live · ${(ms / 1000).toFixed(1)} s` : "Live",
     notProcessedLabel,
     running: t.status === "processing" ? runningStep(t.steps) : undefined,
@@ -169,6 +189,34 @@ function Timeline({ ticket }: { ticket: StoredTicket }) {
   );
 }
 
+const ROUTE_ICON: Record<string, string> = { Automatisierung: "🤖", "Service-Partner": "🤝", Team: "🛡️" };
+const DECIDED_BY: Record<RouteDecision["decided_by"], string> = {
+  code_rule: "feste Regel im Code",
+  ai_risk_flag: "Risiko-Flag der KI",
+  ai_category: "KI-Kategorie + feste Tabelle",
+  fallback: "Sicherheitsnetz im Code",
+};
+
+function RouteBox({ routing, expected }: { routing: RouteDecision; expected?: string }) {
+  return (
+    <div className={`routebox route-${routing.route === "Service-Partner" ? "partner" : routing.route === "Team" ? "team" : "auto"}`}>
+      <div className="route-name">
+        {ROUTE_ICON[routing.route]} Route: <strong>{routing.route}</strong>
+        {expected && (
+          <span className="small" style={{ marginLeft: 10 }}>
+            erwartet: {expected} {expected === routing.route ? "✓" : "✗"}
+          </span>
+        )}
+      </div>
+      <div>{routing.reason}</div>
+      <div className="small">
+        Entschieden durch: {DECIDED_BY[routing.decided_by]}
+        {routing.flags.map((f) => <span key={f} className="tag risk">{f}</span>)}
+      </div>
+    </div>
+  );
+}
+
 function TicketPreview({ view }: { view: ResultView }) {
   return (
     <div className="ticket">
@@ -200,11 +248,12 @@ function ResultPanels({ view }: { view: ResultView }) {
   const status = r.status === "processing" ? null : STATUS_TEXT[r.status];
   return (
     <>
+      {r.routing && <RouteBox routing={r.routing} expected={r.expected_route} />}
       {status ? (
         <div className={`status ${r.status}`}>
           <span className="icon">{status.icon}</span>
           <div>
-            <strong>{status.title}</strong> {r.route_to && <>→ {ROUTE_TEXT[r.route_to]}</>}
+            <strong>{status.title}</strong> {!r.routing && r.route_to && <>→ {ROUTE_TEXT[r.route_to]}</>}
             <div className="small">{status.text}</div>
             {r.status_reasons.length > 0 && <ul>{r.status_reasons.map((x) => <li key={x}>{x}</li>)}</ul>}
             <div className="small" style={{ marginTop: 6 }}>{r.metaLine}</div>
@@ -335,7 +384,7 @@ function copyToClipboard(text: string) {
 
 export default function Page() {
   const [data, setData] = useState<InboxData | null>(null);
-  const [selection, setSelection] = useState<Selection>({ kind: "example", id: "T-1003" });
+  const [selection, setSelection] = useState<Selection>({ kind: "example", id: "" }); // set to the brand's default example after the first load
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
@@ -343,6 +392,7 @@ export default function Page() {
   const [wordHits, setWordHits] = useState<RuleHit[] | null>(null);
 
   const [writeText, setWriteText] = useState("");
+  const [writeSubject, setWriteSubject] = useState("");
   const [sending, setSending] = useState(false);
   const [newIds, setNewIds] = useState<Set<string>>(new Set());
   const seenIds = useRef<Set<string> | null>(null);
@@ -424,6 +474,7 @@ export default function Page() {
         seenIds.current = new Set(json.live.map((t) => t.ticket_id));
       }
       setData(json);
+      setSelection((s) => (s.kind === "example" && !s.id ? { kind: "example", id: json.brand.defaultExampleId } : s));
       setError(null);
     } catch {
       setError("Der Posteingang konnte nicht geladen werden.");
@@ -476,11 +527,12 @@ export default function Page() {
       const res = await fetch("/api/submit", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ body: writeText }),
+        body: JSON.stringify({ subject: writeSubject.trim() || undefined, body: writeText }),
       });
       const result = await res.json();
       if (!res.ok) throw new Error(result.error ?? `Fehler ${res.status}`);
       setWriteText("");
+      setWriteSubject("");
       setSelection({ kind: "live", id: result.ticket_id });
       poll();
     } catch (e) {
@@ -501,19 +553,16 @@ export default function Page() {
       )}
       <header className="top">
         <div>
-          <h1>Support-Agent mit Compliance-Check</h1>
+          <h1>Support-Agent für {data.brand.displayName}</h1>
         </div>
         <div className="chips">
-          <span className="chip warn">Prototyp · Beispieldaten</span>
+          <span className="chip warn">{data.brand.chip}</span>
           <span className="chip">KI · {data.model}</span>
           {!data.live_enabled && <span className="chip">Live-Modus aus</span>}
         </div>
       </header>
-      <p className="sub">
-        Idee für maorika &amp; nedura: Ein Agent liest Support-Tickets, sucht Bestellung und Charge, schreibt eine
-        Antwort auf Deutsch und prüft sie auf Heilversprechen, bevor ein Mensch sie sieht. Alle Kundendaten hier sind
-        erfunden.
-      </p>
+      <div className="disclaimer" role="note">⚠️ {data.brand.disclaimer}</div>
+      <p className="sub">{data.brand.subline}</p>
 
       {data.inbound_address && (
         <div className="banner">
@@ -532,13 +581,21 @@ export default function Page() {
 
       <div className="grid">
         <aside className="panel">
+          <ul className="inbox">
+            <li>
+              <button className="new-ticket" aria-pressed={selection.kind === "write"} onClick={() => setSelection({ kind: "write" })}>
+                <div className="row1"><span>Neues Ticket</span><span>✏️</span></div>
+                <div className="subj">Selbst ausprobieren: Ticket schreiben, Route ansehen</div>
+              </button>
+            </li>
+          </ul>
           <h2>Live ({data.live.length})</h2>
           <ul className="inbox">
             {data.live_error && (
               <li className="empty-hint">Die Live-Tickets können gerade nicht geladen werden. Neuer Versuch in wenigen Sekunden.</li>
             )}
             {!data.live_error && data.live.length === 0 && (
-              <li className="empty-hint">Noch keine Live-Tickets. E-Mail schreiben oder unten eine Nachricht senden.</li>
+              <li className="empty-hint">Noch keine Live-Tickets. Oben „Neues Ticket“ anklicken.</li>
             )}
             {data.live.map((t) => (
               <li key={t.ticket_id}>
@@ -558,12 +615,6 @@ export default function Page() {
           </ul>
           <ul className="inbox">
             <li>
-              <button aria-pressed={selection.kind === "write"} onClick={() => setSelection({ kind: "write" })}>
-                <div className="row1"><span>Eigene Nachricht senden</span><span>✏️</span></div>
-                <div className="subj">Statt einer E-Mail: hier direkt schreiben</div>
-              </button>
-            </li>
-            <li>
               <button aria-pressed={selection.kind === "words"} onClick={() => setSelection({ kind: "words" })}>
                 <div className="row1"><span>Wortliste live testen</span><span>🔍</span></div>
                 <div className="subj">Compliance Ebene 1, ohne KI</div>
@@ -573,14 +624,14 @@ export default function Page() {
 
           <h2>Beispiele ({data.examples.length})</h2>
           <p className="small examples-note">
-            {data.examples.length} Beispiel-Tickets, darunter ein Versuch, den Agenten zu manipulieren.
+            {data.examples.length} Test-Tickets mit erwarteter Route, darunter Prompt-Injection und Social Engineering.
           </p>
           <ul className="inbox">
             {data.examples.map(({ ticket, result }) => (
               <li key={ticket.id}>
                 <button aria-pressed={selection.kind === "example" && selection.id === ticket.id} onClick={() => setSelection({ kind: "example", id: ticket.id })}>
                   <div className="row1">
-                    <span>{ticket.id} · {ticket.channel}</span>
+                    <span>{ticket.id} · {result?.routing?.route ?? ticket.expected_route ?? ticket.channel}</span>
                     <span>{result ? STATUS_TEXT[result.status].icon : ""}</span>
                   </div>
                   <div className="subj">{ticket.subject}</div>
@@ -600,7 +651,7 @@ export default function Page() {
                   Schreiben Sie einen Satz, wie ihn ein Support-Mitarbeiter schreiben könnte.
                 </p>
                 <div className="examples">
-                  {WORD_LIST_EXAMPLES.map((e) => (
+                  {data.brand.wordListExamples.map((e) => (
                     <button key={e} onClick={() => { setWordText(e); setWordHits(null); }}>{e}</button>
                   ))}
                 </div>
@@ -622,21 +673,33 @@ export default function Page() {
               </div>
             ) : selection.kind === "write" ? (
               <div className="custom">
-                <h3 style={{ margin: "0 0 6px" }}>Eigene Nachricht senden</h3>
+                <h3 style={{ margin: "0 0 6px" }}>Neues Ticket</h3>
                 <p className="hint" style={{ margin: 0 }}>
                   {data.live_enabled
-                    ? "Schreiben Sie wie eine Kundin oder ein Kunde. Die Nachricht läuft genau wie eine E-Mail durch den Agenten und erscheint oben bei „Live“."
+                    ? "Schreiben Sie wie eine Kundin. Das Ticket läuft genau wie eine E-Mail durch den Agenten (Einordnung, Route, Entwurf, Compliance) und erscheint links bei „Live“."
                     : "Der Live-Modus ist auf diesem Server aus. Die Nachricht wird gespeichert, aber nicht von der KI bearbeitet."}
                 </p>
+                <div className="examples">
+                  {FORM_EXAMPLES.map((e) => (
+                    <button key={e.subject} onClick={() => { setWriteSubject(e.subject); setWriteText(e.body); }}>{e.subject}</button>
+                  ))}
+                </div>
+                <input
+                  className="subject"
+                  value={writeSubject}
+                  maxLength={300}
+                  onChange={(e) => setWriteSubject(e.target.value)}
+                  placeholder="Betreff (optional)"
+                />
                 <textarea
                   value={writeText}
                   maxLength={data.max_body_chars}
                   onChange={(e) => setWriteText(e.target.value)}
-                  placeholder="z. B. Hilft Schwarzkümmelöl bei Bluthochdruck?"
+                  placeholder={data.brand.formPlaceholder}
                 />
                 <div className="actions" style={{ padding: "10px 0 0" }}>
                   <button className="btn" onClick={sendMessage} disabled={sending || writeText.trim().length < 5}>
-                    {sending ? <><span className="spinner" />Wird gesendet…</> : "Senden"}
+                    {sending ? <><span className="spinner" />Wird gesendet…</> : "Ticket senden"}
                   </button>
                 </div>
               </div>
@@ -671,16 +734,17 @@ export default function Page() {
           <span>Apps Script (jede Minute)</span><i>→</i>
           <span>Webhook</span><i>→</i>
           <span className="ai">1 Einordnung</span><i>→</i>
+          <span>Routing: Code-Regeln, dann Tabelle</span><i>→</i>
           <span>2 Shopify / Amazon / ERP</span><i>→</i>
           <span className="ai">3 Entwurf</span><i>→</i>
           <span>4a Wortliste</span><i>→</i>
-          <span className="ai">4b Prüfung</span><i>→</i>
+          <span className="ai">4b Prüfung (darf nur löschen)</span><i>→</i>
           <span>Regeln: senden / prüfen / blockieren</span><i>→</i>
           <span>Google Sheet + Live-Seite</span>
         </div>
         <p className="small" style={{ margin: 0 }}>
           Fakten (Bestellstatus, Sendungsnummer, Zertifikat) kommen immer aus dem Code, nie aus der KI.
-          Die Entscheidung „senden oder Mensch“ ist eine feste Regel im Code, nicht im Prompt.
+          Die Route und die Entscheidung „senden oder Mensch“ sind feste Regeln im Code, nicht im Prompt. Gesundheit und Betrug landen immer beim Team.
           Die Compliance-Regeln stehen in einer Textdatei, die das Team ohne Programmierung ändern kann.
           {data.sheet_public_url && (
             <> <a href={data.sheet_public_url} target="_blank" rel="noreferrer">Alle Live-Tickets im Google Sheet ansehen (nur lesen)</a>.</>
