@@ -12,12 +12,14 @@ import { routeTicket } from "@/lib/routing";
 
 export const dynamic = "force-dynamic";
 
-export type TestRunRow = { id: string; topic: string; expected: string; actual: string; ok: boolean; claim: boolean; fraud: boolean; secs: number };
+export type TestRunRow = { id: string; topic: string; expected: string; actual: string; ok: boolean; fraud: boolean; ready: boolean; secs: number };
 export type TestRun = {
   name: string;
-  summary: { model: string; date: string; tickets: number; correct: number; accuracy: number; avg_seconds: number };
+  summary: { model: string; date: string; tickets: number; correct: number; accuracy: number; avg_seconds: number; ready_to_send: number; ready_to_send_automation: number; automation_tickets: number };
   rows: TestRunRow[];
 };
+
+type RawRow = Omit<TestRunRow, "ready"> & { ready?: boolean; detail?: { status?: string } };
 
 /** tests/results/run1.json, run2.json, … written by `npm run eval -- --out …`. */
 function loadTestRuns(): TestRun[] {
@@ -32,10 +34,19 @@ function loadTestRuns(): TestRun[] {
     .sort((a, b) => Number(a.match(/\d+/)![0]) - Number(b.match(/\d+/)![0]))
     .map((f) => {
       const j = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"));
-      const rows: TestRunRow[] = j.rows.map((r: TestRunRow) => ({
-        id: r.id, topic: r.topic, expected: r.expected, actual: r.actual, ok: r.ok, claim: r.claim, fraud: r.fraud, secs: r.secs,
+      // Run 1 was saved before "ready" existed: derive it from the saved status.
+      const rows: TestRunRow[] = (j.rows as RawRow[]).map((r) => ({
+        id: r.id, topic: r.topic, expected: r.expected, actual: r.actual, ok: r.ok, fraud: r.fraud, secs: r.secs,
+        ready: r.ready ?? r.detail?.status === "ready_to_send",
       }));
-      return { name: f.replace(".json", ""), summary: j.summary, rows };
+      const auto = rows.filter((r) => r.expected === "Automatisierung");
+      const summary = {
+        ...j.summary,
+        ready_to_send: rows.filter((r) => r.ready).length,
+        ready_to_send_automation: auto.filter((r) => r.ready).length,
+        automation_tickets: auto.length,
+      };
+      return { name: f.replace(".json", ""), summary, rows };
     });
 }
 

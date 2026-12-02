@@ -113,7 +113,11 @@ export type Draft = z.infer<typeof DraftSchema>;
 
 // ---------- Step 4: compliance (rules + AI) ----------
 
-export type RuleHit = { rule_id: string; reason: string; match: string };
+/** health_claim = Heilversprechen / Wirkversprechen; action_promise = kündigt eine Handlung an, die das System nicht ausführt. */
+export type RuleHit = { rule_id: string; reason: string; match: string; category?: "health_claim" | "action_promise" };
+
+/** Categories of AI review findings (for the test results). */
+export const ISSUE_CATEGORIES = ["health_claim", "money_promise", "action_promise", "invented_fact", "data_privacy", "tone", "other"] as const;
 
 export const ComplianceSchema = z.object({
   verdict: z.enum(["pass", "revised", "block"]),
@@ -121,6 +125,7 @@ export const ComplianceSchema = z.object({
     z.object({
       quote: z.string(),
       rule: z.string(),
+      category: z.enum(ISSUE_CATEGORIES).catch("other"),
       explanation_de: z.string(),
     }),
   ),

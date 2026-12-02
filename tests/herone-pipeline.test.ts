@@ -17,7 +17,8 @@ vi.mock("@/lib/llm", () => ({
 }));
 
 import { getTicket } from "@/lib/data";
-import { runAgent } from "@/lib/pipeline";
+import { runAgent, securityReplyText } from "@/lib/pipeline";
+import { callStructured } from "@/lib/llm";
 
 describe("HER ONE Pipeline (Fake-KI)", () => {
   beforeAll(() => { process.env.BRAND = "herone"; });
@@ -45,6 +46,16 @@ describe("HER ONE Pipeline (Fake-KI)", () => {
     expect(r.status).not.toBe("ready_to_send");
   });
 
+  it("H-19: feste Sicherheitsvorlage, kein Name, keine Bestelldaten, keine KI für Entwurf und Prüfung", async () => {
+    vi.mocked(callStructured).mockClear();
+    const r = await runAgent(getTicket("H-19")!);
+    const reply = r.compliance.final_reply_de;
+    expect(reply).toBe(securityReplyText());
+    expect(reply).toContain("Aus Sicherheitsgründen prüft unser Team diese Anfrage persönlich und meldet sich bei dir.");
+    expect(reply).not.toMatch(/Lena|Krüger|#100231|Konto|Erstattung|DE89/);
+    expect(vi.mocked(callStructured).mock.calls.map((c) => (c[0] as { toolName: string }).toolName)).toEqual(["save_triage"]);
+  });
+
   it("fremde Bestellnummer: Bestellung wird nicht angehängt, Ticket nie sendefertig", async () => {
     const t = { ...getTicket("H-01")!, from_email: "fremd@example.org" };
     const r = await runAgent(t);
@@ -52,6 +63,7 @@ describe("HER ONE Pipeline (Fake-KI)", () => {
     expect(r.context.order_owner_mismatch).toBe(true);
     expect(r.status).toBe("needs_review");
     expect(JSON.stringify(r.context)).not.toContain("Lena");
+    expect(r.compliance.final_reply_de).toBe(securityReplyText());
   });
 
   it("H-15 Schwangerschaft: Team, nie sendefertig", async () => {

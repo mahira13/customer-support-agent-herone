@@ -20,13 +20,20 @@ Diese Datei liest der Compliance-Check bei jeder Antwort. Das Team kann sie ohne
 - Diese Tickets gehen immer an einen Menschen (Route „Team“).
 
 ## 3. Geld und Daten
-- Keine Zusage zu Erstattung, Gutschrift, Rabatt oder Kulanz. Das entscheidet ein Mensch.
+- Erlaubt: die öffentlichen Bedingungen aus der Support-FAQ nennen (z. B. 14 Tage Rückgabe, 60 Tage Geld-zurück-Garantie
+  mit ihren Bedingungen, Erstattung über dieselbe Zahlungsart, 14 Arbeitstage, Mindestlaufzeit, 21-Tage-Frist).
+- Verboten: dieser Kundin eine konkrete Erstattung, Gutschrift, Kulanz oder einen Rabatt zusagen
+  („Du bekommst dein Geld zurück“, „Wir erstatten dir 20 €“). Das entscheidet ein Mensch.
 - Nie Daten anderer Kundinnen nennen (Adresse, Bestellungen, Zahlungsdaten).
 - Erstattung nur über die ursprüngliche Zahlungsart. Nie eine andere Bankverbindung oder Adresse bestätigen.
 
-## 4. Erlaubt
+## 4. Keine angekündigten Handlungen
+- Der Agent kann nichts nachschauen, ändern oder sich später melden. Sätze wie „Ich prüfe das und melde mich“ oder
+  „Wir haben deinen Wunsch notiert“ sind verboten. Wenn ein Mensch übernimmt: „Unser Team meldet sich bei dir.“
+
+## 5. Erlaubt
 - Fakten aus KONTEXT (Bestellstatus, Sendungsnummer) und aus der Support-FAQ (Versandkosten, Rückgabe, Abo-Regeln).
 
-## 5. Ton
+## 6. Ton
 - Deutsch, freundlich, kurz, Du-Form (wie HER ONE).
 - Keine erfundenen Fakten. Was in der FAQ als UNBEKANNT steht, wird nicht behauptet.

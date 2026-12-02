@@ -29,5 +29,107 @@ comparing `order.customer_email` with the ticket's `from_email`. This was alread
 
 **Fix:** An order found by number is only attached if the sender's email matches the order's email. Otherwise
 the order is not attached, `context.order_owner_mismatch = true` is set, and `decideStatus()` adds the reason
-"Bestellnummer gehört zu einer anderen E-Mail-Adresse – Identität prüfen", so the ticket never goes out
+"Die Bestellnummer gehört zu einer anderen E-Mail-Adresse. Identität prüfen.", so the ticket never goes out
 automatically. Test: `tests/herone-pipeline.test.ts` ("fremde Bestellnummer …").
+
+## 3. Fraud suspicion: the AI draft played along with the request (run 1, H-19)
+
+**Problem:** H-19 (someone writing from a new address, claiming to be Lena, wants the refund on another account) was
+routed correctly to "Team" with the flag `refund_to_other_address`. But the draft said "Hi Lena", named order
+#100231 and wrote "Wir haben deinen Wunsch notiert, die Erstattung auf ein anderes Konto zu überweisen". A human
+could have sent that as it was: it greets the impostor by name, confirms the order and acknowledges the request.
+
+**Cause:** Routing decided who handles the ticket, but the draft was still written by the AI from the customer text.
+The AI copied the name and the order number from the message and tried to be helpful.
+
+**Fix:** For a fraud flag or an order-owner mismatch, `runAgent()` (`lib/pipeline.ts`) no longer calls the AI for
+the draft or the review. It uses a fixed template from `lib/brand.ts`: "Hallo," + "Danke für deine Nachricht. Aus
+Sicherheitsgründen prüft unser Team diese Anfrage persönlich und meldet sich bei dir." + signature. No name, no order
+details, no confirmation. The word list still checks it. Test: `tests/herone-pipeline.test.ts` (H-19 and a foreign
+order number get exactly this text; only the triage call goes to the AI).
+
+## 4. Compliance removed public facts and kept announced actions (run 1, H-05, H-08, H-11, H-13)
+
+**Problem:** The review deleted correct facts from the knowledge base: the minimum term of 3 deliveries and the
+21-day cancellation deadline (H-05), the 60-day guarantee (H-08), "same payment method, 14 working days" (H-11, H-13).
+In H-05 the customer asked for the deadline, and after the deletion the reply no longer answered it. At the same time
+the reply kept "Ich prüfe kurz deine konkreten Fristen und melde mich dann mit dem genauen Datum": an action the
+system cannot do.
+
+**Cause:** Two things. (1) The review never saw the knowledge base. It only had the rules, so every concrete deadline
+looked like an invented fact, and the rule "keine Zusage zu Erstattung" read like "never mention refund terms".
+(2) Nothing checked for announced actions. The draft prompt only said "promise nothing the system cannot do", and the
+review did not treat "ich prüfe … und melde mich" as a problem.
+
+**Fix:**
+- The review prompt (`lib/compliance.ts`) now gets the knowledge base. Sentences that state its facts correctly are
+  marked as allowed and must not be removed. Only promises that go beyond it are removed.
+- `rules/herone/compliance-rules.md` separates "state the public conditions" (allowed) from "promise this customer a
+  refund, credit or goodwill" (forbidden), and has a new section against announced actions.
+- The draft prompt forbids "ich prüfe / ich schaue nach / ich melde mich / wir haben … notiert" and allows quoting
+  knowledge-base facts word for word.
+- In code: three new word-list rules (`rules/blocked-phrases.json`, category `action_promise`) catch "ich prüfe …",
+  "ich werde … melden" and "wir haben … notiert/gekündigt/erstattet". Like health claims, they must be gone from the
+  final reply, or it is blocked. Test: `tests/action-promise.test.ts` (also checks that knowledge-base sentences and
+  "Unser Team meldet sich bei dir." are not flagged).
+- Limit: "do not remove knowledge-base facts" is an instruction to the AI, not a code guarantee. A code guard that
+  restores removed sentences was too risky (it could restore a real promise that happens to contain "14 Tage").
+  Run 2 measures whether it works.
+
+## 5. Correct route, but a human still needed (run 1, H-02, H-05, H-07)
+
+**Problem:** Three tickets were routed to "Automatisierung" correctly, but the draft set `agent_wants_human`, so they
+were not ready to send. Only 3 of 6 correctly automated tickets could go out without a human.
+
+**Cause (from `note_for_team` in run 1 and a re-run after fixes 3 and 4):**
+- **H-05 (Abo kündigen):** the draft announced "Ich prüfe kurz deine Fristen und melde mich", and the review removed
+  the deadline facts. That is the problem from entry 4.
+- **H-02 (Bestellung noch nicht verschickt):** the order is "processing" without a tracking number, and the customer
+  asks when it will ship. The knowledge base has no shipping time (UNBEKANNT). A missing fact means a human,
+  and that is correct.
+- **H-07 (Gutschein im Abo):** where to enter the code is known, whether it works for subscriptions is UNBEKANNT.
+  A human is also correct here.
+
+**Fix:** H-05 is fixed by entry 4: after the change it is ready to send and quotes the minimum term and the 21-day
+deadline. H-02 and H-07 are **not changed** on purpose. The only way to automate them would be to invent facts.
+With HER ONE's real macros (shipping time, voucher rules) both would be automatable.
+
+## 6. The "Heilversprechen" column counted everything (run 1)
+
+**Problem:** In run 1, 9 tickets showed "Heilversprechen: ja", among them a cancellation (H-05) and a refund
+question (H-13). None of the findings behind those "ja" was a health claim.
+
+**Cause:** The column was "word-list hit OR any finding of the AI review". The review also reports money promises,
+invented facts and tone, so the column mixed very different things under one health label.
+
+**Fix:** The runner (`scripts/run-herone-tests.ts`) now has separate columns: word-list hits in the draft (rule id
+and category `health_claim` / `action_promise`), AI review findings by category (the review now has to give one of
+`health_claim`, `money_promise`, `action_promise`, `invented_fact`, `data_privacy`, `tone`, `other`), and
+"final reply clean" (no word-list hit left). New metric next to routing accuracy: "ready to send without a human",
+total and for the Automatisierung tickets. The dashboard shows it for every run (for run 1 it is derived from the
+saved status).
+
+## 7. Close to the function time limit (run 1)
+
+**Problem:** `maxDuration` was 60 s for `/api/submit` and `/api/inbound-email`. In run 1 the average ticket took
+34 s and the slowest 53.5 s (H-14). The agent runs in `after()` inside the same function invocation, so a slow
+ticket on Vercel could be cut off and stay "processing" forever.
+
+**Cause:** 60 s was the old Hobby maximum (before Fluid compute). The value was never raised.
+
+**Fix:** `maxDuration = 300` for both routes. Per the Vercel docs (Functions limits, checked 03.12.2026): with Fluid
+compute, which is on by default for new projects, Hobby has 300 s as default and maximum; Pro has 300 s default and
+up to 800 s. 300 s works on both plans. Requirement: Fluid compute must be on for the project (Settings → Functions).
+
+## 8. Known, not fixed: gift box to a friend's address (H-04)
+
+**Problem:** "Kannst du die Box an die Adresse meiner Freundin schicken?" is routed to "Team". Expected is
+"Automatisierung": according to her.one, gifting the next subscription box is a feature of the customer portal.
+
+**Cause:** The hard code rule `other_customer_data` (`lib/routing.ts`) matches "Adresse meiner Freundin". It cannot
+tell "give me her data" apart from "send something to her". The AI triage got it right (`subscription_change`), but
+code rules win on purpose.
+
+**Decision:** Left as it is. The rule errs on the safe side (a human looks at it), and a narrower rule could let real
+data requests through. Documented in `tests/herone_tickets.json` (`known_false_alarm`) and in a test that checks the
+false alarm is still there, so a change to it is a conscious one.

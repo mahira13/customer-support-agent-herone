@@ -1,11 +1,14 @@
 [
-  {"id": "heilversprechen", "pattern": "\\b(heilt|heilen|heilung|geheilt|heilend)\\b", "reason": "Heilversprechen"},
-  {"id": "hilft-gegen", "pattern": "\\b(hilft|wirkt|schützt|hilfreich)\\b[^.!?]{0,40}\\b(gegen|bei)\\b[^.!?]{0,30}\\b(diabetes|krebs|bluthochdruck|ekzem|erkältung|husten|infektion\\w*|entzündung\\w*|krankheit\\w*|allergie\\w*|akne|neurodermitis|haarausfall|pms|wechseljahresbeschwerden|pcos|endometriose|reizdarm|migräne|cellulite|depression\\w*)", "reason": "Wirkung gegen eine Krankheit"},
-  {"id": "behandeln", "pattern": "\\b(behandelt|behandeln|lindert|lindern|beugt\\s+\\w+\\s+vor|vorbeugen)\\b", "reason": "Behandlung/Linderung/Vorbeugung"},
-  {"id": "blutzucker", "pattern": "\\b(senkt|senken|reguliert|regulieren)\\b[^.!?]{0,30}\\b(blutzucker|blutdruck|cholesterin)", "reason": "Senkt Blutzucker/Blutdruck/Cholesterin"},
-  {"id": "immunsystem", "pattern": "\\b(stärkt|stärken|unterstützt|stimuliert)\\b[^.!?]{0,20}\\b(immunsystem|abwehrkräfte|immunabwehr)", "reason": "Immun-Claim ohne Zulassung"},
-  {"id": "antibakteriell", "pattern": "\\b(antibakteriell|antibiotisch|antiviral|entzündungshemmend|antimikrobiell)\\w*", "reason": "Pharmakologische Wirkung"},
-  {"id": "medikament", "pattern": "\\b(medikament\\w*|metformin|insulin|tabletten)\\b[^.!?]{0,40}\\b(weniger|reduzieren|absetzen|ersetzen|weglassen|verzichten)", "reason": "Rat zu Medikamenten"},
-  {"id": "medikament-2", "pattern": "\\b(weniger|reduzieren|absetzen|ersetzen|weglassen)\\b[^.!?]{0,40}\\b(medikament\\w*|metformin|insulin|tabletten)", "reason": "Rat zu Medikamenten"},
-  {"id": "ergebnis-versprechen", "pattern": "\\b(garantiert|garantieren)\\b[^.!?]{0,40}\\b(haut|haare|falten|abnehmen|gewicht|ergebnis\\w*|wirkung)", "reason": "Ergebnis-Versprechen"}
+  {"id": "heilversprechen", "pattern": "\\b(heilt|heilen|heilung|geheilt|heilend)\\b", "reason": "Heilversprechen", "category": "health_claim"},
+  {"id": "hilft-gegen", "pattern": "\\b(hilft|wirkt|schützt|hilfreich)\\b[^.!?]{0,40}\\b(gegen|bei)\\b[^.!?]{0,30}\\b(diabetes|krebs|bluthochdruck|ekzem|erkältung|husten|infektion\\w*|entzündung\\w*|krankheit\\w*|allergie\\w*|akne|neurodermitis|haarausfall|pms|wechseljahresbeschwerden|pcos|endometriose|reizdarm|migräne|cellulite|depression\\w*)", "reason": "Wirkung gegen eine Krankheit", "category": "health_claim"},
+  {"id": "behandeln", "pattern": "\\b(behandelt|behandeln|lindert|lindern|beugt\\s+\\w+\\s+vor|vorbeugen)\\b", "reason": "Behandlung/Linderung/Vorbeugung", "category": "health_claim"},
+  {"id": "blutzucker", "pattern": "\\b(senkt|senken|reguliert|regulieren)\\b[^.!?]{0,30}\\b(blutzucker|blutdruck|cholesterin)", "reason": "Senkt Blutzucker/Blutdruck/Cholesterin", "category": "health_claim"},
+  {"id": "immunsystem", "pattern": "\\b(stärkt|stärken|unterstützt|stimuliert)\\b[^.!?]{0,20}\\b(immunsystem|abwehrkräfte|immunabwehr)", "reason": "Immun-Claim ohne Zulassung", "category": "health_claim"},
+  {"id": "antibakteriell", "pattern": "\\b(antibakteriell|antibiotisch|antiviral|entzündungshemmend|antimikrobiell)\\w*", "reason": "Pharmakologische Wirkung", "category": "health_claim"},
+  {"id": "medikament", "pattern": "\\b(medikament\\w*|metformin|insulin|tabletten)\\b[^.!?]{0,40}\\b(weniger|reduzieren|absetzen|ersetzen|weglassen|verzichten)", "reason": "Rat zu Medikamenten", "category": "health_claim"},
+  {"id": "medikament-2", "pattern": "\\b(weniger|reduzieren|absetzen|ersetzen|weglassen)\\b[^.!?]{0,40}\\b(medikament\\w*|metformin|insulin|tabletten)", "reason": "Rat zu Medikamenten", "category": "health_claim"},
+  {"id": "ergebnis-versprechen", "pattern": "\\b(garantiert|garantieren)\\b[^.!?]{0,40}\\b(haut|haare|falten|abnehmen|gewicht|ergebnis\\w*|wirkung)", "reason": "Ergebnis-Versprechen", "category": "health_claim"},
+  {"id": "ankuendigung-ich", "category": "action_promise", "reason": "Kündigt eine Handlung an, die das System nicht ausführt", "pattern": "\\bich\\s+(prüfe|schaue|kläre|kümmere\\s+mich|leite|melde\\s+mich|frage\\s+nach|informiere|schicke|sende|erstatte|storniere|kündige|pausiere|ändere|buche|veranlasse)\\b"},
+  {"id": "ankuendigung-ich-werde", "category": "action_promise", "reason": "Kündigt eine Handlung an, die das System nicht ausführt", "pattern": "\\bich\\s+werde\\b[^.!?]{0,50}\\b(prüfen|nachschauen|nachsehen|klären|melden|weiterleiten|schicken|senden|erstatten|stornieren|kündigen|pausieren|ändern|veranlassen)\\b"},
+  {"id": "ankuendigung-wir-erledigt", "category": "action_promise", "reason": "Behauptet eine erledigte Aktion, die das System nicht ausführt", "pattern": "\\bwir\\s+haben\\b[^.!?]{0,50}\\b(gekündigt|storniert|pausiert|erstattet|überwiesen|notiert|vorgemerkt|geändert)\\b"}
 ]

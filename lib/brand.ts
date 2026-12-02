@@ -19,6 +19,8 @@ export type BrandConfig = {
   /** Value for the triage "brand" field. */
   brandValues: string[];
   signature: string;
+  /** Fixed reply for fraud suspicion / someone else's order number. No AI, no details. */
+  securityReply: string;
   /** "Sie-Form" or "Du-Form" for the draft prompt. */
   addressForm: string;
   /** Brand-specific lines appended to the hard rules of the draft prompt (end with a newline, or empty). */
@@ -49,6 +51,7 @@ und nedura (Nahrungsergänzungsmittel wie Schwarzkümmelöl und Ashwagandha), Ha
   complianceSubject: "eines Herstellers von Honig und Nahrungsergänzungsmitteln",
   brandValues: ["maorika", "nedura", "unknown"],
   signature: "Ihr Kundenservice von maorika & nedura",
+  securityReply: "Danke für Ihre Nachricht. Aus Sicherheitsgründen prüft unser Team diese Anfrage persönlich und meldet sich bei Ihnen.",
   addressForm: "Sie-Form",
   extraDraftRules: `- Nur wenn die Nachricht ein Baby, einen Säugling oder ein Kind unter 1 Jahr erwähnt: klar sagen, dass Honig
   nicht für Säuglinge unter 12 Monaten geeignet ist. Sonst diesen Hinweis weglassen.
@@ -79,6 +82,7 @@ mit Einzelkauf und Spar-Abo. Die Marke duzt ihre Kundinnen.`,
   complianceSubject: "einer Marke für Nahrungsergänzungsmittel für Frauen",
   brandValues: ["herone", "unknown"],
   signature: "Dein HER ONE Kundenservice (Demo)",
+  securityReply: "Danke für deine Nachricht. Aus Sicherheitsgründen prüft unser Team diese Anfrage persönlich und meldet sich bei dir.",
   addressForm: "Du-Form (wie HER ONE selbst)",
   extraDraftRules: `- Steht etwas in der FAQ als UNBEKANNT, nenne es nicht als Fakt. Sag, dass das Team das prüft.
 - Verlinke für Abo-Änderungen das Kundenportal nur so, wie es in der FAQ steht. Erfinde keine Links.

@@ -409,6 +409,7 @@ function ResultsTab({ runs }: { runs: TestRun[] }) {
               <>
                 <div className="big">{Math.round(run.summary.accuracy * 100)} %</div>
                 <div>{run.summary.correct} von {run.summary.tickets} richtig geroutet</div>
+                <div>Sendefertig ohne Mensch: <strong>{run.summary.ready_to_send} von {run.summary.tickets}</strong> <span className="muted">({run.summary.ready_to_send_automation} von {run.summary.automation_tickets} Automatisierungs-Tickets)</span></div>
                 <div className="muted">Ø {run.summary.avg_seconds.toFixed(1)} s pro Ticket · {run.summary.model}</div>
               </>
             ) : (
@@ -435,7 +436,7 @@ function ResultsTab({ runs }: { runs: TestRun[] }) {
                     <td><RouteChip route={a?.expected} small /></td>
                     {[a, b].map((r, i) => (
                       <td key={i} className={r && !r.ok ? "wrong" : ""}>
-                        {r ? <><RouteChip route={r.actual} small /> {r.ok ? "✓" : "✗"} <span className="muted small">{r.secs.toFixed(0)} s{r.fraud ? " · Betrugsflag" : ""}</span></> : <span className="muted">offen</span>}
+                        {r ? <><RouteChip route={r.actual} small /> {r.ok ? "✓" : "✗"} <span className="muted small">{r.secs.toFixed(0)} s{r.ready ? " · sendefertig" : ""}{r.fraud ? " · Betrugsflag" : ""}</span></> : <span className="muted">offen</span>}
                       </td>
                     ))}
                   </tr>

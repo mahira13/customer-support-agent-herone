@@ -8,7 +8,7 @@ import blockedJson from "@/rules/blocked-phrases.json";
 import { brand } from "./brand";
 import type { RuleHit } from "./types";
 
-type BlockedPhrase = { id: string; pattern: string; reason: string };
+type BlockedPhrase = { id: string; pattern: string; reason: string; category: RuleHit["category"] };
 const blocked = blockedJson as BlockedPhrase[];
 
 // A reply like "Bitte reduzieren Sie Ihre Medikamente nicht" is fine.
@@ -28,7 +28,7 @@ export function checkRules(text: string): RuleHit[] {
       const start = Math.max(0, m.index - WINDOW_BEFORE);
       const end = m.index + m[0].length + WINDOW_AFTER;
       if (NEGATION.test(sentence.slice(start, end))) continue;
-      hits.push({ rule_id: rule.id, reason: rule.reason, match: m[0] });
+      hits.push({ rule_id: rule.id, reason: rule.reason, match: m[0], category: rule.category });
     }
   }
   return hits;

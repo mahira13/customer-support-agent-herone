@@ -47,7 +47,7 @@ type CallOpts<T> = {
   toolName: string;
   toolDescription: string;
   inputSchema: Record<string, unknown>;
-  validator: z.ZodType<T>;
+  validator: z.ZodType<T, z.ZodTypeDef, unknown>;
   maxTokens?: number;
 };
 

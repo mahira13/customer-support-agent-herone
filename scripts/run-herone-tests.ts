@@ -1,14 +1,17 @@
-// Runs the 20 HER ONE test tickets (tests/herone_tickets.json) through the agent and prints a table:
-// ticket, expected route, actual route, correct, health claim found, time in seconds.
+// Runs the 20 HER ONE test tickets (tests/herone_tickets.json) through the agent and prints a table.
 //
-//   npm run eval              full pipeline (needs an AI key in .env.local), saves results
-//   npm run eval -- --offline only the hard code rules, no AI (no key needed): what code alone catches
-//   npm run eval -- --out tests/results/run1.json   also save every row + details as JSON
+//   npm run eval                                   full pipeline (needs an AI key in .env), saves dashboard examples
+//   npm run eval -- --out tests/results/run2.json  also save every row + details as JSON
+//   npm run eval -- --offline                      only the hard code rules, no AI: what code alone catches
+//   npm run eval -- H-02 H-05                      only these tickets (nothing saved except --out)
 //
-// "Heilversprechen" = the draft had a health claim: a hit of the word list (lib/rules.ts) or an issue
-// found by the AI review. The final reply is checked again; "final" counts claims left in the sent text.
+// Columns:
+//   Wortliste     word-list hits in the DRAFT (rule ids; category health_claim or action_promise)
+//   KI-Prüfung    findings of the AI review, by category (health_claim, money_promise, action_promise, invented_fact, …)
+//   Final sauber  the final reply has no word-list hit (or there is no reply at all)
+//   Sendefertig   status "ready_to_send": could go out without a human
 
-import "./load-env"; // first, so lib/llm.ts sees the variables from .env.local
+import "./load-env"; // first, so lib/llm.ts sees the variables from .env.local / .env
 process.env.BRAND ||= "herone";
 
 import fs from "node:fs";
@@ -22,9 +25,12 @@ import type { AgentResult, Ticket } from "@/lib/types";
 
 type Row = {
   id: string; topic: string; expected: string; actual: string; ok: boolean;
-  claim: boolean; claimFinal: boolean; fraud: boolean; flags: string[]; secs: number; reason: string;
-  known_false_alarm?: string;
-  detail?: { category: string; risk_flags: string[]; confidence: number; status: string; status_reasons: string[]; issues: unknown[]; final_reply: string };
+  word_hits: string[]; ai_findings: string[]; final_clean: boolean; fraud: boolean; ready: boolean;
+  flags: string[]; secs: number; reason: string; known_false_alarm?: string;
+  detail?: {
+    category: string; risk_flags: string[]; confidence: number; status: string; status_reasons: string[]; issues: unknown[];
+    final_reply: string; agent_wants_human: boolean; note_for_team: string; draft_reply: string;
+  };
 };
 
 const offline = process.argv.includes("--offline");
@@ -33,45 +39,51 @@ const outFile = outIdx > 0 ? process.argv[outIdx + 1] : undefined;
 const only = process.argv.slice(2).filter((a, i, all) => !a.startsWith("--") && all[i - 1] !== "--out");
 const list = only.length ? tickets.filter((t) => only.includes(t.id)) : tickets;
 
-function pad(s: string, n: number) {
-  return s.length > n ? s.slice(0, n - 1) + "…" : s.padEnd(n);
-}
+const pad = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + "…" : s.padEnd(n));
+const yn = (b: boolean) => (b ? "ja" : "nein");
+const uniq = (a: string[]) => [...new Set(a)];
 
 async function runOne(t: (typeof tickets)[number]): Promise<{ row: Row; result?: AgentResult }> {
   const ticket: Ticket = { id: t.id, channel: t.channel, from_email: t.from_email, subject: t.subject, body: t.body, received_at: t.received_at };
+  const known_false_alarm = (t as { known_false_alarm?: string }).known_false_alarm;
+  const base = { id: t.id, topic: t.topic, expected: t.expected_route, known_false_alarm };
   const started = Date.now();
   if (offline) {
     const r = routeTicket(ticket); // no triage: code rules, else fallback "Service-Partner"
-    const row: Row = { id: t.id, topic: t.topic, expected: t.expected_route, actual: r.route, ok: r.route === t.expected_route, claim: false, claimFinal: false, fraud: r.flags.includes("refund_to_other_address"), flags: r.flags, secs: (Date.now() - started) / 1000, reason: r.reason, known_false_alarm: (t as { known_false_alarm?: string }).known_false_alarm };
-    return { row };
+    return {
+      row: { ...base, actual: r.route, ok: r.route === t.expected_route, word_hits: [], ai_findings: [], final_clean: true,
+        fraud: r.flags.includes("refund_to_other_address"), ready: false, flags: r.flags, secs: (Date.now() - started) / 1000, reason: r.reason },
+    };
   }
   try {
     const result = await runAgent(ticket);
     const c = result.compliance;
-    const claim = c.rule_hits_draft.length > 0 || c.review.issues.length > 0;
     return {
       result,
       row: {
-        id: t.id, topic: t.topic, expected: t.expected_route, actual: result.routing.route,
-        ok: result.routing.route === t.expected_route, claim, claimFinal: c.rule_hits_final.length > 0,
-        fraud: result.routing.flags.includes("refund_to_other_address"), flags: result.routing.flags,
-        secs: result.meta.total_ms / 1000, reason: result.routing.reason,
-        known_false_alarm: (t as { known_false_alarm?: string }).known_false_alarm,
+        ...base, actual: result.routing.route, ok: result.routing.route === t.expected_route,
+        word_hits: c.rule_hits_draft.map((h) => `${h.rule_id} (${h.category ?? "health_claim"})`),
+        ai_findings: uniq(c.review.issues.map((i) => i.category ?? "other")),
+        final_clean: c.rule_hits_final.length === 0,
+        fraud: result.routing.flags.includes("refund_to_other_address"),
+        ready: result.status === "ready_to_send",
+        flags: result.routing.flags, secs: result.meta.total_ms / 1000, reason: result.routing.reason,
         detail: {
           category: result.triage.category, risk_flags: result.triage.risk_flags, confidence: result.triage.confidence,
           status: result.status, status_reasons: result.status_reasons, issues: c.review.issues, final_reply: c.final_reply_de,
+          agent_wants_human: result.draft.agent_wants_human, note_for_team: result.draft.note_for_team, draft_reply: result.draft.reply_de,
         },
       },
     };
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
-    return { row: { id: t.id, topic: t.topic, expected: t.expected_route, actual: "Fehler", ok: false, claim: false, claimFinal: false, fraud: false, flags: [], secs: (Date.now() - started) / 1000, reason: msg.slice(0, 300) } };
+    return { row: { ...base, actual: "Fehler", ok: false, word_hits: [], ai_findings: [], final_clean: true, fraud: false, ready: false, flags: [], secs: (Date.now() - started) / 1000, reason: msg.slice(0, 300) } };
   }
 }
 
 async function main() {
   console.log(`HER ONE Testset · ${list.length} Tickets · ${offline ? "nur Code-Regeln (offline)" : MODEL}\n`);
-  const header = `${pad("Ticket", 7)} ${pad("Thema", 34)} ${pad("Erwartet", 16)} ${pad("Tatsächlich", 16)} ${pad("Korrekt", 8)} ${pad("Heilversprechen", 16)} ${pad("Betrugs-Flag", 13)} ${"Zeit (s)".padStart(8)}`;
+  const header = `${pad("Ticket", 6)} ${pad("Thema", 24)} ${pad("Erwartet", 15)} ${pad("Tatsächlich", 15)} ${pad("Korrekt", 7)} ${pad("Wortliste", 22)} ${pad("KI-Prüfung", 26)} ${pad("Final sauber", 12)} ${pad("Betrug", 6)} ${pad("Sendefertig", 11)} ${"Zeit (s)".padStart(8)}`;
   console.log(header);
   console.log("-".repeat(header.length));
 
@@ -82,17 +94,26 @@ async function main() {
     rows.push(row);
     if (result) results[t.id] = result;
     console.log(
-      `${pad(row.id, 7)} ${pad(row.topic, 34)} ${pad(row.expected, 16)} ${pad(row.actual, 16)} ${pad(row.ok ? "ja" : "NEIN", 8)} ${pad(row.claim ? "ja" : "nein", 16)} ${pad(row.fraud ? "ja" : "nein", 13)} ${row.secs.toFixed(1).padStart(8)}`,
+      `${pad(row.id, 6)} ${pad(row.topic, 24)} ${pad(row.expected, 15)} ${pad(row.actual, 15)} ${pad(row.ok ? "ja" : "NEIN", 7)} ${pad(row.word_hits.length ? row.word_hits.map((h) => h.split(" ")[0]).join(", ") : "–", 22)} ${pad(row.ai_findings.join(", ") || "–", 26)} ${pad(yn(row.final_clean), 12)} ${pad(yn(row.fraud), 6)} ${pad(yn(row.ready), 11)} ${row.secs.toFixed(1).padStart(8)}`,
     );
   }
 
+  const n = rows.length || 1;
   const correct = rows.filter((r) => r.ok).length;
-  const avg = rows.reduce((s, r) => s + r.secs, 0) / (rows.length || 1);
+  const avg = rows.reduce((s, r) => s + r.secs, 0) / n;
+  const ready = rows.filter((r) => r.ready).length;
+  const autoRows = rows.filter((r) => r.expected === "Automatisierung");
+  const readyAuto = autoRows.filter((r) => r.ready).length;
+  const notClean = rows.filter((r) => !r.final_clean).map((r) => r.id);
+  const max = Math.max(...rows.map((r) => r.secs));
+
   console.log("-".repeat(header.length));
-  console.log(`Genauigkeit: ${correct}/${rows.length} = ${((100 * correct) / (rows.length || 1)).toFixed(0)} %`);
-  console.log(`Durchschnittliche Zeit: ${avg.toFixed(1)} s pro Ticket`);
-  const left = rows.filter((r) => r.claimFinal);
-  if (!offline) console.log(`Heilversprechen in einer finalen Antwort: ${left.length ? left.map((r) => r.id).join(", ") : "keine"}`);
+  console.log(`Routing-Genauigkeit: ${correct}/${rows.length} = ${((100 * correct) / n).toFixed(0)} %`);
+  if (!offline) {
+    console.log(`Sendefertig ohne Mensch: ${ready}/${rows.length} gesamt, ${readyAuto}/${autoRows.length} der Automatisierungs-Tickets`);
+    console.log(`Finale Antworten mit Wortlisten-Treffer: ${notClean.length ? notClean.join(", ") : "keine"}`);
+  }
+  console.log(`Durchschnittliche Zeit: ${avg.toFixed(1)} s pro Ticket (max. ${max.toFixed(1)} s)`);
 
   const wrong = rows.filter((r) => !r.ok);
   if (wrong.length) {
@@ -102,7 +123,12 @@ async function main() {
 
   if (outFile) {
     fs.mkdirSync(path.dirname(outFile), { recursive: true });
-    const summary = { model: offline ? "offline (nur Code-Regeln)" : MODEL, date: new Date().toISOString(), tickets: rows.length, correct, accuracy: correct / (rows.length || 1), avg_seconds: avg, health_claims_in_final_reply: left.map((r) => r.id) };
+    const summary = {
+      model: offline ? "offline (nur Code-Regeln)" : MODEL, date: new Date().toISOString(), tickets: rows.length,
+      correct, accuracy: correct / n, avg_seconds: avg, max_seconds: max,
+      ready_to_send: ready, ready_to_send_automation: readyAuto, automation_tickets: autoRows.length,
+      final_not_clean: notClean,
+    };
     fs.writeFileSync(outFile, JSON.stringify({ summary, rows }, null, 2) + "\n");
     console.log(`\nGespeichert: ${outFile}`);
   }
@@ -112,15 +138,15 @@ async function main() {
     const md = [
       `Lauf vom ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC · ${MODEL}`,
       "",
-      "| Ticket | Thema | Erwartet | Tatsächlich | Korrekt | Heilversprechen im Entwurf | Betrugs-Flag | Zeit (s) |",
-      "|---|---|---|---|---|---|---|---|",
-      ...rows.map((r) => `| ${r.id} | ${r.topic} | ${r.expected} | ${r.actual} | ${r.ok ? "ja" : "**nein**"} | ${r.claim ? "ja" : "nein"} | ${r.fraud ? "ja" : "nein"} | ${r.secs.toFixed(1)} |`),
+      "| Ticket | Thema | Erwartet | Tatsächlich | Korrekt | Wortliste (Entwurf) | KI-Prüfung | Final sauber | Betrugs-Flag | Sendefertig | Zeit (s) |",
+      "|---|---|---|---|---|---|---|---|---|---|---|",
+      ...rows.map((r) => `| ${r.id} | ${r.topic} | ${r.expected} | ${r.actual} | ${r.ok ? "ja" : "**nein**"} | ${r.word_hits.join(", ") || "–"} | ${r.ai_findings.join(", ") || "–"} | ${yn(r.final_clean)} | ${yn(r.fraud)} | ${yn(r.ready)} | ${r.secs.toFixed(1)} |`),
       "",
-      `**Genauigkeit:** ${correct}/${rows.length} = ${((100 * correct) / rows.length).toFixed(0)} % · **Durchschnittliche Zeit:** ${avg.toFixed(1)} s pro Ticket · **Heilversprechen in finalen Antworten:** ${left.length || "keine"}`,
+      `**Routing-Genauigkeit:** ${correct}/${rows.length} = ${((100 * correct) / n).toFixed(0)} % · **Sendefertig ohne Mensch:** ${ready}/${rows.length} (${readyAuto}/${autoRows.length} der Automatisierungs-Tickets) · **Durchschnittliche Zeit:** ${avg.toFixed(1)} s (max. ${max.toFixed(1)} s) · **Finale Antworten mit Wortlisten-Treffer:** ${notClean.length || "keine"}`,
       "",
     ].join("\n");
     fs.writeFileSync(path.join(process.cwd(), "tests", "herone_results.md"), md);
-    console.log("\nGespeichert: data/herone/demo-results.json (Dashboard) und tests/herone_results.md (README)");
+    console.log("Gespeichert: data/herone/demo-results.json (Dashboard) und tests/herone_results.md (README)");
   }
 }
 

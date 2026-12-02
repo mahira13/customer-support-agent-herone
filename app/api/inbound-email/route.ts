@@ -13,7 +13,10 @@ import { beginIntake, continueIntake } from "@/lib/intake";
 import { runInBackground } from "@/lib/background";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 60;
+// The agent runs in after() inside this same invocation, so it counts toward this limit.
+// Run 1: average 34 s, slowest ticket 53.5 s (close to the old 60 s). 300 s = the Vercel maximum on Hobby with Fluid compute
+// (also the default on Pro). On Pro it could go up to 800 s, which the agent does not need.
+export const maxDuration = 300;
 
 function tokenMatches(given: string, expected: string): boolean {
   if (!expected) return false;

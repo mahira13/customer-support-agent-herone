@@ -8,7 +8,9 @@ import { MODEL } from "./llm";
 import { checkCompliance } from "./compliance";
 import { buildContext } from "./data";
 import { routeTicket, type RouteDecision } from "./routing";
-import type { AgentResult, ComplianceResult, Context, Draft, FinalStatus, Ticket, Triage } from "./types";
+import { brand } from "./brand";
+import { checkRules } from "./rules";
+import type { AgentResult, ComplianceResult, Context, Draft, FinalStatus, StepMeta, Ticket, Triage } from "./types";
 
 // Progress callback so a caller (the live inbound pipeline) can write each
 // step to the store as it happens, for the live-ticking timeline on the page.
@@ -41,6 +43,40 @@ function decisionLabel(status: FinalStatus, route_to: AgentResult["route_to"]): 
   if (status === "ready_to_send") return "Sendefertig";
   if (status === "blocked") return "Blockiert. Das Team übernimmt.";
   return `Zur Prüfung an ${ROUTE_LABEL[route_to]}`;
+}
+
+// ---------- Security template (fraud flag or order owner mismatch) ----------
+
+/** Why the fixed security reply is used, or null. Plain code, no AI. */
+export function securityReplyReason(routing: RouteDecision, context: Context): string | null {
+  if (routing.flags.includes("refund_to_other_address")) return "Betrugsverdacht (refund_to_other_address)";
+  if (context.order_owner_mismatch) return "Bestellnummer gehört zu einer anderen E-Mail-Adresse";
+  return null;
+}
+
+/** The fixed reply: greeting, the one security sentence, signature. No name, no order data, no confirmation. */
+export function securityReplyText(): string {
+  return `Hallo,\n\n${brand().securityReply}\n\n${brand().signature}`;
+}
+
+function securityDraft(reason: string): Draft {
+  return {
+    reply_de: securityReplyText(),
+    facts_used: [],
+    agent_wants_human: true,
+    note_for_team: `Sicherheitsvorlage statt KI-Entwurf: ${reason}. Identität prüfen, bevor etwas geändert oder erstattet wird.`,
+  };
+}
+
+function securityCompliance(reply: string): ComplianceResult {
+  const hits = checkRules(reply);
+  return {
+    rule_hits_draft: hits,
+    review: { verdict: hits.length ? "block" : "pass", issues: [], revised_reply_de: "" },
+    rule_hits_final: hits,
+    final_reply_de: hits.length ? "" : reply,
+    remove_only_fallback: false,
+  };
 }
 
 const HUMAN_FLAGS = new Set([
@@ -79,7 +115,8 @@ export function decideStatus(
     reasons.push("Keine passende Bestellung gefunden");
   if (context.order_owner_mismatch) reasons.push("Die Bestellnummer gehört zu einer anderen E-Mail-Adresse. Identität prüfen.");
   if (triage.confidence < 0.7) reasons.push(`Unsichere Einordnung (${triage.confidence})`);
-  if (draft.agent_wants_human) reasons.push("Agent empfiehlt menschliche Prüfung");
+  if (routing && securityReplyReason(routing, context)) reasons.push("Sicherheitsvorlage: Das Team prüft die Anfrage persönlich.");
+  else if (draft.agent_wants_human) reasons.push("Agent empfiehlt menschliche Prüfung");
   // Only the "Automatisierung" route may ever be sent without a human.
   if (routing && routing.route !== "Automatisierung") reasons.push(`Route ${routing.route}: ${routing.reason}`);
 
@@ -113,15 +150,27 @@ export async function runAgent(ticket: Ticket, onStep?: OnStep): Promise<AgentRe
     steps.context = { ms: Date.now() - t0 };
     await emit(onStep, "context", "done", contextLabel(context), context);
 
-    await emit(onStep, "draft", "running", "Antwortentwurf wird geschrieben …");
-    const draft = await draftReply(ticket, triage.data, context);
-    steps.draft = draft.meta;
-    await emit(onStep, "draft", "done", "Entwurf fertig", draft.data);
+    // Fraud suspicion or someone else's order number: no AI text at all. A fixed, neutral reply
+    // that names no one, shows no order data and confirms nothing (see securityReplyReason).
+    const security = securityReplyReason(routing, context);
+    let draft: { data: Draft; meta: StepMeta };
+    let compliance: { result: ComplianceResult; meta: StepMeta };
+    if (security) {
+      draft = { data: securityDraft(security), meta: { ms: 0 } };
+      await emit(onStep, "draft", "done", "Sicherheitsvorlage (ohne KI)", draft.data);
+      compliance = { result: securityCompliance(draft.data.reply_de), meta: { ms: 0 } };
+      await emit(onStep, "compliance", "done", "Feste Vorlage, nur Wortliste geprüft", compliance.result);
+    } else {
+      await emit(onStep, "draft", "running", "Antwortentwurf wird geschrieben …");
+      draft = await draftReply(ticket, triage.data, context);
+      steps.draft = draft.meta;
+      await emit(onStep, "draft", "done", "Entwurf fertig", draft.data);
 
-    await emit(onStep, "compliance", "running", "Compliance-Prüfung läuft …");
-    const compliance = await checkCompliance(ticket, draft.data, context.order?.customer_name);
-    steps.compliance = compliance.meta;
-    await emit(onStep, "compliance", "done", complianceLabel(compliance.result), compliance.result);
+      await emit(onStep, "compliance", "running", "Compliance-Prüfung läuft …");
+      compliance = await checkCompliance(ticket, draft.data, context.order?.customer_name);
+      steps.compliance = compliance.meta;
+      await emit(onStep, "compliance", "done", complianceLabel(compliance.result), compliance.result);
+    }
 
     const decision = { ...decideStatus(triage.data, context, draft.data, compliance.result, routing), routing };
     await emit(onStep, "decision", "done", decisionLabel(decision.status, decision.route_to), decision);
