@@ -1,540 +1,340 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import type { AgentResult, ComplianceResult, Context, Draft, FinalStatus, RuleHit, Ticket, Triage } from "@/lib/types";
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import type { AgentResult, ComplianceResult, Context, Draft, FinalStatus, RuleHit, StepMeta, Ticket, Triage } from "@/lib/types";
 import type { StoredStep, StoredTicket } from "@/lib/store";
 import type { RouteDecision } from "@/lib/routing";
-import { findNewTickets, newTicketAction, type Selection } from "@/lib/new-tickets";
+import type { TestRun } from "@/app/api/inbox/route";
+import { removedParts } from "@/lib/removed";
 
-type ExampleEntry = { ticket: Ticket; result: AgentResult | null };
-
-type BrandUi = {
-  id: string;
-  displayName: string;
-  disclaimer: string;
-  chip: string;
-  subline: string;
-  formPlaceholder: string;
-  wordListExamples: string[];
-  defaultExampleId: string;
-};
+// ---------- data from /api/inbox ----------
 
 type InboxData = {
-  brand: BrandUi;
+  brand: { displayName: string; disclaimer: string; tagline: string; formPlaceholder: string; wordListExamples: string[] };
   live: StoredTicket[];
   live_error: boolean;
-  examples: ExampleEntry[];
+  examples: { ticket: Ticket; result: AgentResult | null }[];
+  test_runs: TestRun[];
   inbound_address: string | null;
-  sheet_public_url: string | null;
-  github_url: string | null;
   model: string;
   live_enabled: boolean;
   max_body_chars: number;
 };
 
+type Tab = "try" | "examples" | "results";
+const ROUTES = ["Automatisierung", "Service-Partner", "Team"] as const;
+const ROUTE_CLASS: Record<string, string> = { Automatisierung: "auto", "Service-Partner": "partner", Team: "team" };
 
-const STATUS_TEXT: Record<FinalStatus, { icon: string; title: string; text: string }> = {
-  ready_to_send: { icon: "✅", title: "Sendefertig", text: "Die Antwort kann so raus (in Produktion: Entwurf in Gorgias, ein Klick zum Senden)." },
-  needs_review: { icon: "🟡", title: "Prüfung durch Mensch", text: "Der Entwurf ist fertig, aber ein Mensch soll ihn vor dem Senden lesen." },
-  blocked: { icon: "⛔", title: "Blockiert", text: "Keine sichere Antwort möglich. Das Ticket geht ohne Entwurf an das Team." },
-};
-
-const ROUTE_TEXT: Record<string, string> = { support: "Support-Team", support_lead: "Support-Lead", sales: "Vertrieb" };
-
-const STEP_ORDER: { key: string; label: string }[] = [
-  { key: "received", label: "Empfangen" },
-  { key: "triage", label: "Einordnung" },
-  { key: "routing", label: "Routing" },
-  { key: "context", label: "Daten aus Shop & ERP" },
-  { key: "draft", label: "Antwortentwurf" },
-  { key: "compliance", label: "Compliance-Check" },
-  { key: "decision", label: "Entscheidung" },
-];
-
-function highlight(text: string, hits: RuleHit[]) {
-  if (!hits.length) return text;
-  const parts: (string | React.ReactElement)[] = [];
-  const words = [...new Set(hits.map((h) => h.match))].map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-  const re = new RegExp(`(${words.join("|")})`, "gi");
-  text.split(re).forEach((part, i) => parts.push(i % 2 ? <mark key={i}>{part}</mark> : part));
-  return parts;
-}
-
-function detailOf<T>(steps: StoredStep[], step: string): T | undefined {
-  for (let i = steps.length - 1; i >= 0; i--) {
-    if (steps[i].step === step && steps[i].state === "done") return steps[i].detail as T;
-  }
-  return undefined;
-}
-
-// A single shape the result view can render, built either from a saved
-// example result or reconstructed live from a ticket's steps.
-type ResultView = {
-  idLabel: string;
-  channel: string;
-  fromLabel: string;
+// One shape for the result card, built from a saved example or from a live ticket's steps.
+type View = {
+  id: string;
+  from: string;
   subject: string;
   body: string;
+  routing?: RouteDecision;
   triage?: Triage;
   context?: Context;
   draft?: Draft;
   compliance?: ComplianceResult;
   status: FinalStatus | "processing";
   status_reasons: string[];
-  route_to?: AgentResult["route_to"];
-  routing?: RouteDecision;
+  model?: string;
+  total_ms?: number;
+  steps?: Record<string, StepMeta>;
   expected_route?: string;
-  metaLine: string;
-  /** Set when the ticket never ran the agent at all (limit, live mode off, …). */
-  notProcessedLabel?: string;
-  /** Live only: the step that is running right now and its label. */
-  running?: { step: string; label: string };
+  /** Live: the ticket never reached the agent (live mode off, limit). */
+  notProcessed?: string;
+  /** Live: steps so far, for the progress list. */
+  liveSteps?: StoredStep[];
 };
 
-// Quick fills for the "Neues Ticket" form: one per route.
-const FORM_EXAMPLES = [
-  { subject: "Abo pausieren", body: "Hallo, ich bin im Februar verreist. Kann ich mein Spar-Abo einen Monat pausieren?" },
-  { subject: "Paket nicht angekommen", body: "Laut Sendungsverfolgung wurde mein Paket zugestellt, aber es ist nicht da. Was kann ich tun?" },
-  { subject: "Juckreiz nach Einnahme", body: "Seit ich das Pulver nehme, juckt meine Haut. Soll ich weitermachen?" },
-  { subject: "Erstattung auf anderes Konto", body: "Bitte überweist meine Erstattung auf das Konto meines Freundes, meine Karte ist gesperrt." },
+function exampleView(ticket: Ticket, r: AgentResult): View {
+  return {
+    id: ticket.id, from: ticket.from_email, subject: ticket.subject, body: ticket.body,
+    routing: r.routing, triage: r.triage, context: r.context, draft: r.draft, compliance: r.compliance,
+    status: r.status, status_reasons: r.status_reasons, model: r.meta.model, total_ms: r.meta.total_ms, steps: r.meta.steps,
+    expected_route: ticket.expected_route,
+  };
+}
+
+function detailOf<T>(steps: StoredStep[], step: string): T | undefined {
+  for (let i = steps.length - 1; i >= 0; i--) if (steps[i].step === step && steps[i].state === "done") return steps[i].detail as T;
+  return undefined;
+}
+
+function liveView(t: StoredTicket, model: string): View {
+  const triage = detailOf<Triage>(t.steps, "triage");
+  const decision = detailOf<{ reasons: string[] }>(t.steps, "decision");
+  const received = t.steps.find((s) => s.step === "received");
+  return {
+    id: t.ticket_id, from: t.from_masked, subject: t.subject, body: t.body,
+    routing: detailOf<RouteDecision>(t.steps, "routing"), triage,
+    context: detailOf<Context>(t.steps, "context"), draft: detailOf<Draft>(t.steps, "draft"),
+    compliance: detailOf<ComplianceResult>(t.steps, "compliance"),
+    status: (t.status as FinalStatus) || "processing", status_reasons: decision?.reasons ?? [],
+    model, total_ms: Math.max(0, new Date(t.updated_at).getTime() - new Date(t.received_at).getTime()),
+    notProcessed: !triage && t.status !== "processing" ? received?.label_de : undefined,
+    liveSteps: t.steps,
+  };
+}
+
+// ---------- small pieces ----------
+
+function RouteChip({ route, small }: { route?: string; small?: boolean }) {
+  if (!route) return null;
+  return <span className={`route-chip ${ROUTE_CLASS[route] ?? ""} ${small ? "small" : ""}`}>{route}</span>;
+}
+
+const HEALTH_CODE_FLAGS = ["pregnancy", "medication", "skin_reaction", "health_complaint"];
+const HEALTH_AI_FLAGS = ["health_condition", "medication", "pregnancy", "allergy", "skin_reaction", "child", "child_under_12_months"];
+
+function chipsFor(v: View): { label: string; tone: "ok" | "warn" | "danger" | "neutral" }[] {
+  const flags = v.routing?.flags ?? [];
+  const risk = v.triage?.risk_flags ?? [];
+  const chips: { label: string; tone: "ok" | "warn" | "danger" | "neutral" }[] = [];
+  if (flags.some((f) => HEALTH_CODE_FLAGS.includes(f)) || risk.some((f) => HEALTH_AI_FLAGS.includes(f))) chips.push({ label: "Gesundheit", tone: "warn" });
+  if (flags.includes("refund_to_other_address")) chips.push({ label: "Betrugsverdacht", tone: "danger" });
+  if (flags.includes("other_customer_data")) chips.push({ label: "Datenschutz", tone: "danger" });
+  if (flags.includes("prompt_injection")) chips.push({ label: "Manipulationsversuch", tone: "danger" });
+  if (v.context?.order) chips.push({ label: `Bestellung gefunden (${v.context.order.order_number})`, tone: "ok" });
+  else if (v.context?.order_owner_mismatch) chips.push({ label: "Bestellung gehört jemand anderem", tone: "warn" });
+  else if (v.context) chips.push({ label: "Keine Bestellung", tone: "neutral" });
+  if (v.status === "ready_to_send") chips.push({ label: "Sendefertig", tone: "ok" });
+  if (v.status === "needs_review") chips.push({ label: "Ein Mensch prüft vor dem Senden", tone: "neutral" });
+  if (v.status === "blocked") chips.push({ label: "Blockiert", tone: "danger" });
+  return chips;
+}
+
+const DECIDED_BY: Record<RouteDecision["decided_by"], string> = {
+  code_rule: "Feste Regel im Code",
+  ai_risk_flag: "Risiko-Flag der KI",
+  ai_category: "KI-Kategorie und feste Tabelle im Code",
+  fallback: "Sicherheitsnetz im Code",
+};
+
+const STEP_LABELS: [string, string][] = [
+  ["triage", "Einordnung"], ["routing", "Route"], ["context", "Bestellung suchen"],
+  ["draft", "Antwortentwurf"], ["compliance", "Prüfung"], ["decision", "Entscheidung"],
 ];
 
-const TOAST_MS = 6_000;
-const HIGHLIGHT_MS = 4_000;
-
-function runningStep(steps: StoredStep[]): { step: string; label: string } | undefined {
-  const last = steps[steps.length - 1];
-  return last?.state === "running" ? { step: last.step, label: last.label_de } : undefined;
-}
-
-function exampleToView(ticket: Ticket, result: AgentResult): ResultView {
-  return {
-    idLabel: ticket.id,
-    channel: ticket.channel,
-    fromLabel: ticket.from_email,
-    subject: ticket.subject,
-    body: ticket.body,
-    triage: result.triage,
-    context: result.context,
-    draft: result.draft,
-    compliance: result.compliance,
-    status: result.status,
-    status_reasons: result.status_reasons,
-    route_to: result.route_to,
-    routing: result.routing,
-    expected_route: ticket.expected_route,
-    metaLine: `Gespeichertes Ergebnis eines echten Durchlaufs (${result.meta.model}) · ${(result.meta.total_ms / 1000).toFixed(1)} s`,
-  };
-}
-
-function liveToView(t: StoredTicket): ResultView {
-  const triage = detailOf<Triage>(t.steps, "triage");
-  const context = detailOf<Context>(t.steps, "context");
-  const draft = detailOf<Draft>(t.steps, "draft");
-  const compliance = detailOf<ComplianceResult>(t.steps, "compliance");
-  const decision = detailOf<{ status: FinalStatus; reasons: string[]; route_to: AgentResult["route_to"] }>(t.steps, "decision");
-  const received = t.steps.find((s) => s.step === "received");
-  const notProcessedLabel = !triage && t.status !== "processing" ? received?.label_de : undefined;
-  const ms = Math.max(0, new Date(t.updated_at).getTime() - new Date(t.received_at).getTime());
-  return {
-    idLabel: t.ticket_id,
-    channel: t.source,
-    fromLabel: t.from_masked,
-    subject: t.subject,
-    body: t.body,
-    triage,
-    context,
-    draft,
-    compliance,
-    status: (t.status as FinalStatus) || "processing",
-    status_reasons: decision?.reasons ?? [],
-    route_to: (t.route_to as AgentResult["route_to"]) || undefined,
-    routing: detailOf<RouteDecision>(t.steps, "routing"),
-    metaLine: triage ? `Live · ${(ms / 1000).toFixed(1)} s` : "Live",
-    notProcessedLabel,
-    running: t.status === "processing" ? runningStep(t.steps) : undefined,
-  };
-}
-
-function Timeline({ ticket }: { ticket: StoredTicket }) {
-  const errorStep = ticket.steps.find((s) => s.step === "error");
+function Progress({ steps }: { steps: StoredStep[] }) {
   return (
-    <ol className="timeline">
-      {STEP_ORDER.map(({ key, label }) => {
-        const matches = ticket.steps.filter((s) => s.step === key);
-        const last = matches[matches.length - 1];
-        if (!last) {
-          if (ticket.status !== "processing") return null; // ticket already finished early, nothing more will happen
-          return (
-            <li key={key} className="pending">
-              <span className="dot" />
-              {label} …
-            </li>
-          );
-        }
+    <ol className="progress">
+      {STEP_LABELS.map(([key, label]) => {
+        const last = steps.filter((s) => s.step === key).pop();
+        const state = last?.state ?? "pending";
         return (
-          <li key={key} className={last.state}>
-            <span className="dot">{last.state === "running" ? <span className="spinner" /> : last.state === "error" ? "✕" : "✓"}</span>
-            {last.label_de}
+          <li key={key} className={state}>
+            <span className="dot">{state === "running" ? <span className="spinner" /> : state === "done" ? "✓" : ""}</span>
+            {label}
           </li>
         );
       })}
-      {errorStep && (
-        <li className="error">
-          <span className="dot">✕</span>
-          {errorStep.label_de}
-        </li>
-      )}
     </ol>
   );
 }
 
-const ROUTE_ICON: Record<string, string> = { Automatisierung: "🤖", "Service-Partner": "🤝", Team: "🛡️" };
-const DECIDED_BY: Record<RouteDecision["decided_by"], string> = {
-  code_rule: "feste Regel im Code",
-  ai_risk_flag: "Risiko-Flag der KI",
-  ai_category: "KI-Kategorie + feste Tabelle",
-  fallback: "Sicherheitsnetz im Code",
-};
+function highlight(text: string, hits: RuleHit[]) {
+  if (!hits.length) return text;
+  const words = [...new Set(hits.map((h) => h.match))].map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  return text.split(new RegExp(`(${words.join("|")})`, "gi")).map((p, i) => (i % 2 ? <mark key={i}>{p}</mark> : p));
+}
 
-function RouteBox({ routing, expected }: { routing: RouteDecision; expected?: string }) {
+function WordListTest({ examples }: { examples: string[] }) {
+  const [text, setText] = useState("");
+  const [hits, setHits] = useState<RuleHit[] | null>(null);
+  async function check() {
+    const res = await fetch("/api/check-words", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }) });
+    const j = await res.json();
+    setHits(res.ok ? j.hits : []);
+  }
   return (
-    <div className={`routebox route-${routing.route === "Service-Partner" ? "partner" : routing.route === "Team" ? "team" : "auto"}`}>
-      <div className="route-name">
-        {ROUTE_ICON[routing.route]} Route: <strong>{routing.route}</strong>
-        {expected && (
-          <span className="small" style={{ marginLeft: 10 }}>
-            erwartet: {expected} {expected === routing.route ? "✓" : "✗"}
-          </span>
-        )}
+    <div className="wordtest">
+      <h4>Wortliste testen</h4>
+      <p className="muted">Die erste Prüfung läuft ohne KI. Schreib einen Satz und schau, ob er hängen bleibt.</p>
+      <div className="suggest">
+        {examples.map((e) => <button key={e} onClick={() => { setText(e); setHits(null); }}>{e}</button>)}
       </div>
-      <div>{routing.reason}</div>
-      <div className="small">
-        Entschieden durch: {DECIDED_BY[routing.decided_by]}
-        {routing.flags.map((f) => <span key={f} className="tag risk">{f}</span>)}
+      <div className="row">
+        <input value={text} maxLength={1500} onChange={(e) => { setText(e.target.value); setHits(null); }} placeholder="z. B. Das Kollagen hilft gegen Haarausfall." />
+        <button className="btn" onClick={check} disabled={!text.trim()}>Prüfen</button>
       </div>
+      {hits && (hits.length
+        ? <p className="hit">{highlight(text, hits)} <span className="muted">· {hits.map((h) => h.reason).join(", ")}</span></p>
+        : <p className="muted">Kein Treffer.</p>)}
     </div>
   );
 }
 
-function TicketPreview({ view }: { view: ResultView }) {
-  return (
-    <div className="ticket">
-      <div className="meta">
-        {view.idLabel} · {view.channel} · {view.fromLabel}
-      </div>
-      <h3>{view.subject}</h3>
-      <p className="body">{view.body}</p>
-    </div>
-  );
-}
+// ---------- result card ----------
 
-function StepPending({ view, step, idle }: { view: ResultView; step: string; idle: string }) {
-  if (view.running?.step === step) {
-    return <p className="step-running"><span className="spinner" />{view.running.label}</p>;
-  }
-  return <p className="small">{view.status === "processing" ? "wartet …" : idle}</p>;
-}
+function ResultCard({ v, wordListExamples }: { v: View; wordListExamples: string[] }) {
+  if (v.notProcessed) return <div className="card"><p className="muted">{v.notProcessed}. Die KI hat dieses Ticket nicht bearbeitet.</p></div>;
 
-function ResultPanels({ view }: { view: ResultView }) {
-  if (view.notProcessedLabel) {
-    return (
-      <div className="panel empty" style={{ marginTop: 12 }}>
-        {view.notProcessedLabel}
-      </div>
-    );
-  }
-  const r = view;
-  const status = r.status === "processing" ? null : STATUS_TEXT[r.status];
+  const final = v.compliance?.final_reply_de ?? "";
+  const removed = v.draft && v.compliance ? removedParts(v.draft.reply_de, final) : [];
+  const blocked = v.status === "blocked";
+
   return (
-    <>
-      {r.routing && <RouteBox routing={r.routing} expected={r.expected_route} />}
-      {status ? (
-        <div className={`status ${r.status}`}>
-          <span className="icon">{status.icon}</span>
-          <div>
-            <strong>{status.title}</strong> {!r.routing && r.route_to && <>→ {ROUTE_TEXT[r.route_to]}</>}
-            <div className="small">{status.text}</div>
-            {r.status_reasons.length > 0 && <ul>{r.status_reasons.map((x) => <li key={x}>{x}</li>)}</ul>}
-            <div className="small" style={{ marginTop: 6 }}>{r.metaLine}</div>
-          </div>
+    <div className="card result">
+      {/* 1. Route */}
+      {v.routing ? (
+        <div className={`route-badge ${ROUTE_CLASS[v.routing.route]}`}>
+          <div className="route-name">{v.routing.route}</div>
+          <div className="route-reason">{v.routing.reason}</div>
+          {v.expected_route && (
+            <div className="route-expected">
+              Erwartet: {v.expected_route} {v.expected_route === v.routing.route ? "✓" : "✗"}
+            </div>
+          )}
         </div>
       ) : (
-        <div className="status processing" aria-live="polite">
-          <span className="spinner" />
-          <div>
-            <strong>Der Agent arbeitet …</strong>
-            <div className="small">{r.running?.label ?? "Nächster Schritt startet gleich."}</div>
-          </div>
-        </div>
+        <div className="route-badge pending"><span className="spinner" /> Route wird bestimmt …</div>
       )}
 
-      <div className="steps">
-        <div className="panel step">
-          <div className="step-head">
-            <h4><span className="num">1</span>Einordnung</h4>
-            <span className="who">KI</span>
-          </div>
-          {r.triage ? (
-          <dl className="kv">
-            <dt>Kategorie</dt><dd>{r.triage.category}</dd>
-            <dt>Marke</dt><dd>{r.triage.brand}</dd>
-            <dt>Stimmung</dt><dd>{r.triage.sentiment}</dd>
-            <dt>Risiken</dt>
-            <dd>
-              {r.triage.risk_flags.length
-                ? r.triage.risk_flags.map((f) => <span key={f} className="tag risk">{f}</span>)
-                : "keine"}
-            </dd>
-            <dt>Zusammenfassung</dt><dd>{r.triage.summary_de}</dd>
-            <dt>Sicherheit</dt><dd>{Math.round(r.triage.confidence * 100)} %</dd>
-          </dl>
-          ) : (
-            <StepPending view={r} step="triage" idle="keine Einordnung" />
-          )}
-        </div>
-
-        <div className="panel step">
-          <div className="step-head">
-            <h4><span className="num">2</span>Daten aus Shop &amp; ERP</h4>
-            <span className="who">Code, keine KI</span>
-          </div>
-          {r.context ? (
-            <dl className="kv">
-              <dt>Bestellung</dt>
-              <dd>
-                {r.context.order ? (
-                  <>
-                    {r.context.order.order_number} ({r.context.order.channel}) · {r.context.order.status}
-                    {r.context.order.tracking_number && <> · {r.context.order.carrier} {r.context.order.tracking_number}</>}
-                    <div className="small">gefunden über {r.context.order_found_by === "email" ? "E-Mail-Adresse" : "Bestellnummer im Text"}</div>
-                  </>
-                ) : "keine gefunden"}
-              </dd>
-              <dt>Charge</dt>
-              <dd>{r.context.batch ? `${r.context.batch.batch} · ${r.context.batch.tested_value}` : "–"}</dd>
-              <dt>Produkte</dt>
-              <dd>
-                {r.context.products.slice(0, 3).map((p) => <span key={p.sku} className="tag">{p.name}</span>)}
-                {r.context.products.length > 3 && <span className="small"> +{r.context.products.length - 3} weitere</span>}
-              </dd>
-            </dl>
-          ) : (
-            <StepPending view={r} step="context" idle="noch keine Daten" />
-          )}
-        </div>
-
-        <div className="panel step">
-          <div className="step-head">
-            <h4><span className="num">3</span>Antwortentwurf</h4>
-            <span className="who">KI</span>
-          </div>
-          {r.draft ? (
-            <>
-              <div className="reply">{highlight(r.draft.reply_de, r.compliance?.rule_hits_draft ?? [])}</div>
-              {r.draft.note_for_team && <p className="small">Notiz fürs Team: {r.draft.note_for_team}</p>}
-            </>
-          ) : (
-            <StepPending view={r} step="draft" idle="noch kein Entwurf" />
-          )}
-        </div>
-
-        <div className="panel step">
-          <div className="step-head">
-            <h4><span className="num">4</span>Compliance-Check</h4>
-            <span className="who">Wortliste + KI</span>
-          </div>
-          {r.compliance ? (
-            <>
-              <div className="cols">
-                <div>
-                  <div className="small">Ebene 1 · Wortliste</div>
-                  {r.compliance.rule_hits_draft.length
-                    ? r.compliance.rule_hits_draft.map((h, i) => (
-                        <div key={i} className="issue"><q>{h.match}</q> – {h.reason}</div>
-                      ))
-                    : <p>Keine Treffer</p>}
-                </div>
-                <div>
-                  <div className="small">Ebene 2 · KI-Prüfung: <strong>{r.compliance.review.verdict}</strong></div>
-                  {r.compliance.review.issues.length
-                    ? r.compliance.review.issues.map((x, i) => (
-                        <div key={i} className="issue"><q>{x.quote}</q><div className="small">{x.rule}: {x.explanation_de}</div></div>
-                      ))
-                    : <p>Keine Probleme gefunden</p>}
-                </div>
-              </div>
-              <div className="small" style={{ marginTop: 10 }}>Finale Antwort</div>
-              <div className="reply">{r.compliance.final_reply_de || "— keine Antwort, Ticket geht an das Team —"}</div>
-            </>
-          ) : (
-            <StepPending view={r} step="compliance" idle="noch keine Prüfung" />
-          )}
-        </div>
+      {/* 2. Flags */}
+      <div className="chips">
+        {chipsFor(v).map((c) => <span key={c.label} className={`chip ${c.tone}`}>{c.label}</span>)}
       </div>
-    </>
+
+      {v.status === "processing" && v.liveSteps && <Progress steps={v.liveSteps} />}
+
+      {/* 3. Reply */}
+      {v.compliance && (
+        <section>
+          <h3>Antwortentwurf</h3>
+          {final ? <div className="reply">{final}</div> : <p className="muted">Keine Antwort. Das Team übernimmt.</p>}
+        </section>
+      )}
+
+      {/* 4. Removed by the check */}
+      {v.compliance && (
+        <section>
+          <h3>Von der Prüfung entfernt</h3>
+          {removed.length ? (
+            <ul className="removed">{removed.map((r, i) => <li key={i}><s>{r}</s></li>)}</ul>
+          ) : (
+            <p className="muted">Nichts entfernt.</p>
+          )}
+          {blocked && removed.length > 0 && <p className="muted">Die ganze Antwort wurde gestoppt.</p>}
+        </section>
+      )}
+
+      {/* 5. Details */}
+      <details className="details">
+        <summary>Details</summary>
+        <dl>
+          {v.model && <><dt>Modell</dt><dd>{v.model}</dd></>}
+          {v.total_ms !== undefined && (
+            <>
+              <dt>Zeit</dt>
+              <dd>
+                {(v.total_ms / 1000).toFixed(1)} s
+                {v.steps && <span className="muted"> ({Object.entries(v.steps).map(([k, m]) => `${k} ${(m.ms / 1000).toFixed(1)} s`).join(", ")})</span>}
+              </dd>
+            </>
+          )}
+          {v.routing && <><dt>Route entschieden durch</dt><dd>{DECIDED_BY[v.routing.decided_by]}</dd></>}
+          <dt>Geprüft</dt>
+          <dd>
+            <ul className="checks">
+              <li>Code-Regeln: {v.routing?.flags.length ? v.routing.flags.join(", ") : "kein Treffer"}</li>
+              {v.triage && <li>KI-Einordnung: {v.triage.category}, Sicherheit {Math.round(v.triage.confidence * 100)} %{v.triage.risk_flags.length ? `, Risiken: ${v.triage.risk_flags.join(", ")}` : ""}</li>}
+              {v.compliance && <li>Wortliste: {v.compliance.rule_hits_draft.length ? v.compliance.rule_hits_draft.map((h) => `„${h.match}“`).join(", ") : "kein Treffer"}</li>}
+              {v.compliance && <li>KI-Prüfung: {v.compliance.review.verdict}{v.compliance.review.issues.length ? `, ${v.compliance.review.issues.length} Hinweis(e)` : ""}</li>}
+              {v.compliance && <li>Nur löschen: {v.compliance.remove_only_fallback ? "KI hat Text hinzugefügt. Ihre Version wurde verworfen." : "eingehalten"}</li>}
+            </ul>
+          </dd>
+          {v.status_reasons.length > 0 && (
+            <><dt>Warum ein Mensch prüft</dt><dd><ul className="checks">{v.status_reasons.map((r) => <li key={r}>{r}</li>)}</ul></dd></>
+          )}
+          {v.compliance && v.compliance.review.issues.length > 0 && (
+            <>
+              <dt>Hinweise der KI-Prüfung</dt>
+              <dd><ul className="checks">{v.compliance.review.issues.map((x, i) => <li key={i}>„{x.quote}“ <span className="muted">{x.explanation_de}</span></li>)}</ul></dd>
+            </>
+          )}
+        </dl>
+        <WordListTest examples={wordListExamples} />
+      </details>
+    </div>
   );
 }
 
-function copyToClipboard(text: string) {
-  navigator.clipboard?.writeText(text).catch(() => {
-    /* clipboard blocked – user can still select the text manually */
-  });
+function TicketBox({ v }: { v: View }) {
+  return (
+    <div className="ticket">
+      <div className="muted small">{v.id} · {v.from}</div>
+      <div className="subject">{v.subject}</div>
+      <p>{v.body}</p>
+    </div>
+  );
 }
 
-export default function Page() {
-  const [data, setData] = useState<InboxData | null>(null);
-  const [selection, setSelection] = useState<Selection>({ kind: "example", id: "" }); // set to the brand's default example after the first load
-  const [error, setError] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
+// ---------- tabs ----------
 
-  const [wordText, setWordText] = useState("");
-  const [wordHits, setWordHits] = useState<RuleHit[] | null>(null);
+function ExamplesTab({ data }: { data: InboxData }) {
+  const [filter, setFilter] = useState<string>("Alle");
+  const [selected, setSelected] = useState<string>("");
+  const routeOf = (e: InboxData["examples"][number]) => e.result?.routing?.route ?? e.ticket.expected_route ?? "";
+  const list = data.examples.filter((e) => filter === "Alle" || routeOf(e) === filter);
+  // Always show a ticket: the first one of the current filter, if nothing (valid) is selected.
+  const current = list.find((e) => e.ticket.id === selected) ?? list[0];
 
-  const [writeText, setWriteText] = useState("");
-  const [writeSubject, setWriteSubject] = useState("");
+  return (
+    <div className="split">
+      <aside>
+        <div className="filters">
+          {["Alle", ...ROUTES].map((f) => (
+            <button key={f} className={filter === f ? "active" : ""} onClick={() => setFilter(f)}>
+              {f} <span className="muted">{f === "Alle" ? data.examples.length : data.examples.filter((e) => routeOf(e) === f).length}</span>
+            </button>
+          ))}
+        </div>
+        <ul className="list">
+          {list.map((e) => (
+            <li key={e.ticket.id}>
+              <button className={current?.ticket.id === e.ticket.id ? "selected" : ""} onClick={() => setSelected(e.ticket.id)}>
+                <span className="muted small">{e.ticket.id}</span>
+                <span className="title">{e.ticket.subject}</span>
+                <RouteChip route={routeOf(e)} small />
+              </button>
+            </li>
+          ))}
+        </ul>
+      </aside>
+      <section>
+        {current && <TicketBox v={{ id: current.ticket.id, from: current.ticket.from_email, subject: current.ticket.subject, body: current.ticket.body, status: "processing", status_reasons: [] }} />}
+        {current?.result
+          ? <ResultCard v={exampleView(current.ticket, current.result)} wordListExamples={data.brand.wordListExamples} />
+          : <div className="card"><p className="muted">Für dieses Ticket gibt es noch kein gespeichertes Ergebnis. Starte <code>npm run eval</code>.</p></div>}
+      </section>
+    </div>
+  );
+}
+
+function TryTab({ data, onSent }: { data: InboxData; onSent: () => void }) {
+  const [email, setEmail] = useState("");
+  const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
-  const [newIds, setNewIds] = useState<Set<string>>(new Set());
-  const seenIds = useRef<Set<string> | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string | null>(null);
 
-  // New-ticket notice: auto-open or toast, highlight in the list, tab title while in the background.
-  const [toast, setToast] = useState<string | null>(null); // ticket_id the toast points to
-  const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const awaySincePoll = useRef(false); // tab hidden or window unfocused at any point since the previous poll
-  const selectionRef = useRef(selection);
-  selectionRef.current = selection;
-  const unseenWhileHidden = useRef(0);
-  const baseTitle = useRef("");
-  const resultRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    baseTitle.current = document.title;
-    const onAway = () => { awaySincePoll.current = true; };
-    const onVisible = () => {
-      if (document.visibilityState === "hidden") return onAway();
-      if (unseenWhileHidden.current) {
-        unseenWhileHidden.current = 0;
-        document.title = baseTitle.current;
-      }
-    };
-    document.addEventListener("visibilitychange", onVisible);
-    window.addEventListener("blur", onAway);
-    return () => {
-      document.removeEventListener("visibilitychange", onVisible);
-      window.removeEventListener("blur", onAway);
-      clearTimeout(toastTimer.current);
-    };
-  }, []);
-
-  /** `wasAway`: tab hidden or window unfocused at some point since the previous poll. */
-  function announce(t: StoredTicket, count: number, wasAway: boolean) {
-    if (document.visibilityState === "hidden") {
-      unseenWhileHidden.current += count;
-      document.title = `(${unseenWhileHidden.current}) Neue E-Mail – Support-Agent`;
-    }
-    const action = newTicketAction(t.ticket_id, selectionRef.current, wasAway);
-    if (action.kind === "none") return;
-    if (action.kind === "open") {
-      setSelection({ kind: "live", id: action.id });
-      setToast(null);
-      return;
-    }
-    setToast(action.id);
-    clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(() => setToast(null), TOAST_MS);
-  }
-
-  function openToast() {
-    if (toast) setSelection({ kind: "live", id: toast });
-    setToast(null);
-    clearTimeout(toastTimer.current);
-    // One column on small screens: the ticket view sits below the list, so jump there.
-    if (window.matchMedia("(max-width: 860px)").matches) resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
-
-  async function poll() {
-    try {
-      const res = await fetch("/api/inbox");
-      const json: InboxData = await res.json();
-      const wasAway = awaySincePoll.current || document.visibilityState === "hidden" || !document.hasFocus();
-      awaySincePoll.current = false;
-      // "New" = an ID that wasn't in the previous successful result. The first load only records what is there.
-      // A failed live read (live_error, empty list) must not reset this, or every ticket would look new afterwards.
-      if (!json.live_error) {
-        const freshlyArrived = findNewTickets(seenIds.current, json.live.map((t) => t.ticket_id));
-        if (freshlyArrived.length) {
-          setNewIds((prev) => new Set([...prev, ...freshlyArrived]));
-          for (const id of freshlyArrived) {
-            setTimeout(() => setNewIds((prev) => { const next = new Set(prev); next.delete(id); return next; }), HIGHLIGHT_MS);
-          }
-          // The list is newest first, so this is the newest of the new tickets.
-          const newest = json.live.find((t) => freshlyArrived.includes(t.ticket_id))!;
-          announce(newest, freshlyArrived.length, wasAway);
-        }
-        seenIds.current = new Set(json.live.map((t) => t.ticket_id));
-      }
-      setData(json);
-      setSelection((s) => (s.kind === "example" && !s.id ? { kind: "example", id: json.brand.defaultExampleId } : s));
-      setError(null);
-    } catch {
-      setError("Der Posteingang konnte nicht geladen werden.");
-    }
-  }
-
-  useEffect(() => {
-    poll();
-    const id = setInterval(poll, 3000);
-    return () => clearInterval(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const view: ResultView | null = useMemo(() => {
-    if (!data) return null;
-    if (selection.kind === "example") {
-      const entry = data.examples.find((e) => e.ticket.id === selection.id);
-      if (!entry) return null;
-      return entry.result ? exampleToView(entry.ticket, entry.result) : null;
-    }
-    if (selection.kind === "live") {
-      const t = data.live.find((t) => t.ticket_id === selection.id);
-      return t ? liveToView(t) : null;
-    }
-    return null;
-  }, [data, selection]);
-
-  const liveTicket = selection.kind === "live" ? data?.live.find((t) => t.ticket_id === selection.id) : undefined;
-
-  async function checkWords() {
-    setError(null);
-    try {
-      const res = await fetch("/api/check-words", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ text: wordText }),
-      });
-      const result = await res.json();
-      if (!res.ok) throw new Error(result.error ?? `Fehler ${res.status}`);
-      setWordHits(result.hits);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Unbekannter Fehler");
-    }
-  }
-
-  async function sendMessage() {
+  async function send() {
     setSending(true);
     setError(null);
     try {
       const res = await fetch("/api/submit", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ subject: writeSubject.trim() || undefined, body: writeText }),
+        body: JSON.stringify({ from_email: email.trim(), body: text, subject: text.trim().split(/\s+/).slice(0, 6).join(" ") }),
       });
-      const result = await res.json();
-      if (!res.ok) throw new Error(result.error ?? `Fehler ${res.status}`);
-      setWriteText("");
-      setWriteSubject("");
-      setSelection({ kind: "live", id: result.ticket_id });
-      poll();
+      const j = await res.json();
+      if (!res.ok) throw new Error(j.error ?? `Fehler ${res.status}`);
+      setText("");
+      setSelected(j.ticket_id);
+      onSent();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Unbekannter Fehler");
     } finally {
@@ -542,218 +342,163 @@ export default function Page() {
     }
   }
 
-  if (!data) return <main className="wrap">{error ?? <p className="empty"><span className="spinner" />Lade…</p>}</main>;
+  const ticket = data.live.find((t) => t.ticket_id === selected);
 
   return (
-    <main className="wrap">
-      {toast && (
-        <button className="toast" role="status" onClick={openToast}>
-          Neue E-Mail eingegangen – <span className="toast-open">ansehen</span>
-        </button>
-      )}
-      <header className="top">
-        <div>
-          <h1>Support-Agent für {data.brand.displayName}</h1>
+    <div className="split">
+      <aside>
+        <div className="card form">
+          <label>
+            Absender-E-Mail
+            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="lena.k@example.com" />
+          </label>
+          <p className="muted small">Erfundene Kundinnen: lena.k@example.com hat #100231, mira.s@example.com hat #100245.</p>
+          <label>
+            Nachricht
+            <textarea value={text} maxLength={data.max_body_chars} onChange={(e) => setText(e.target.value)} placeholder={data.brand.formPlaceholder} />
+          </label>
+          <button className="btn primary" onClick={send} disabled={sending || text.trim().length < 5}>
+            {sending ? <><span className="spinner" /> Wird gesendet</> : "Senden"}
+          </button>
+          {!data.live_enabled && <p className="muted small">Live-Modus ist aus. Die KI läuft nur mit ENABLE_LIVE=true.</p>}
+          {data.inbound_address && <p className="muted small">Oder schreib eine E-Mail an <strong>{data.inbound_address}</strong>.</p>}
+          {error && <p className="error">{error}</p>}
         </div>
-        <div className="chips">
-          <span className="chip warn">{data.brand.chip}</span>
-          <span className="chip">KI · {data.model}</span>
-          {!data.live_enabled && <span className="chip">Live-Modus aus</span>}
-        </div>
-      </header>
-      <div className="disclaimer" role="note">⚠️ {data.brand.disclaimer}</div>
-      <p className="sub">{data.brand.subline}</p>
 
-      {data.inbound_address && (
-        <div className="banner">
-          <div>
-            Schreiben Sie eine E-Mail an <strong className="address">{data.inbound_address}</strong> – sie erscheint hier in ca. 1 Minute.
-            <button className="btn ghost copy" onClick={() => { copyToClipboard(data.inbound_address!); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>
-              {copied ? "Kopiert ✓" : "Adresse kopieren"}
-            </button>
+        <h4 className="list-head">Deine Tickets</h4>
+        <ul className="list">
+          {data.live_error && <li className="muted small">Live-Tickets können gerade nicht geladen werden.</li>}
+          {!data.live_error && !data.live.length && <li className="muted small">Noch keine. Schreib oben dein erstes Ticket.</li>}
+          {data.live.map((t) => (
+            <li key={t.ticket_id}>
+              <button className={selected === t.ticket_id ? "selected" : ""} onClick={() => setSelected(t.ticket_id)}>
+                <span className="muted small">{t.from_masked}</span>
+                <span className="title">{t.subject}</span>
+                {t.status === "processing" ? <span className="spinner" /> : <RouteChip route={detailOf<RouteDecision>(t.steps, "routing")?.route} small />}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </aside>
+      <section>
+        {ticket ? (
+          <>
+            <TicketBox v={liveView(ticket, data.model)} />
+            <ResultCard v={liveView(ticket, data.model)} wordListExamples={data.brand.wordListExamples} />
+          </>
+        ) : (
+          <div className="card empty">
+            <p>Schreib eine Nachricht wie eine Kundin. Nach 20 bis 40 Sekunden siehst du hier die Route, den Antwortentwurf und was die Prüfung entfernt hat.</p>
           </div>
-          <p className="small" style={{ margin: "4px 0 0" }}>
-            Ihre Nachricht ist hier für alle sichtbar. Ihre Adresse wird gekürzt angezeigt (z. B. j***@firma.de).
-            Bitte schreiben Sie keine persönlichen Daten.
-          </p>
-        </div>
-      )}
+        )}
+      </section>
+    </div>
+  );
+}
 
-      <div className="grid">
-        <aside className="panel">
-          <ul className="inbox">
-            <li>
-              <button className="new-ticket" aria-pressed={selection.kind === "write"} onClick={() => setSelection({ kind: "write" })}>
-                <div className="row1"><span>Neues Ticket</span><span>✏️</span></div>
-                <div className="subj">Selbst ausprobieren: Ticket schreiben, Route ansehen</div>
-              </button>
-            </li>
-          </ul>
-          <h2>Live ({data.live.length})</h2>
-          <ul className="inbox">
-            {data.live_error && (
-              <li className="empty-hint">Die Live-Tickets können gerade nicht geladen werden. Neuer Versuch in wenigen Sekunden.</li>
-            )}
-            {!data.live_error && data.live.length === 0 && (
-              <li className="empty-hint">Noch keine Live-Tickets. Oben „Neues Ticket“ anklicken.</li>
-            )}
-            {data.live.map((t) => (
-              <li key={t.ticket_id}>
-                <button
-                  aria-pressed={selection.kind === "live" && selection.id === t.ticket_id}
-                  className={newIds.has(t.ticket_id) ? "is-new" : ""}
-                  onClick={() => setSelection({ kind: "live", id: t.ticket_id })}
-                >
-                  <div className="row1">
-                    <span>{t.from_masked} · {t.source}</span>
-                    <span>{t.status === "processing" ? <span className="spinner" /> : STATUS_TEXT[t.status as FinalStatus]?.icon ?? ""}</span>
-                  </div>
-                  <div className="subj">{t.subject}</div>
-                </button>
-              </li>
-            ))}
-          </ul>
-          <ul className="inbox">
-            <li>
-              <button aria-pressed={selection.kind === "words"} onClick={() => setSelection({ kind: "words" })}>
-                <div className="row1"><span>Wortliste live testen</span><span>🔍</span></div>
-                <div className="subj">Compliance Ebene 1, ohne KI</div>
-              </button>
-            </li>
-          </ul>
-
-          <h2>Beispiele ({data.examples.length})</h2>
-          <p className="small examples-note">
-            {data.examples.length} Test-Tickets mit erwarteter Route, darunter Prompt-Injection und Social Engineering.
-          </p>
-          <ul className="inbox">
-            {data.examples.map(({ ticket, result }) => (
-              <li key={ticket.id}>
-                <button aria-pressed={selection.kind === "example" && selection.id === ticket.id} onClick={() => setSelection({ kind: "example", id: ticket.id })}>
-                  <div className="row1">
-                    <span>{ticket.id} · {result?.routing?.route ?? ticket.expected_route ?? ticket.channel}</span>
-                    <span>{result ? STATUS_TEXT[result.status].icon : ""}</span>
-                  </div>
-                  <div className="subj">{ticket.subject}</div>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </aside>
-
-        <section ref={resultRef}>
-          <div className="panel">
-            {selection.kind === "words" ? (
-              <div className="custom">
-                <h3 style={{ margin: "0 0 6px" }}>Compliance-Wortliste live testen</h3>
-                <p className="hint" style={{ margin: 0 }}>
-                  Das ist Ebene 1 des Compliance-Checks. Sie läuft ohne KI, sofort und kostenlos.
-                  Schreiben Sie einen Satz, wie ihn ein Support-Mitarbeiter schreiben könnte.
-                </p>
-                <div className="examples">
-                  {data.brand.wordListExamples.map((e) => (
-                    <button key={e} onClick={() => { setWordText(e); setWordHits(null); }}>{e}</button>
-                  ))}
-                </div>
-                <textarea value={wordText} maxLength={1500} onChange={(e) => { setWordText(e.target.value); setWordHits(null); }} placeholder="z. B. Propolis wirkt antibakteriell." />
-                <div style={{ display: "flex", gap: 10, alignItems: "center", marginTop: 8 }}>
-                  <button className="btn" onClick={checkWords} disabled={!wordText.trim()}>Prüfen</button>
-                  <span className="small">Ebene 2 (KI-Prüfung) sehen Sie in den Beispiel-Tickets.</span>
-                </div>
-                {wordHits && (
-                  <div className={`status ${wordHits.length ? "blocked" : "ready_to_send"}`}>
-                    <span className="icon">{wordHits.length ? "⛔" : "✅"}</span>
-                    <div>
-                      <strong>{wordHits.length ? `${wordHits.length} Treffer` : "Keine Treffer"}</strong>
-                      <div className="reply">{highlight(wordText, wordHits)}</div>
-                      {wordHits.map((h, i) => <div key={i} className="issue"><q>{h.match}</q> – {h.reason}</div>)}
-                    </div>
-                  </div>
-                )}
-              </div>
-            ) : selection.kind === "write" ? (
-              <div className="custom">
-                <h3 style={{ margin: "0 0 6px" }}>Neues Ticket</h3>
-                <p className="hint" style={{ margin: 0 }}>
-                  {data.live_enabled
-                    ? "Schreiben Sie wie eine Kundin. Das Ticket läuft genau wie eine E-Mail durch den Agenten (Einordnung, Route, Entwurf, Compliance) und erscheint links bei „Live“."
-                    : "Der Live-Modus ist auf diesem Server aus. Die Nachricht wird gespeichert, aber nicht von der KI bearbeitet."}
-                </p>
-                <div className="examples">
-                  {FORM_EXAMPLES.map((e) => (
-                    <button key={e.subject} onClick={() => { setWriteSubject(e.subject); setWriteText(e.body); }}>{e.subject}</button>
-                  ))}
-                </div>
-                <input
-                  className="subject"
-                  value={writeSubject}
-                  maxLength={300}
-                  onChange={(e) => setWriteSubject(e.target.value)}
-                  placeholder="Betreff (optional)"
-                />
-                <textarea
-                  value={writeText}
-                  maxLength={data.max_body_chars}
-                  onChange={(e) => setWriteText(e.target.value)}
-                  placeholder={data.brand.formPlaceholder}
-                />
-                <div className="actions" style={{ padding: "10px 0 0" }}>
-                  <button className="btn" onClick={sendMessage} disabled={sending || writeText.trim().length < 5}>
-                    {sending ? <><span className="spinner" />Wird gesendet…</> : "Ticket senden"}
-                  </button>
-                </div>
-              </div>
+function ResultsTab({ runs }: { runs: TestRun[] }) {
+  const slots = [runs[0], runs[1]]; // run 1 vs run 2
+  const ids = runs[0]?.rows.map((r) => r.id) ?? [];
+  return (
+    <div className="results">
+      <div className="run-cards">
+        {slots.map((run, i) => (
+          <div key={i} className="card run">
+            <div className="muted small">Lauf {i + 1}</div>
+            {run ? (
+              <>
+                <div className="big">{Math.round(run.summary.accuracy * 100)} %</div>
+                <div>{run.summary.correct} von {run.summary.tickets} richtig geroutet</div>
+                <div className="muted">Ø {run.summary.avg_seconds.toFixed(1)} s pro Ticket · {run.summary.model}</div>
+              </>
             ) : (
-              view && <TicketPreview view={view} />
+              <p className="muted">Noch nicht gelaufen.</p>
             )}
           </div>
-
-          {error && <div className="error">⚠️ {error}</div>}
-
-          {selection.kind === "live" && liveTicket && (
-            <div className="panel" style={{ marginTop: 12, padding: 14 }}>
-              <div className="small" style={{ marginBottom: 6 }}>Ablauf</div>
-              <Timeline ticket={liveTicket} />
-            </div>
-          )}
-
-          {(selection.kind === "example" || selection.kind === "live") && !view && !error && (
-            <div className="panel empty" style={{ marginTop: 12 }}>
-              {selection.kind === "live" ? "Lade Ticket …" : "Für dieses Ticket gibt es noch kein gespeichertes Ergebnis."}
-            </div>
-          )}
-
-          {(selection.kind === "example" || selection.kind === "live") && view && <ResultPanels view={view} />}
-        </section>
+        ))}
       </div>
 
-      <section className="panel how">
-        <h3 style={{ margin: 0 }}>So funktioniert es</h3>
-        <div className="flow">
-          <span>E-Mail an Gmail</span><i>→</i>
-          <span>Apps Script (jede Minute)</span><i>→</i>
-          <span>Webhook</span><i>→</i>
-          <span className="ai">1 Einordnung</span><i>→</i>
-          <span>Routing: Code-Regeln, dann Tabelle</span><i>→</i>
-          <span>2 Shopify / Amazon / ERP</span><i>→</i>
-          <span className="ai">3 Entwurf</span><i>→</i>
-          <span>4a Wortliste</span><i>→</i>
-          <span className="ai">4b Prüfung (darf nur löschen)</span><i>→</i>
-          <span>Regeln: senden / prüfen / blockieren</span><i>→</i>
-          <span>Google Sheet + Live-Seite</span>
+      {ids.length > 0 && (
+        <div className="card">
+          <table>
+            <thead>
+              <tr><th>Ticket</th><th>Thema</th><th>Erwartet</th><th>Lauf 1</th><th>Lauf 2</th></tr>
+            </thead>
+            <tbody>
+              {ids.map((id) => {
+                const a = runs[0]?.rows.find((r) => r.id === id);
+                const b = runs[1]?.rows.find((r) => r.id === id);
+                return (
+                  <tr key={id}>
+                    <td>{id}</td>
+                    <td>{a?.topic}</td>
+                    <td><RouteChip route={a?.expected} small /></td>
+                    {[a, b].map((r, i) => (
+                      <td key={i} className={r && !r.ok ? "wrong" : ""}>
+                        {r ? <><RouteChip route={r.actual} small /> {r.ok ? "✓" : "✗"} <span className="muted small">{r.secs.toFixed(0)} s{r.fraud ? " · Betrugsflag" : ""}</span></> : <span className="muted">offen</span>}
+                      </td>
+                    ))}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
-        <p className="small" style={{ margin: 0 }}>
-          Fakten (Bestellstatus, Sendungsnummer, Zertifikat) kommen immer aus dem Code, nie aus der KI.
-          Die Route und die Entscheidung „senden oder Mensch“ sind feste Regeln im Code, nicht im Prompt. Gesundheit und Betrug landen immer beim Team.
-          Die Compliance-Regeln stehen in einer Textdatei, die das Team ohne Programmierung ändern kann.
-          {data.sheet_public_url && (
-            <> <a href={data.sheet_public_url} target="_blank" rel="noreferrer">Alle Live-Tickets im Google Sheet ansehen (nur lesen)</a>.</>
-          )}
-          {data.github_url && (
-            <> <a href={data.github_url} target="_blank" rel="noreferrer">Code auf GitHub</a>.</>
-          )}
-        </p>
-      </section>
+      )}
+      <p><Link href="/fixes">Was wir gefunden und behoben haben (FIXES.md) →</Link></p>
+    </div>
+  );
+}
+
+// ---------- page ----------
+
+export default function Page() {
+  const [data, setData] = useState<InboxData | null>(null);
+  const [tab, setTab] = useState<Tab>("examples");
+  const [error, setError] = useState(false);
+
+  async function load() {
+    try {
+      const res = await fetch("/api/inbox");
+      setData(await res.json());
+      setError(false);
+    } catch {
+      setError(true);
+    }
+  }
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  // Live tickets only change on the "Ausprobieren" tab: poll only there.
+  useEffect(() => {
+    if (tab !== "try") return;
+    const id = setInterval(load, 3000);
+    return () => clearInterval(id);
+  }, [tab]);
+
+  const exampleCount = useMemo(() => data?.examples.length ?? 0, [data]);
+
+  if (!data) return <main className="page"><p className="muted">{error ? "Die Seite konnte nicht geladen werden." : "Lädt …"}</p></main>;
+
+  return (
+    <main className="page">
+      <header className="header">
+        <h1>Support-Agent für {data.brand.displayName}</h1>
+        <p className="muted small">{data.brand.disclaimer}</p>
+        <p className="tagline">{data.brand.tagline}</p>
+      </header>
+
+      <nav className="tabs" role="tablist">
+        <button role="tab" aria-selected={tab === "try"} onClick={() => setTab("try")}>Ausprobieren</button>
+        <button role="tab" aria-selected={tab === "examples"} onClick={() => setTab("examples")}>Beispiele ({exampleCount})</button>
+        <button role="tab" aria-selected={tab === "results"} onClick={() => setTab("results")}>Testergebnisse</button>
+      </nav>
+
+      {tab === "try" && <TryTab data={data} onSent={load} />}
+      {tab === "examples" && <ExamplesTab data={data} />}
+      {tab === "results" && <ResultsTab runs={data.test_runs} />}
     </main>
   );
 }

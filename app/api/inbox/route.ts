@@ -1,4 +1,6 @@
 // Everything the demo page needs, polled every few seconds for the live part.
+import fs from "node:fs";
+import path from "node:path";
 import { NextResponse } from "next/server";
 import { listTickets } from "@/lib/data";
 import { loadSavedResults } from "@/lib/saved-results";
@@ -6,8 +8,36 @@ import { getStore, type StoredTicket } from "@/lib/store";
 import { MODEL } from "@/lib/llm";
 import { liveEnabled } from "@/lib/intake";
 import { brand } from "@/lib/brand";
+import { routeTicket } from "@/lib/routing";
 
 export const dynamic = "force-dynamic";
+
+export type TestRunRow = { id: string; topic: string; expected: string; actual: string; ok: boolean; claim: boolean; fraud: boolean; secs: number };
+export type TestRun = {
+  name: string;
+  summary: { model: string; date: string; tickets: number; correct: number; accuracy: number; avg_seconds: number };
+  rows: TestRunRow[];
+};
+
+/** tests/results/run1.json, run2.json, … written by `npm run eval -- --out …`. */
+function loadTestRuns(): TestRun[] {
+  const dir = path.join(process.cwd(), "tests", "results");
+  let files: string[] = [];
+  try {
+    files = fs.readdirSync(dir).filter((f) => /^run\d+\.json$/.test(f));
+  } catch {
+    return [];
+  }
+  return files
+    .sort((a, b) => Number(a.match(/\d+/)![0]) - Number(b.match(/\d+/)![0]))
+    .map((f) => {
+      const j = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"));
+      const rows: TestRunRow[] = j.rows.map((r: TestRunRow) => ({
+        id: r.id, topic: r.topic, expected: r.expected, actual: r.actual, ok: r.ok, claim: r.claim, fraud: r.fraud, secs: r.secs,
+      }));
+      return { name: f.replace(".json", ""), summary: j.summary, rows };
+    });
+}
 
 export async function GET() {
   const saved = loadSavedResults();
@@ -28,17 +58,21 @@ export async function GET() {
       id: b.id,
       displayName: b.displayName,
       disclaimer: b.disclaimer,
-      chip: b.chip,
-      subline: b.subline,
+      tagline: b.tagline,
       formPlaceholder: b.formPlaceholder,
       wordListExamples: b.wordListExamples,
-      defaultExampleId: b.defaultExampleId,
     },
     live,
     live_error,
-    examples: listTickets().map((ticket) => ({ ticket, result: saved[ticket.id] ?? null })),
-    inbound_address: process.env.INBOUND_EMAIL_ADDRESS || null,
-    sheet_public_url: process.env.SHEET_PUBLIC_URL || null,
+    examples: listTickets().map((ticket) => {
+      const result = saved[ticket.id] ?? null;
+      // The route is pure code: recompute it from the saved AI triage, so the reason text matches the current code.
+      if (result) result.routing = routeTicket(ticket, result.triage);
+      return { ticket, result };
+    }),
+    test_runs: loadTestRuns(),
+    // Hidden unless SHOW_INBOUND_EMAIL=true (the address in .env may still belong to another demo).
+    inbound_address: process.env.SHOW_INBOUND_EMAIL === "true" ? process.env.INBOUND_EMAIL_ADDRESS || null : null,
     github_url: process.env.GITHUB_URL || null,
     model: MODEL,
     live_enabled: liveEnabled(),

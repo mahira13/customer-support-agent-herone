@@ -12,6 +12,7 @@ export const maxDuration = 60;
 
 const Body = z.object({
   subject: z.string().max(300).optional(),
+  from_email: z.string().trim().email().max(200).optional().or(z.literal("")),
   body: z.string().min(1).max(4000),
 });
 
@@ -21,7 +22,7 @@ function clientIp(req: Request): string {
 
 export async function POST(req: Request) {
   const parsed = Body.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: "Bitte einen Text eingeben." }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: "Bitte gib eine gültige E-Mail und einen Text ein." }, { status: 400 });
 
   let begun;
   try {
@@ -30,6 +31,7 @@ export async function POST(req: Request) {
       senderId: clientIp(req),
       subject: parsed.data.subject?.trim() || "Testanfrage über das Formular",
       body: parsed.data.body.trim(),
+      fromEmail: parsed.data.from_email || undefined,
     });
   } catch (err) {
     console.error("[submit] Speicher nicht erreichbar:", err instanceof Error ? err.message : err);

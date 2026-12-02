@@ -22,6 +22,9 @@ export type IntakeInput = {
   body: string;
   /** Email Message-ID, for dedupe. Omit for web submissions. */
   messageId?: string;
+  /** Web form only: the sender email the visitor typed (made-up test addresses). Used for the order lookup.
+   *  Limits still use senderId (the IP), so typing new addresses does not get around them. */
+  fromEmail?: string;
 };
 
 // Read on every call (not once at import) so tests can change them.
@@ -42,8 +45,9 @@ function newTicketId(source: IntakeSource): string {
   return `${prefix}-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
 }
 
-function fromDisplay(source: IntakeSource, senderId: string): string {
-  return source === "email" ? maskEmail(senderId) : "Formular-Besucher";
+function fromDisplay(source: IntakeSource, senderId: string, fromEmail?: string): string {
+  if (source === "email") return maskEmail(senderId);
+  return fromEmail ? maskEmail(fromEmail) : "Formular-Besucher";
 }
 
 export type BeginResult = { ticket_id: string; ticket: Ticket | null };
@@ -93,7 +97,7 @@ export async function beginIntake(input: IntakeInput): Promise<BeginResult> {
       ticket_id,
       received_at,
       source: input.source,
-      from_masked: fromDisplay(input.source, input.senderId),
+      from_masked: fromDisplay(input.source, input.senderId, input.fromEmail),
       subject,
       body,
       status: "processing",
@@ -123,7 +127,7 @@ export async function beginIntake(input: IntakeInput): Promise<BeginResult> {
   const ticket: Ticket = {
     id: ticket_id,
     channel: input.source,
-    from_email: input.source === "email" ? input.senderId : "formular@demo.local",
+    from_email: input.source === "email" ? input.senderId : input.fromEmail || "formular@demo.local",
     subject,
     body,
     received_at,

@@ -23,8 +23,10 @@ export type BrandConfig = {
   addressForm: string;
   /** Brand-specific lines appended to the hard rules of the draft prompt (end with a newline, or empty). */
   extraDraftRules: string;
-  /** Big, always-visible disclaimer on the dashboard. */
+  /** Small grey line under the title. */
   disclaimer: string;
+  /** One sentence under the header: what the agent does. */
+  tagline: string;
   /** Short chip next to the title. */
   chip: string;
   subline: string;
@@ -52,6 +54,7 @@ und nedura (Nahrungsergänzungsmittel wie Schwarzkümmelöl und Ashwagandha), Ha
   nicht für Säuglinge unter 12 Monaten geeignet ist. Sonst diesen Hinweis weglassen.
 `,
   disclaimer: "Prototyp mit erfundenen Beispieldaten. Kein Zugang zu echten Systemen von maorika oder nedura.",
+  tagline: "Ticket rein → Route, Antwortentwurf und Prüfung.",
   chip: "Prototyp · Beispieldaten",
   subline:
     "Idee für maorika & nedura: Ein Agent liest Support-Tickets, sucht Bestellung und Charge, schreibt eine Antwort auf Deutsch und prüft sie auf Heilversprechen, bevor ein Mensch sie sieht. Alle Kundendaten hier sind erfunden.",
@@ -80,7 +83,8 @@ mit Einzelkauf und Spar-Abo. Die Marke duzt ihre Kundinnen.`,
   extraDraftRules: `- Steht etwas in der FAQ als UNBEKANNT, nenne es nicht als Fakt. Sag, dass das Team das prüft.
 - Verlinke für Abo-Änderungen das Kundenportal nur so, wie es in der FAQ steht. Erfinde keine Links.
 `,
-  disclaimer: "Inoffizielle Fallstudie, nicht mit HER ONE verbunden.",
+  disclaimer: "Inoffizielle Fallstudie, nicht mit HER ONE verbunden. Alle Kundendaten erfunden.",
+  tagline: "Ticket rein → Route, Antwortentwurf und Prüfung.",
   chip: "Inoffizielle Fallstudie",
   subline:
     "Bewerbungs-Demo: Ein Agent liest Support-Tickets, ordnet jedes genau einer Route zu (Automatisierung, Service-Partner oder Team) und prüft Antworten auf Heilversprechen. Wissen nur aus öffentlichen Seiten von her.one; alle Kundendaten sind erfunden.",

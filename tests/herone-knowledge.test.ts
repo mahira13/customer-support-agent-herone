@@ -7,7 +7,7 @@ describe("HER ONE: Wissensbasis und Wortliste", () => {
 
   it("lädt die HER-ONE-Dateien, wenn BRAND=herone", () => {
     process.env.BRAND = "herone";
-    expect(brand().disclaimer).toBe("Inoffizielle Fallstudie, nicht mit HER ONE verbunden.");
+    expect(brand().disclaimer).toBe("Inoffizielle Fallstudie, nicht mit HER ONE verbunden. Alle Kundendaten erfunden.");
     const faq = loadSupportFaq();
     expect(faq).toContain("hello@her.one");
     expect(faq).toContain("Mindestlaufzeit: 3 Lieferungen");

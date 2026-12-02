@@ -15,8 +15,8 @@ Ein KI-Agent liest ein Support-Ticket (deutsch) und
 5. prüft ihn auf **Heilversprechen** (Wortliste + KI). Diese Prüfung **darf nur löschen**, nie etwas hinzufügen,
 6. entscheidet: sendefertig oder Mensch. Nur die Route „Automatisierung“ kann ohne Mensch rausgehen.
 
-Das Dashboard zeigt jeden Schritt. Mit **„Neues Ticket“** können Sie selbst ein Ticket schreiben und sehen,
-welche Route es bekommt und warum.
+Das Dashboard hat drei Tabs: **Ausprobieren** (eigenes Ticket schreiben), **Beispiele** (die 20 Test-Tickets mit
+Ergebnis) und **Testergebnisse** (Lauf 1 und Lauf 2 im Vergleich).
 
 ## Routing
 
@@ -87,7 +87,7 @@ npm run eval                 # Testset mit KI → Tabelle + tests/herone_results
 npm run dev                  # http://localhost:3000
 ```
 
-Für das Formular „Neues Ticket“ muss `ENABLE_LIVE=true` gesetzt sein. Ohne `SHEET_API_URL` liegen Live-Tickets nur im
+Für das Formular im Tab „Ausprobieren“ muss `ENABLE_LIVE=true` gesetzt sein. Die Demo-E-Mail-Adresse erscheint dort nur mit `SHOW_INBOUND_EMAIL=true` (plus `INBOUND_EMAIL_ADDRESS`). Ohne `SHEET_API_URL` liegen Live-Tickets nur im
 Arbeitsspeicher. `BRAND=maorika` schaltet auf die ursprüngliche Version des Projekts zurück. Alle markenbezogenen
 Texte stehen in [lib/brand.ts](lib/brand.ts).
 

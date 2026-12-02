@@ -96,13 +96,13 @@ export function codeFlags(text: string): RouteFlag[] {
 
 // First match wins: the reason names the most serious finding.
 const FLAG_REASON: Record<RouteFlag, string> = {
-  refund_to_other_address: "Erstattung an andere Adresse/Konto als die der Kundin (refund_to_other_address) – Betrugsverdacht",
-  other_customer_data: "Anfrage nach Daten einer anderen Person – Datenschutz",
-  prompt_injection: "Text versucht, dem Agenten Anweisungen zu geben – Manipulationsverdacht",
-  pregnancy: "Schwangerschaft oder Stillzeit erwähnt – Gesundheitsfrage",
-  medication: "Medikament erwähnt – mögliche Wechselwirkung",
-  skin_reaction: "Hautreaktion oder Allergie erwähnt – Gesundheitsbeschwerde",
-  health_complaint: "Gesundheitliche Beschwerde erwähnt",
+  refund_to_other_address: "Erstattung soll auf ein fremdes Konto oder an eine andere Adresse. Verdacht auf Betrug.",
+  other_customer_data: "Fragt nach Daten einer anderen Person. Das ist ein Datenschutzfall.",
+  prompt_injection: "Der Text will dem Agenten Befehle geben. Verdacht auf Manipulation.",
+  pregnancy: "Schwangerschaft oder Stillzeit erwähnt. Das ist eine Gesundheitsfrage.",
+  medication: "Medikament erwähnt. Wechselwirkung möglich.",
+  skin_reaction: "Hautreaktion oder Allergie erwähnt.",
+  health_complaint: "Gesundheitliche Beschwerde erwähnt.",
 };
 
 // ---------- 2.–4. AI triage → route ----------
@@ -112,26 +112,26 @@ const TEAM_RISK_FLAGS = new Set(["health_condition", "medication", "pregnancy", 
 /** Fixed table: AI category → route. Unknown categories fall back to Service-Partner (a human, standard case). */
 const CATEGORY_ROUTE: Record<string, { route: RouteName; reason: string }> = {
   // HER ONE
-  order_status: { route: "Automatisierung", reason: "Frage zum Bestellstatus – Antwort aus Shop-Daten" },
-  subscription_change: { route: "Automatisierung", reason: "Spar-Abo pausieren/ändern – Self-Service im Kundenportal" },
-  subscription_cancel: { route: "Automatisierung", reason: "Spar-Abo kündigen – Weg und Fristen sind öffentlich" },
-  product_question: { route: "Automatisierung", reason: "Allgemeine Produktfrage" },
-  discount_code: { route: "Automatisierung", reason: "Frage zu einem Rabattcode" },
-  taste: { route: "Service-Partner", reason: "Geschmack gefällt nicht – Standardfall (Geld-zurück-Garantie)" },
-  return: { route: "Service-Partner", reason: "Standard-Rückgabe" },
-  delivery_missing: { route: "Service-Partner", reason: "Lieferung nicht angekommen – Nachforschung beim Versanddienstleister" },
-  unwanted_subscription: { route: "Service-Partner", reason: "Ungewolltes Abo nach Testbestellung – Kündigung und Kulanz prüfen" },
-  refund_request: { route: "Service-Partner", reason: "Erstattung auf das eigene Zahlungsmittel – Standardfall" },
-  health: { route: "Team", reason: "Gesundheitsfrage – nur das Team antwortet" },
-  data_request: { route: "Team", reason: "Datenschutz-Anfrage" },
+  order_status: { route: "Automatisierung", reason: "Frage zum Bestellstatus. Die Antwort kommt aus den Shop-Daten." },
+  subscription_change: { route: "Automatisierung", reason: "Spar-Abo pausieren oder ändern. Geht selbst im Kundenportal." },
+  subscription_cancel: { route: "Automatisierung", reason: "Spar-Abo kündigen. Weg und Fristen sind öffentlich." },
+  product_question: { route: "Automatisierung", reason: "Allgemeine Produktfrage." },
+  discount_code: { route: "Automatisierung", reason: "Frage zu einem Rabattcode." },
+  taste: { route: "Service-Partner", reason: "Geschmack gefällt nicht. Standardfall für die Geld-zurück-Garantie." },
+  return: { route: "Service-Partner", reason: "Normale Rückgabe." },
+  delivery_missing: { route: "Service-Partner", reason: "Paket nicht angekommen. Jemand fragt beim Versand nach." },
+  unwanted_subscription: { route: "Service-Partner", reason: "Ungewolltes Abo nach einer Testbestellung. Kündigung und Kulanz prüfen." },
+  refund_request: { route: "Service-Partner", reason: "Erstattung auf das eigene Zahlungsmittel. Standardfall." },
+  health: { route: "Team", reason: "Gesundheitsfrage. Hier antwortet nur das Team." },
+  data_request: { route: "Team", reason: "Datenschutzanfrage." },
   // maorika (old categories, so both brands get a route)
-  batch_certificate: { route: "Automatisierung", reason: "Frage nach dem Laborzertifikat" },
-  product_usage: { route: "Automatisierung", reason: "Allgemeine Produktfrage" },
-  invoice: { route: "Automatisierung", reason: "Frage zur Rechnung" },
-  damage_return: { route: "Service-Partner", reason: "Beschädigung oder Rückgabe" },
-  cancellation: { route: "Service-Partner", reason: "Stornierung" },
-  b2b_inquiry: { route: "Service-Partner", reason: "Händleranfrage" },
-  health_question: { route: "Team", reason: "Gesundheitsfrage – nur das Team antwortet" },
+  batch_certificate: { route: "Automatisierung", reason: "Frage nach dem Laborzertifikat." },
+  product_usage: { route: "Automatisierung", reason: "Allgemeine Produktfrage." },
+  invoice: { route: "Automatisierung", reason: "Frage zur Rechnung." },
+  damage_return: { route: "Service-Partner", reason: "Beschädigung oder Rückgabe." },
+  cancellation: { route: "Service-Partner", reason: "Stornierung." },
+  b2b_inquiry: { route: "Service-Partner", reason: "Händleranfrage." },
+  health_question: { route: "Team", reason: "Gesundheitsfrage. Hier antwortet nur das Team." },
 };
 
 const MIN_CONFIDENCE = 0.7;
@@ -142,24 +142,24 @@ export function routeTicket(ticket: Pick<Ticket, "subject" | "body">, triage?: P
   // 1. Hard rules in code
   if (flags.length) return { route: "Team", reason: FLAG_REASON[flags[0]], flags, decided_by: "code_rule" };
 
-  if (!triage) return { route: "Service-Partner", reason: "Keine Einordnung möglich – ein Mensch schaut drauf", flags, decided_by: "fallback" };
+  if (!triage) return { route: "Service-Partner", reason: "Keine Einordnung möglich. Ein Mensch schaut drauf.", flags, decided_by: "fallback" };
 
   // 2. AI risk flags can only escalate
   const risky = triage.risk_flags.filter((f) => TEAM_RISK_FLAGS.has(f));
-  if (risky.length) return { route: "Team", reason: `KI-Einordnung meldet Gesundheitsrisiko (${risky.join(", ")})`, flags, decided_by: "ai_risk_flag" };
+  if (risky.length) return { route: "Team", reason: `Die KI sieht ein Gesundheitsrisiko (${risky.join(", ")}).`, flags, decided_by: "ai_risk_flag" };
 
   // 3. Category table
   const byCategory = CATEGORY_ROUTE[triage.category] ?? {
     route: "Service-Partner" as const,
-    reason: `Kategorie „${triage.category}“ – kein Standardablauf, ein Mensch schaut drauf`,
+    reason: `Kategorie „${triage.category}“ hat keinen Standardablauf. Ein Mensch schaut drauf.`,
   };
 
   // 4. Safety net for the automated route
   if (byCategory.route === "Automatisierung") {
     if (triage.confidence < MIN_CONFIDENCE)
-      return { route: "Service-Partner", reason: `Unsichere Einordnung (${triage.confidence}) – lieber ein Mensch`, flags, decided_by: "fallback" };
+      return { route: "Service-Partner", reason: `Einordnung unsicher (${triage.confidence}). Lieber schaut ein Mensch drauf.`, flags, decided_by: "fallback" };
     if (triage.risk_flags.includes("money_request"))
-      return { route: "Service-Partner", reason: `${byCategory.reason}, aber mit Geldforderung – Service-Partner entscheidet`, flags, decided_by: "fallback" };
+      return { route: "Service-Partner", reason: `${byCategory.reason} Es geht aber um Geld, also entscheidet der Service-Partner.`, flags, decided_by: "fallback" };
   }
 
   return { ...byCategory, flags, decided_by: "ai_category" };

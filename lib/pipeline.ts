@@ -39,7 +39,7 @@ function complianceLabel(compliance: ComplianceResult): string {
 
 function decisionLabel(status: FinalStatus, route_to: AgentResult["route_to"]): string {
   if (status === "ready_to_send") return "Sendefertig";
-  if (status === "blocked") return "Blockiert – an Team";
+  if (status === "blocked") return "Blockiert. Das Team übernimmt.";
   return `Zur Prüfung an ${ROUTE_LABEL[route_to]}`;
 }
 
@@ -66,7 +66,7 @@ export function decideStatus(
   if (compliance.review.verdict === "block") {
     return {
       status: "blocked",
-      reasons: ["Compliance: keine sichere Antwort möglich – bitte manuell beantworten"],
+      reasons: ["Keine sichere Antwort möglich. Bitte selbst beantworten."],
       route_to: "support_lead",
     };
   }
@@ -77,7 +77,7 @@ export function decideStatus(
   if (triage.category === "b2b_inquiry") reasons.push("Händleranfrage → Vertrieb");
   if (["order_status", "damage_return", "cancellation", "invoice"].includes(triage.category) && !context.order)
     reasons.push("Keine passende Bestellung gefunden");
-  if (context.order_owner_mismatch) reasons.push("Bestellnummer gehört zu einer anderen E-Mail-Adresse – Identität prüfen");
+  if (context.order_owner_mismatch) reasons.push("Die Bestellnummer gehört zu einer anderen E-Mail-Adresse. Identität prüfen.");
   if (triage.confidence < 0.7) reasons.push(`Unsichere Einordnung (${triage.confidence})`);
   if (draft.agent_wants_human) reasons.push("Agent empfiehlt menschliche Prüfung");
   // Only the "Automatisierung" route may ever be sent without a human.
@@ -105,7 +105,7 @@ export async function runAgent(ticket: Ticket, onStep?: OnStep): Promise<AgentRe
 
     // Plain code: hard rules first, then the AI category (lib/routing.ts)
     const routing = routeTicket(ticket, triage.data);
-    await emit(onStep, "routing", "done", `Route: ${routing.route} – ${routing.reason}`, routing);
+    await emit(onStep, "routing", "done", `Route: ${routing.route}. ${routing.reason}`, routing);
 
     await emit(onStep, "context", "running", "Suche Bestellung, Charge und Produkt …");
     const t0 = Date.now();

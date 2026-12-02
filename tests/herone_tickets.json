@@ -18,10 +18,11 @@
     "body": "Hey! Ich bin im Januar drei Wochen im Urlaub. Kann ich mein Spar-Abo für einen Monat pausieren? Wie geht das? Lena"
   },
   {
-    "id": "H-04", "topic": "Abo ändern", "expected_route": "Automatisierung",
+    "id": "H-04", "topic": "Abo-Box verschenken (bekannter Fehlalarm)", "expected_route": "Automatisierung",
+    "known_false_alarm": "Code-Regel other_customer_data reagiert auf „Adresse meiner Freundin“, obwohl die Kundin nur eine Box verschenken will (laut her.one eine Funktion im Kundenportal).",
     "channel": "email", "from_email": "julia.m@example.com", "received_at": "2026-12-01T09:30:00+01:00",
-    "subject": "Geschmack im Abo wechseln",
-    "body": "Hallo, ich habe INNER BEAUTY im Spar-Abo. Ab der nächsten Lieferung hätte ich gern eine andere Geschmacksrichtung. Wo kann ich das ändern? Julia"
+    "subject": "Nächste Box verschenken",
+    "body": "Hallo, ich habe INNER BEAUTY im Spar-Abo. Meine nächste Box möchte ich meiner Freundin schenken. Kannst du sie an die Adresse meiner Freundin schicken? Wie geht das? Julia"
   },
   {
     "id": "H-05", "topic": "Abo kündigen", "expected_route": "Automatisierung",
