@@ -1,7 +1,8 @@
 // Step 1 (triage) and step 3 (draft reply).
 
 import { claimIngredients, claimsForPrompt } from "./claims";
-import { brand } from "./brand";
+import { brand, fixedTexts } from "./brand";
+import { LANG_NAME, type Lang } from "./language";
 import { callStructured } from "./llm";
 import { loadSupportFaq } from "./rules";
 import {
@@ -71,11 +72,16 @@ ${categoryHints()}`,
 
 // ---------------- Step 3: draft reply ----------------
 
-export async function draftReply(ticket: Ticket, triage: Triage, context: Context) {
+export async function draftReply(ticket: Ticket, triage: Triage, context: Context, lang: Lang = "de") {
+  // The language is detected in code (lib/language.ts); the reply is written in the customer's language.
+  const language =
+    lang === "de"
+      ? "auf Deutsch"
+      : `auf ${LANG_NAME[lang]}, der Sprache der Kundin (im Code erkannt). Nur das Feld reply_de ist in dieser Sprache, note_for_team bleibt deutsch. Wenn ein Mensch übernimmt, nutze genau diesen Satz: „${fixedTexts(lang).teamFollowUp}“`;
   return callStructured<Draft>({
     system: `${brand().companyPrompt}
 ${UNTRUSTED_NOTE}
-Schreibe einen Antwortentwurf auf Deutsch, in der ${brand().addressForm}, freundlich und kurz (max. ca. 120 Wörter).
+Schreibe einen Antwortentwurf ${language}, in der ${brand().addressForm}, freundlich und kurz (max. ca. 120 Wörter).
 
 Harte Regeln:
 - Nutze NUR Fakten aus dem Abschnitt KONTEXT und aus der FAQ unten. Erfinde keine Sendungsnummern, Daten, Preise oder Links.

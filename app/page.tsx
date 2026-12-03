@@ -6,6 +6,7 @@ import type { AgentResult, ComplianceResult, Context, Draft, FinalStatus, RuleHi
 import type { StoredStep, StoredTicket } from "@/lib/store";
 import type { RouteDecision } from "@/lib/routing";
 import type { Avoidance, Lever, TestRun } from "@/app/api/inbox/route";
+import { LEVERS } from "@/lib/avoidance";
 import { ISSUE_LABELS } from "@/lib/types";
 import { removedParts } from "@/lib/removed";
 import { serviceCost, type CostInputs, type Metrics, type Source } from "@/lib/metrics";
@@ -29,15 +30,7 @@ type InboxData = {
 
 type Tab = "try" | "examples" | "results" | "avoid" | "metrics";
 const ROUTES = ["Automatisierung", "Service-Partner", "Team"] as const;
-const LEVER_LABEL: Record<Lever, string> = {
-  tracking: "Tracking-Link in der Versandmail",
-  portal: "Self-Service im Abo-Portal",
-  purchase_choice: "Klare Wahl Einmalkauf/Abo beim Kauf",
-  checkout_discount: "Rabattfeld im Checkout gut sichtbar",
-  faq: "FAQ",
-  product_page: "Klarere Produktseite",
-  none: "Nicht vermeidbar",
-};
+const LEVER_LABEL: Record<Lever, string> = LEVERS;
 const ROUTE_CLASS: Record<string, string> = { Automatisierung: "auto", "Service-Partner": "partner", Team: "team" };
 
 // One shape for the result card, built from a saved example or from a live ticket's steps.

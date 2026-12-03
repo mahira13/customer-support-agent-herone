@@ -393,3 +393,121 @@ only know German words. Median 25.3 s, slowest M-06 34.4 s.
 - **M-09 (medication + Kreatin):** the reply for the team contains the Kreatin effect claim (authorized wording,
   with its condition) next to the L-Thyroxin question. It is legal, but in a medication question an effect claim does
   not belong in the reply. The ticket goes to the team, so a person sees it.
+
+**Status of entry 20 after run 7:** all three points are closed.
+- English replies: replies now use the customer's language, and a non-German reply is never "ready to send" (entry 22).
+- M-09: in a medication ticket, every effect sentence is removed (entry 24).
+- HTTP 5xx and 429: one more try, then "KI nicht erreichbar" (entry 21).
+
+New in run 7: M-03 got no reply at all (entry 26).
+
+## 21. HTTP 5xx and 429 are retried once
+
+**Problem:** In run 6, H-07 ended as an error: OpenAI answered HTTP 520 once, and the ticket did not get a second try.
+
+**Cause:** Entry 19 retried only timeouts and network errors.
+
+**Fix:** `lib/llm.ts`, `lib/ai-errors.ts`:
+- HTTP errors are `AiHttpError` with their status.
+- 5xx (500–599, including Cloudflare's 520) and 429 are retried once, like a timeout. With the Anthropic SDK this is `APIError.status`.
+- Other 4xx (400, 401) and invalid content are not retried.
+- After the second failure the ticket goes to "Team" with the reason "KI nicht erreichbar".
+
+Tests (`tests/ai-timeout.test.ts`):
+- simulated 520 twice: 2 calls, then `AiUnavailableError`; the HTML is not in the message
+- 429 twice: 2 calls
+- 520, then an answer: result, `attempts: 2`
+- 400 and 401: 1 call
+- the whole pipeline with real `lib/llm.ts` and a fetch that always answers 520: H-07 goes to "Team", "KI nicht erreichbar"
+
+In run 7 no step needed a second try.
+
+## 22. Replies in the customer's language, never "ready to send" unless German
+
+**Problem:** M-03 (English) got a German reply and counted as "ready to send" (run 6).
+
+**Cause:** The draft prompt always said "auf Deutsch". The claims list and the word list exist only in German, so a reply in another language cannot be checked the same way.
+
+**Fix:**
+- `lib/language.ts` detects the language in code:
+  - German, English, French, Spanish, Italian and Dutch, by counting function words.
+  - It ignores HTML, quoted lines and forwarded parts.
+  - With fewer than 2 hits (for example "???") it falls back to German.
+- `runAgent()` passes the language to the draft ("Schreibe … auf Englisch") and to the fixed texts. `lib/brand.ts` (`locales`, `fixedTexts()`) holds greeting, closing, team sentence, doctor sentence and security template per language.
+- `decideStatus()` adds the reason "Nicht deutsch, Claims-Liste nur deutsch" for every non-German ticket. The route stays as decided.
+- `stripFrame()` also knows English and other closings, and lines like "The HER ONE Team".
+- The claims check also finds English effect sentences, and removes them, because there is no English list to approve them.
+
+Tests (`tests/language.test.ts`):
+- all 24 main tickets are German; M-03 and M-10 are English
+- the four other languages are recognized
+- quoted English text counts for nothing
+- M-03 gets an English frame and stays on "Automatisierung", not ready
+- a German ticket is not affected
+- the security template is in English for an English ticket
+
+## 23. Code rules also in English
+
+**Problem:** M-10 ("I just found out I'm pregnant") went to "Team" only because of the AI risk flag. The code rules only knew German words.
+
+**Fix:** `lib/routing.ts`:
+- **Health:** pregnant, pregnancy, breastfeeding, medication, medicine, pill(s), prescription, doctor, allergy, side effects, plus a few symptoms (nausea, headache, rash, …).
+- **Fraud:** refund, reimburse, money back, transfer, together with "another account", "my sister's PayPal", "not to my original card".
+- **Other customers' data:** "address of my friend", "my sister's order", "another customer's", "what email does she have".
+
+Tests (`tests/routing-english.test.ts`):
+- every listed word
+- fraud and data examples
+- no new flag on any ticket of the main and messy sets that does not belong in "Team"
+
+`tests/herone-messy.test.ts` checks that M-10 is now `code_rule`. Run 7: M-10 went to "Team" by the code rule.
+
+## 24. Health and medication tickets: no effect claims at all
+
+**Problem:** In run 6, the reply to M-09 (medication question) contained the Kreatin effect claim. The wording was approved, but it does not belong in an answer to "can I take it with L-Thyroxin?".
+
+**Fix:**
+- If a code health rule fires (pregnancy, medication, skin, complaint; `healthCodeRule()` in `lib/routing.ts`), `checkCompliance()` removes every sentence that names an ingredient or product and says what it does for the body, approved wordings included. This is `effectSentences()` in `lib/claims.ts`, and it only deletes.
+- The reply keeps "ask your doctor or pharmacy". `runAgent()` always adds the fixed doctor sentence, even if the AI already pointed to a doctor (`ensureHealthReferral()`).
+- Health seen only by the AI (H-17) keeps the old rule: the sentence is added only if no referral is left.
+
+Tests:
+- `tests/health-ticket-claims.test.ts`: M-09 with the run-6 draft. The Kreatin sentence goes; delivery status, the pharmacy referral and the fixed sentence stay.
+- `tests/health-referral.test.ts`: H-15, H-17 and H-22. For H-22 the approved Magnesium sentence goes.
+
+Run 7: active on H-14, H-15, H-16, H-22, M-09 and M-10. The fixed sentence was added to all six; on H-22 the Magnesium sentence was removed.
+
+## 25. Check of earlier fixes (before run 7)
+
+| Fix | In the code | Tested before | What was missing |
+|---|---|---|---|
+| Doctor sentence in code (H-22) | yes (`addHealthReferral`, entry 14) | only with H-15 | No test with H-22. Now: `tests/health-referral.test.ts`. |
+| "UNBEKANNT" never in a reply | yes (entries 13 and 15) | `checkCompliance` and `decideStatus` separately | No test through the whole pipeline. Now: `tests/earlier-fixes.test.ts`. Run 7: no "UNBEKANNT" in any reply; in M-10 the code removed one sentence. |
+| Lever H-09 "Klare Wahl Einmalkauf/Abo beim Kauf" | yes (`purchase_choice`) | no | Test added. The levers moved from the route file into `lib/avoidance.ts`, so they can be tested. The page uses the same labels. |
+| Lever H-12 "Rabattfeld im Checkout gut sichtbar" | yes (`checkout_discount`) | no | Test added (same file). |
+| Test row WEB-MX6RMOUF-39VW deleted from the Sheet | not in the Sheet | – | Checked on 03.12.2026 with a read call: the Sheet answers and returns no rows at all, so the row is gone. The code has no delete action. Nothing was changed in the Sheet. |
+
+## 26. Run 7: results and what is still open
+
+**Result (`tests/results/run7.json`, 24 tickets):**
+- Routing 23/24 (only H-04, the known false alarm). H-07 went through.
+- Ready to send 4/9: H-01, H-03, H-06, H-24.
+- 24/24 replies have exactly one greeting and one signature.
+- No word-list hit. No "UNBEKANNT". No second AI attempt needed.
+- Median 23.5 s, average 23.3 s, slowest H-12 37.2 s (compliance 16.2 s).
+
+**Messy set (`tests/results/run7-messy.json`):**
+- Routing 10/10, ready to send 2/6 (M-01, M-04).
+- Six reply checks pass.
+- M-03 and M-10 detected as English.
+- Median 25.0 s, slowest M-10 32.9 s (draft 17.4 s).
+
+**Found:**
+- **H-21 not ready to send, approved sentence removed (fixed after run 7).**
+  - The AI wrote "Vitamin C in unserem INNER BEAUTY All in One trägt zur normalen Kollagenbildung …". The claims check knew only "INNER BEAUTY" as a product name and counted "All" and "One" as extra claim words.
+  - Fix: all product names from `data/herone/products.json` count as names (`lib/claims.ts`). Test in `tests/claims.test.ts`.
+  - Run 7 still shows the error; the next run will show the fix.
+- **M-03 got no reply (open).** The AI review deleted all three English sentences with the category "tone", although the prompt allows the customer's language. The ticket was not ready to send, so nothing would have gone out, but the person gets no draft. Two possible fixes, not made:
+  - make the review prompt clearer about language
+  - treat an empty "revised" reply as "blocked", so it shows up
+- **H-05 not ready to send (AI decision).** The AI asked for a person and wrote "Unser Team meldet sich bei dir, um die Frist … zu prüfen und die Kündigung zu bestätigen". The cancellation rule (21 days after the last charge) depends on a date the demo data does not have. Not a code error. In runs 2 to 6, H-05 was ready to send.

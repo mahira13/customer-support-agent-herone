@@ -9,10 +9,12 @@ import { brand } from "@/lib/brand";
 import { routeTicket } from "@/lib/routing";
 import { loadTestRuns } from "@/lib/test-runs";
 import { buildMetrics } from "@/lib/metrics";
+import { buildAvoidance } from "@/lib/avoidance";
 
 export const dynamic = "force-dynamic";
 
 export type { TestRun, TestRunRow } from "@/lib/test-runs";
+export type { Avoidance, Lever } from "@/lib/avoidance";
 
 /** Notes come from the current ticket set, so older runs show them too. */
 function ticketNotes(): Map<string, string> {
@@ -24,50 +26,11 @@ function ticketNotes(): Map<string, string> {
   );
 }
 
-const LEVERS = {
-  tracking: "Tracking-Link in der Versandmail",
-  portal: "Self-Service im Abo-Portal",
-  purchase_choice: "Klare Wahl Einmalkauf/Abo beim Kauf",
-  checkout_discount: "Rabattfeld im Checkout gut sichtbar",
-  faq: "FAQ",
-  product_page: "Klarere Produktseite",
-  none: "Nicht vermeidbar",
-} as const;
-export type Lever = keyof typeof LEVERS;
-export type Avoidance = {
-  total: number;
-  avoidable: number;
-  levers: { lever: Lever; label: string; count: number }[];
-  groups: { group: string; total: number; avoidable: number; tickets: { id: string; topic: string; lever: Lever; how: string }[] }[];
-};
-
-/** Which test tickets self-service could have prevented (tests/herone_tickets.json, field "avoid"). */
-function loadAvoidance(): Avoidance | null {
-  type T = { id: string; avoid?: { group: string; lever: Lever; how: string }; topic?: string };
-  const list = (listTickets() as unknown as T[]).filter((t) => t.avoid);
-  if (!list.length) return null;
-  const groups = new Map<string, Avoidance["groups"][number]>();
-  for (const t of list) {
-    const g = groups.get(t.avoid!.group) ?? { group: t.avoid!.group, total: 0, avoidable: 0, tickets: [] };
-    g.total++;
-    if (t.avoid!.lever !== "none") g.avoidable++;
-    g.tickets.push({ id: t.id, topic: t.topic ?? "", lever: t.avoid!.lever, how: t.avoid!.how });
-    groups.set(g.group, g);
-  }
-  const count = (l: Lever) => list.filter((t) => t.avoid!.lever === l).length;
-  return {
-    total: list.length,
-    avoidable: list.filter((t) => t.avoid!.lever !== "none").length,
-    levers: (Object.keys(LEVERS) as Lever[]).map((lever) => ({ lever, label: LEVERS[lever], count: count(lever) })),
-    groups: [...groups.values()].sort((a, b) => b.avoidable / b.total - a.avoidable / a.total || b.total - a.total),
-  };
-}
-
 export async function GET() {
   const saved = loadSavedResults();
   const testRuns = loadTestRuns(ticketNotes());
   const savedMessy = loadSavedResults("messy");
-  const avoidance = loadAvoidance();
+  const avoidance = buildAvoidance(listTickets());
 
   // If the Sheet can't be read, still show the examples; the page says the live list is unavailable.
   let live: StoredTicket[] = [];

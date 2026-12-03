@@ -36,7 +36,8 @@ type Row = {
   detail?: {
     category: string; risk_flags: string[]; confidence: number; status: string; status_reasons: string[]; issues: unknown[];
     final_reply: string; agent_wants_human: boolean; note_for_team: string; draft_reply: string; team_follow_up_restored: boolean;
-    health_referral_added: boolean; step_seconds: Record<string, number>; retried_steps: string[];
+    health_referral_added: boolean; step_seconds: Record<string, number>; retried_steps: string[]; language: string;
+    health_ticket_strict: boolean;
   };
 };
 
@@ -105,6 +106,8 @@ async function runOne(t: TestTicket): Promise<{ row: Row; result?: AgentResult }
           agent_wants_human: result.draft.agent_wants_human, note_for_team: result.draft.note_for_team, draft_reply: result.draft.reply_de,
           team_follow_up_restored: !!c.team_follow_up_restored,
           health_referral_added: !!c.health_referral_added,
+          language: result.language ?? "de",
+          health_ticket_strict: !!c.health_ticket_strict,
           // per step, so a slow API call shows up in the JSON (90 s limit per attempt, one retry: lib/llm.ts)
           step_seconds: Object.fromEntries(Object.entries(result.meta.steps).map(([k, v]) => [k, Math.round((v?.ms ?? 0) / 100) / 10])),
           // steps where the first attempt timed out or hit a network error (lib/llm.ts retries once)
@@ -155,6 +158,10 @@ async function main() {
     const onPurpose = autoRows.filter((r) => r.note.startsWith("braucht absichtlich")).map((r) => r.id);
     if (onPurpose.length) console.log(`  davon brauchen absichtlich einen Menschen (Fakt nicht öffentlich): ${onPurpose.join(", ")}`);
     console.log(`Finale Antworten mit Wortlisten-Treffer: ${notClean.length ? notClean.join(", ") : "keine"}`);
+    const foreign = rows.filter((r) => r.detail && r.detail.language !== "de").map((r) => `${r.id} (${r.detail!.language})`);
+    console.log(`Nicht deutsch (nie sendefertig): ${foreign.length ? foreign.join(", ") : "keine"}`);
+    const retried = rows.filter((r) => r.detail?.retried_steps.length).map((r) => `${r.id} (${r.detail!.retried_steps.join(", ")})`);
+    console.log(`Zweiter KI-Versuch nötig: ${retried.length ? retried.join(", ") : "nirgends"}`);
   }
   console.log(`Zeit pro Ticket: Median ${median.toFixed(1)} s · Durchschnitt ${avg.toFixed(1)} s · langsamstes ${slowest?.id} ${max.toFixed(1)} s${slowStep ? ` (davon ${slowStep[0]} ${slowStep[1]} s)` : ""}`);
 

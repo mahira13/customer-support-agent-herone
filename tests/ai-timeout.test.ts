@@ -65,12 +65,44 @@ describe("KI-Aufrufe: Zeitlimit und ein Wiederholungsversuch", () => {
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 
-  it("HTTP-Fehler (500, 429) wird NICHT wiederholt", async () => {
-    const fetch = vi.fn().mockResolvedValue(new Response("boom", { status: 500 }));
+  it("HTTP 520 (Cloudflare-Fehlerseite) zweimal → 2 Versuche, dann AiUnavailableError", async () => {
+    const page = "<!DOCTYPE html><html><head><title>api.openai.com | 520: Web server is returning an unknown error</title></head></html>";
+    const fetch = vi.fn().mockImplementation(async () => new Response(page, { status: 520 }));
+    vi.stubGlobal("fetch", fetch);
+    const { callStructured, AiUnavailableError } = await load();
+    const err = await callStructured(opts).catch((e) => e);
+    expect(err).toBeInstanceOf(AiUnavailableError);
+    expect(err.message).toContain("520");
+    expect(err.message).not.toContain("<html");
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("HTTP 429 zweimal → 2 Versuche, dann AiUnavailableError", async () => {
+    const fetch = vi.fn().mockImplementation(async () => new Response("rate limit", { status: 429 }));
+    vi.stubGlobal("fetch", fetch);
+    const { callStructured, AiUnavailableError } = await load();
+    await expect(callStructured(opts)).rejects.toBeInstanceOf(AiUnavailableError);
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("erst 520, dann Antwort → Ergebnis, attempts 2", async () => {
+    const fetch = vi.fn().mockResolvedValueOnce(new Response("x", { status: 520 })).mockResolvedValueOnce(answer({ ok: true }));
     vi.stubGlobal("fetch", fetch);
     const { callStructured } = await load();
-    await expect(callStructured(opts)).rejects.toThrow("OpenAI Fehler 500");
-    expect(fetch).toHaveBeenCalledTimes(1);
+    const r = await callStructured(opts);
+    expect(r.meta.attempts).toBe(2);
+  });
+
+  it("andere 4xx (401, 400) werden NICHT wiederholt", async () => {
+    for (const status of [401, 400]) {
+      const fetch = vi.fn().mockImplementation(async () => new Response("nope", { status }));
+      vi.stubGlobal("fetch", fetch);
+      const { callStructured, AiUnavailableError } = await load();
+      const err = await callStructured(opts).catch((e) => e);
+      expect(err).not.toBeInstanceOf(AiUnavailableError);
+      expect(err.message).toContain(`OpenAI Fehler ${status}`);
+      expect(fetch).toHaveBeenCalledTimes(1);
+    }
   });
 
   it("ohne Antwort ein Ergebnis, das erste Versuch ok: kein attempts-Feld", async () => {
@@ -86,5 +118,22 @@ describe("Fehlertext", () => {
     expect(errorText("<!DOCTYPE html>\n<html><head><title>api.openai.com | 520: Web server is returning an unknown error</title></head><body>…</body></html>"))
       .toBe("HTML-Fehlerseite: api.openai.com | 520: Web server is returning an unknown error");
     expect(errorText('{"error":"bad"}')).toBe('{"error":"bad"}');
+  });
+});
+
+describe("Pipeline mit echter lib/llm.ts: 520 zweimal → Team", () => {
+  it("runAgent wirft nicht, Route Team, Grund „KI nicht erreichbar“", async () => {
+    process.env.BRAND = "herone";
+    const fetch = vi.fn().mockImplementation(async () => new Response("<!DOCTYPE html><title>520</title>", { status: 520 }));
+    vi.stubGlobal("fetch", fetch);
+    vi.resetModules();
+    const { runAgent } = await import("@/lib/pipeline");
+    const { getTicket } = await import("@/lib/data");
+    const r = await runAgent(getTicket("H-07")!);
+    expect(r.routing.route).toBe("Team");
+    expect(r.routing.reason).toMatch(/^KI nicht erreichbar/);
+    expect(r.status).toBe("needs_review");
+    expect(fetch).toHaveBeenCalledTimes(2); // triage: first try + one retry, then stop
+    process.env.BRAND = "maorika";
   });
 });

@@ -8,6 +8,11 @@ import { CATEGORIES } from "./types";
 
 export type BrandId = "herone" | "maorika";
 
+import type { Lang } from "./language";
+
+/** The fixed sentences code may add, in one language. */
+export type FixedTexts = { greeting: string; closing: string; teamFollowUp: string; healthReferral: string; securityReply: string };
+
 export type BrandConfig = {
   id: BrandId;
   /** Shown in the dashboard header and README. */
@@ -27,6 +32,8 @@ export type BrandConfig = {
   teamFollowUp: string;
   /** Fixed doctor referral that code adds to health tickets for the team if the reply has none. */
   healthReferral: string;
+  /** Fixed texts for replies in other languages (the German ones are the fields above). */
+  locales?: Partial<Record<Exclude<Lang, "de">, FixedTexts>>;
   /** "Sie-Form" or "Du-Form" for the draft prompt. */
   addressForm: string;
   /** Brand-specific lines appended to the hard rules of the draft prompt (end with a newline, or empty). */
@@ -94,6 +101,44 @@ mit Einzelkauf und Spar-Abo. Die Marke duzt ihre Kundinnen.`,
   securityReply: "Danke für deine Nachricht. Aus Sicherheitsgründen prüft unser Team diese Anfrage persönlich und meldet sich bei dir.",
   teamFollowUp: "Unser Team meldet sich bei dir.",
   healthReferral: "Bei gesundheitlichen Beschwerden sprich bitte mit deiner Ärztin oder deinem Arzt.",
+  // Replies in the customer's language (lib/language.ts). These replies are never "ready to send".
+  locales: {
+    en: {
+      greeting: "Hi",
+      closing: "Best wishes,\nyour HER ONE customer service (Demo)",
+      teamFollowUp: "Our team will get back to you.",
+      healthReferral: "If you have health concerns, please talk to your doctor.",
+      securityReply: "Thank you for your message. For security reasons, our team will review this request personally and get back to you.",
+    },
+    fr: {
+      greeting: "Bonjour",
+      closing: "Bien à toi,\nton service client HER ONE (Démo)",
+      teamFollowUp: "Notre équipe te recontactera.",
+      healthReferral: "En cas de problème de santé, parle-en à ton médecin.",
+      securityReply: "Merci pour ton message. Pour des raisons de sécurité, notre équipe examine cette demande personnellement et te recontactera.",
+    },
+    es: {
+      greeting: "Hola",
+      closing: "Un saludo,\ntu servicio de atención al cliente de HER ONE (Demo)",
+      teamFollowUp: "Nuestro equipo se pondrá en contacto contigo.",
+      healthReferral: "Si tienes problemas de salud, habla con tu médico.",
+      securityReply: "Gracias por tu mensaje. Por motivos de seguridad, nuestro equipo revisará esta solicitud personalmente y se pondrá en contacto contigo.",
+    },
+    it: {
+      greeting: "Ciao",
+      closing: "Un caro saluto,\nil tuo servizio clienti HER ONE (Demo)",
+      teamFollowUp: "Il nostro team ti ricontatterà.",
+      healthReferral: "In caso di problemi di salute, parlane con il tuo medico.",
+      securityReply: "Grazie per il tuo messaggio. Per motivi di sicurezza, il nostro team esaminerà personalmente questa richiesta e ti ricontatterà.",
+    },
+    nl: {
+      greeting: "Hoi",
+      closing: "Hartelijke groet,\nje HER ONE klantenservice (Demo)",
+      teamFollowUp: "Ons team neemt contact met je op.",
+      healthReferral: "Bij gezondheidsklachten kun je het beste met je arts praten.",
+      securityReply: "Bedankt voor je bericht. Om veiligheidsredenen bekijkt ons team deze aanvraag persoonlijk en neemt het contact met je op.",
+    },
+  },
   addressForm: "Du-Form (wie HER ONE selbst)",
   extraDraftRules: `- Steht etwas in der FAQ als UNBEKANNT, nenne es nicht als Fakt. Sag, dass das Team das prüft.
 - Verlinke für Abo-Änderungen das Kundenportal nur so, wie es in der FAQ steht. Erfinde keine Links.
@@ -137,4 +182,18 @@ export function brandId(): BrandId {
 
 export function brand(): BrandConfig {
   return BRANDS[brandId()];
+}
+
+/** Fixed texts in a language. German (or a brand without that language): the brand's own fields. */
+export function fixedTexts(lang: Lang = "de"): FixedTexts & { hasFrame: boolean } {
+  const b = brand();
+  const de = {
+    greeting: b.frame?.greeting ?? "Hallo",
+    closing: b.frame?.closing ?? b.signature,
+    teamFollowUp: b.teamFollowUp,
+    healthReferral: b.healthReferral,
+    securityReply: b.securityReply,
+  };
+  const loc = lang === "de" ? undefined : b.locales?.[lang];
+  return { ...(loc ?? de), hasFrame: Boolean(b.frame) };
 }

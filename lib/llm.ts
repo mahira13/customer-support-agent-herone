@@ -13,13 +13,13 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { z } from "zod";
 import type { StepMeta } from "./types";
-import { AiNetworkError, AiUnavailableError } from "./ai-errors";
+import { AiHttpError, AiNetworkError, AiUnavailableError, isRetryableStatus } from "./ai-errors";
 
 export { AiUnavailableError } from "./ai-errors";
 
 /** Time limit per AI call (one attempt). Default 90 s, well under Vercel's 300 s for a whole ticket. */
 export const aiTimeoutMs = () => Number(process.env.AI_TIMEOUT_MS || 90_000);
-/** One retry, and only for a timeout or a network error. */
+/** One retry, only for a timeout, a network error, HTTP 5xx or 429. */
 const MAX_ATTEMPTS = 2;
 
 type Provider = "anthropic" | "gemini" | "ollama" | "openai";
@@ -61,10 +61,13 @@ type CallOpts<T> = {
 
 type Raw = { json: unknown; input_tokens?: number; output_tokens?: number };
 
-/** Timeout or network error: worth one more try. HTTP errors (401, 429, 500) and bad content are not. */
+/** Timeout, network error, HTTP 5xx or 429: worth one more try. Other 4xx (401, 400) and bad content are not. */
 function isTransient(err: unknown, signal: AbortSignal): boolean {
   if (signal.aborted) return true; // our own time limit ran out (also while reading the body)
   if (err instanceof AiNetworkError) return true;
+  if (err instanceof AiHttpError) return isRetryableStatus(err.status);
+  // Anthropic SDK: APIError carries the HTTP status (maxRetries is 0, so this is our only retry)
+  if (err instanceof Anthropic.APIError && typeof err.status === "number") return isRetryableStatus(err.status);
   if (err instanceof Anthropic.APIConnectionError) return true; // includes APIConnectionTimeoutError
   const name = (err as Error)?.name;
   return name === "AbortError" || name === "TimeoutError";
@@ -110,7 +113,7 @@ export async function callStructured<T>(opts: CallOpts<T>): Promise<{ data: T; m
     try {
       raw = await callProvider(opts, signal);
     } catch (err) {
-      if (!isTransient(err, signal)) throw err; // HTTP error or bad content: no retry
+      if (!isTransient(err, signal)) throw err; // other 4xx or bad content: no retry
       last = signal.aborted ? `Zeitlimit ${aiTimeoutMs() / 1000} s überschritten` : err instanceof Error ? err.message : String(err);
       console.warn(`[llm] ${opts.toolName}: Versuch ${attempts} fehlgeschlagen (${last})`);
     }
@@ -180,8 +183,8 @@ async function callOpenAI<T>(opts: CallOpts<T>, signal: AbortSignal): Promise<Ra
       tool_choice: { type: "function", function: { name: opts.toolName } },
     }),
   }, signal);
-  if (res.status === 429) throw new Error("OpenAI: Limit oder Guthaben erreicht (429).");
-  if (!res.ok) throw new Error(`OpenAI Fehler ${res.status}: ${errorText(await res.text())}`);
+  if (res.status === 429) throw new AiHttpError(429, "OpenAI: Limit oder Guthaben erreicht (429).");
+  if (!res.ok) throw new AiHttpError(res.status, `OpenAI Fehler ${res.status}: ${errorText(await res.text())}`);
   const data = await res.json();
   const args = data?.choices?.[0]?.message?.tool_calls?.[0]?.function?.arguments;
   if (!args) throw new Error(`OpenAI hat kein strukturiertes Ergebnis für ${opts.toolName} geliefert.`);
@@ -232,8 +235,8 @@ async function callGemini<T>(opts: CallOpts<T>, signal: AbortSignal): Promise<Ra
       generationConfig: { maxOutputTokens: opts.maxTokens ?? 1500, temperature: 0.2 },
     }),
   }, signal);
-  if (res.status === 429) throw new Error("Gemini: kostenloses Limit erreicht. Kurz warten und noch einmal versuchen.");
-  if (!res.ok) throw new Error(`Gemini Fehler ${res.status}: ${errorText(await res.text())}`);
+  if (res.status === 429) throw new AiHttpError(429, "Gemini: kostenloses Limit erreicht (429).");
+  if (!res.ok) throw new AiHttpError(res.status, `Gemini Fehler ${res.status}: ${errorText(await res.text())}`);
   const data = await res.json();
   const parts: { functionCall?: { name: string; args: unknown } }[] = data?.candidates?.[0]?.content?.parts ?? [];
   const call = parts.find((p) => p.functionCall)?.functionCall;
@@ -266,7 +269,7 @@ async function callOllama<T>(opts: CallOpts<T>, signal: AbortSignal): Promise<Ra
     if (err instanceof AiNetworkError) throw new AiNetworkError(`Ollama nicht erreichbar unter ${base}. Läuft "ollama serve"?`);
     throw err;
   });
-  if (!res.ok) throw new Error(`Ollama Fehler ${res.status}: ${(await res.text()).slice(0, 300)}`);
+  if (!res.ok) throw new AiHttpError(res.status, `Ollama Fehler ${res.status}: ${errorText(await res.text())}`);
   const data = await res.json();
   let json: unknown;
   try {

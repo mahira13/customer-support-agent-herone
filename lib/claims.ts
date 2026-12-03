@@ -14,7 +14,7 @@ import { checkRules } from "./rules";
 export type Claim = { text: string; condition?: string; condition_patterns?: string[] };
 type RawIngredient = { ingredient: string; aliases: string[]; products: string[]; claims: (string | Claim)[]; source: string; footnote?: string; note?: string };
 export type ClaimIngredient = Omit<RawIngredient, "claims"> & { claims: Claim[] };
-export type ClaimFinding = { sentence: string; kind: "disease_claim" | "unapproved_claim" | "condition_missing"; ingredients: string[] };
+export type ClaimFinding = { sentence: string; kind: "disease_claim" | "unapproved_claim" | "condition_missing" | "health_ticket"; ingredients: string[] };
 
 const WORD = String.raw`[\p{L}\d]`;
 /** Unicode word boundary (JS \b only knows ASCII, so "Übelkeit" or "Hautbild" would not match). */
@@ -28,15 +28,25 @@ export function claimIngredients(): ClaimIngredient[] {
   }));
 }
 
-const PRODUCT_NAMES = ["inner beauty", "liquid kollagen", "no drama", "magnesium komplex", "kreatin kapseln", "discovery set", "her one", "pulver", "kapseln", "drink"];
+// Short names plus the full names from products.json ("INNER BEAUTY All in One": "All" and "One" are part of the
+// name, not extra claim words; missing until run 7, where it removed the approved Vitamin C sentence of H-21).
+const PRODUCT_NAMES = [
+  ...new Set([
+    "inner beauty", "liquid kollagen", "no drama", "magnesium komplex", "kreatin kapseln", "discovery set", "her one", "pulver", "kapseln", "drink",
+    ...heroneProducts.map((p) => p.name.toLowerCase().replace(/,.*$/, "").trim()),
+  ]),
+];
 
 // "trägt … bei", "stärkt", "hilft", … : the sentence claims an effect
 const EFFECT = wb(
-  String.raw`trägt|tragen|beiträgt|beitragen|unterstützt|unterstützen|sorgt|sorgen|fördert|fördern|stärkt|stärken|hilft|helfen|wirkt|wirken|verbessert|verbessern|lindert|lindern|heilt|heilen|schützt|schützen|reduziert|reduzieren|verringert|verringern|steigert|steigern|erhöht|erhöhen|bringt|bringen|reguliert|regulieren|strafft|straffen|beugt|vorbeugen|gegen|gut\s+für|macht`,
+  String.raw`trägt|tragen|beiträgt|beitragen|unterstützt|unterstützen|sorgt|sorgen|fördert|fördern|stärkt|stärken|hilft|helfen|wirkt|wirken|verbessert|verbessern|lindert|lindern|heilt|heilen|schützt|schützen|reduziert|reduzieren|verringert|verringern|steigert|steigern|erhöht|erhöhen|bringt|bringen|reguliert|regulieren|strafft|straffen|beugt|vorbeugen|gegen|gut\s+für|macht|` +
+    // English (replies in the customer's language, lib/language.ts)
+    String.raw`contributes?|supports?|helps?|boosts?|improves?|reduces?|relieves?|prevents?|treats?|cures?|heals?|strengthens?|increases?|promotes?|good\s+for|against|makes?|aids?`,
 );
 // … for the body: skin, hair, energy, hormones, a complaint …
 const BODY = wb(
-  String.raw`haut\w*|haar\w*|nägel|nagel\w*|immun\w*|abwehr\w*|müdigkeit|ermüdung|energie\w*|nerven\w*|psych\w*|geist\w*|hormon\w*|kollagenbildung|knochen|knorpel|zähne|zahn\w*|muskel\w*|stoffwechsel\w*|zyklus|pms|periode|regel\w*schmerz\w*|akne|pickel|krampf\w*|krämpfe\w*|verdauung\w*|darm\w*|schlaf\w*|stress|oxidativ\w*|gewicht\w*|abnehm\w*|blut\w*|schilddrüse\w*|zell\w*|leistung\w*|konzentration|kognitiv\w*|schleimhäute|sehkraft|falten|glow|straff\w*|wohlbefinden|gesundheit\w*|körper\w*|elektrolyt\w*|eiweiß\w*|sauerstoff\w*|eisen(aufnahme|stoffwechsel|transport)|jetlag\w*|einschlaf\w*|sättigung\w*|schnellkraft\w*|calcium\w*|phosphor`,
+  String.raw`haut\w*|haar\w*|nägel|nagel\w*|immun\w*|abwehr\w*|müdigkeit|ermüdung|energie\w*|nerven\w*|psych\w*|geist\w*|hormon\w*|kollagenbildung|knochen|knorpel|zähne|zahn\w*|muskel\w*|stoffwechsel\w*|zyklus|pms|periode|regel\w*schmerz\w*|akne|pickel|krampf\w*|krämpfe\w*|verdauung\w*|darm\w*|schlaf\w*|stress|oxidativ\w*|gewicht\w*|abnehm\w*|blut\w*|schilddrüse\w*|zell\w*|leistung\w*|konzentration|kognitiv\w*|schleimhäute|sehkraft|falten|glow|straff\w*|wohlbefinden|gesundheit\w*|körper\w*|elektrolyt\w*|eiweiß\w*|sauerstoff\w*|eisen(aufnahme|stoffwechsel|transport)|jetlag\w*|einschlaf\w*|sättigung\w*|schnellkraft\w*|calcium\w*|phosphor|` +
+    String.raw`skin|hair|nails?|immune\w*|energy|fatigue|tiredness|nervous|bones?|muscles?|metabolism|cycle|periods?|acne|cramps?|digestion|sleep|weight|blood|cells?|performance|concentration|wrinkles|health\w*|body|mood|pregnan\w*`,
 );
 
 // Words that carry no claim content ("Das Vitamin C in deinem Pulver …").
@@ -109,6 +119,18 @@ export function findClaimProblems(text: string): ClaimFinding[] {
     if (verdict !== "ok") out.push({ sentence, kind: verdict, ingredients: ings.map((i) => i.ingredient) });
   }
   return out;
+}
+
+/**
+ * Health or medication ticket (a code health rule fired): EVERY sentence about what an ingredient or product does
+ * for the body is removed, approved wordings included. The reply only points to a doctor or pharmacy.
+ */
+export function effectSentences(text: string): ClaimFinding[] {
+  const list = claimIngredients();
+  if (!list.length) return [];
+  return sentences(text)
+    .filter((s) => (mentioned(s, list).length || PRODUCT_NAMES.some((p) => wb(p).test(s))) && EFFECT.test(s) && BODY.test(s))
+    .map((sentence) => ({ sentence, kind: "health_ticket" as const, ingredients: mentioned(sentence, list).map((i) => i.ingredient) }));
 }
 
 const productName = (sku: string) => heroneProducts.find((p) => p.sku === sku)?.name ?? sku;

@@ -49,11 +49,30 @@ describe("Pipeline: Gesundheit → Team, Verweis auf Ärztin/Arzt (Fake-KI)", ()
     expect(r.compliance.final_reply_de).toContain(REF);
   });
 
-  it("Verweis schon drin: nichts ergänzt", async () => {
-    fake.reply = `Hi Lena,\n\nBitte sprich mit deiner Ärztin. Unser Team meldet sich bei dir.\n\n${SIG}`;
-    const r = await runAgent(getTicket("H-15")!);
+  it("nur die KI sieht Gesundheit (H-17, keine Code-Regel), Verweis schon drin: nichts ergänzt", async () => {
+    fake.reply = `Hi Sophie,\n\nBitte sprich mit deiner Ärztin. Unser Team meldet sich bei dir.\n\n${SIG}`;
+    const r = await runAgent(getTicket("H-17")!);
+    expect(r.routing.route).toBe("Team");
+    expect(r.routing.decided_by).not.toBe("code_rule");
     expect(r.compliance.health_referral_added).toBeFalsy();
     expect(r.compliance.final_reply_de).not.toContain(REF);
+  });
+
+  it("Code-Regel (H-15 Schwangerschaft), Verweis der KI schon drin: fester Satz kommt trotzdem dazu", async () => {
+    fake.reply = `Hi Lena,\n\nBitte sprich mit deiner Ärztin. Unser Team meldet sich bei dir.\n\n${SIG}`;
+    const r = await runAgent(getTicket("H-15")!);
+    expect(r.compliance.health_referral_added).toBe(true);
+    expect(r.compliance.final_reply_de).toContain(REF);
+  });
+
+  it("H-22 (PMS-Krämpfe): Verweis im Code, zugelassene Magnesium-Aussage wird gelöscht", async () => {
+    fake.reply = `Hallo,\n\nSchmerzhafte PMS-Krämpfe solltest du mit deiner Ärztin oder Apotheke besprechen. Magnesium trägt zu einer normalen Muskelfunktion bei. Unser Team meldet sich bei dir.`;
+    const r = await runAgent(getTicket("H-22")!);
+    expect(r.routing.route).toBe("Team");
+    expect(r.compliance.health_ticket_strict).toBe(true);
+    expect(r.compliance.final_reply_de).not.toContain("Muskelfunktion");
+    expect(r.compliance.final_reply_de).toContain("Ärztin oder Apotheke");
+    expect(r.compliance.final_reply_de).toContain(REF);
   });
 
   it("Team-Ticket ohne Gesundheitsbezug (H-20 Datenschutz): kein Verweis", async () => {

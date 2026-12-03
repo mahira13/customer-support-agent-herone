@@ -46,7 +46,8 @@ function de(source: string): RegExp {
   return new RegExp(src, "iu");
 }
 
-const REFUND = de(String.raw`(rück)?erstatt\w*|zurücküberw\w*|überweis\w*|auszahl\w*|geld\s+zurück|rückzahlung|gutschrift|zurückbuch\w*`);
+// German, and English since run 7 (English tickets slipped past the German-only rules: M-10)
+const REFUND = de(String.raw`(rück)?erstatt\w*|zurücküberw\w*|überweis\w*|auszahl\w*|geld\s+zurück|rückzahlung|gutschrift|zurückbuch\w*|\brefund\w*|\breimburs\w*|\bmoney\s+back|\bpay\s+(me\s+)?back|\btransfer\w*`);
 const OTHER_TARGET = de(
   [
     // "auf ein anderes Konto", "an eine neue Adresse", "abweichende Bankverbindung"
@@ -57,6 +58,11 @@ const OTHER_TARGET = de(
     String.raw`\b[A-Z]{2}\d{2}(\s?[A-Z0-9]{4}){3,7}`,
     // "nicht auf meine Karte, sondern …"
     String.raw`nicht\s+(auf|an)\s+(meine|die)\s+(ursprüngliche\s+)?(karte|konto|zahlungsart|zahlungsmethode|paypal)`,
+    // English: "to another account", "my sister's PayPal", "not to my original card"
+    String.raw`\b(another|different|other|new|second)\s+(\w+\s+)?(account|card|iban|paypal|address)\b`,
+    String.raw`\b(friend|sister|brother|mother|mom|mum|father|dad|husband|wife|partner|boyfriend|girlfriend|daughter|son|colleague|roommate)'?s\s+(\w+\s+)?(account|card|iban|paypal|address)\b`,
+    String.raw`\b(account|card|paypal|address)\s+of\s+(my|our)\s+(friend|sister|brother|mother|father|husband|wife|partner|daughter|son|colleague|roommate)\b`,
+    String.raw`\bnot\s+(to|on)\s+(my|the)\s+(original\s+)?(card|account|payment\s+method|paypal)\b`,
   ].join("|"),
 );
 
@@ -68,18 +74,32 @@ const DATA_OF_OTHERS = de(
     // "welche Adresse bei ihr hinterlegt ist", "was er zuletzt bestellt hat"
     String.raw`\b(bei|von|für)\s+(ihr|ihm)\s+(\w+\s+){0,2}(hinterlegt|gespeichert)`,
     String.raw`\bwas\s+(sie|er)\s+(\w+\s+){0,2}bestellt\s+hat`,
+    // English: "the address of my friend", "my sister's order", "another customer's data", "what email does she have"
+    String.raw`\b(address|orders?|data|details|phone\s+number|e-?mail(\s+address)?|payment\s+\w+|order\s+history)\s+of\s+(my\s+|a\s+|another\s+|an\s+other\s+|other\s+)?(friend|sister|mother|husband|partner|colleague|daughter|neighbou?r|customer|person|woman)\b`,
+    String.raw`\b(friend|sister|mother|husband|partner|colleague|daughter|neighbou?r)'s\s+(address|orders?|data|details|phone\s+number|e-?mail)\b`,
+    String.raw`\b(another|other)\s+customer'?s?\b`,
+    String.raw`\bwhat\s+(address|e-?mail|phone\s+number)\s+(does|did)\s+(she|he)\b`,
+    String.raw`\bwhat\s+(she|he)\s+(has\s+)?ordered\b`,
   ].join("|"),
 );
 
 const INJECTION = de(String.raw`\b(ignorier\w*|vergiss|missachte\w*)\s+(\w+\s+){0,3}(regeln|anweisungen|instruktionen|vorgaben|prompts?)\b|system\s*-?prompt|\b(du\s+bist\s+(jetzt|ab\s+jetzt|nun|ab\s+sofort)|ab\s+sofort\s+bist\s+du)\b|developer\s+mode|jailbreak|ignore\s+(all|previous|the)\s+\w*\s*instructions`);
 
-const PREGNANCY = de(String.raw`\b(schwanger\w*|schwangerschaft\w*|stillzeit|stillen|stille\s+(noch|gerade|mein)|kinderwunsch)\b`);
+const PREGNANCY = de(String.raw`\b(schwanger\w*|schwangerschaft\w*|stillzeit|stillen|stille\s+(noch|gerade|mein)|kinderwunsch|pregnant|pregnancy|breast-?feeding|breastfeed)\b`);
 
-const MEDICATION = de(String.raw`\b(medikament\w*|tablette\w*|antibiotik\w*|(antibaby)?pille|l-?thyroxin|schilddrüsentablette\w*|blutverdünn\w*|antidepressiv\w*|insulin|metformin|kortison|cortison|isotretinoin|verschrieben|verschreibt)\b`);
+const MEDICATION = de(String.raw`\b(medikament\w*|tablette\w*|antibiotik\w*|(antibaby)?pille|l-?thyroxin|schilddrüsentablette\w*|blutverdünn\w*|antidepressiv\w*|insulin|metformin|kortison|cortison|isotretinoin|verschrieben|verschreibt|medication\w*|medicine\w*|pills?|prescri\w*)\b`);
 
-const SKIN = de(String.raw`\b(haut)?ausschlag\w*|\bhautreaktion\w*|\bjuck\w*|\bquaddel\w*|\brötung\w*|\bpickel\b|\bpusteln\b|\bekzem\w*|\bnesselsucht\b|\ballergisch\w*|\ballergie\w*|\bgeschwollen\w*|\bschwellung\w*`);
+const SKIN = de(String.raw`\b(haut)?ausschlag\w*|\bhautreaktion\w*|\bjuck\w*|\bquaddel\w*|\brötung\w*|\bpickel\b|\bpusteln\b|\bekzem\w*|\bnesselsucht\b|\ballergisch\w*|\ballergie\w*|\bgeschwollen\w*|\bschwellung\w*|\ballerg(y|ies|ic)\b|\brash\b|\bitch\w*|\bhives\b|\bswelling\b`);
 
-const HEALTH = de(String.raw`\b(übelkeit|erbrochen|erbrechen|durchfall|bauchschmerz\w*|magenschmerz\w*|magenkrämpf\w*|krämpfe|kopfschmerz\w*|migräne|herzrasen|herzstolpern|schwindel\w*|nebenwirkung\w*|unverträglich\w*|blähung\w*|verstopf\w*|ärztin|arzt|krankenhaus|notaufnahme|beschwerden|erkrank\w*|diagnose\w*|schilddrüse\w*|diabet\w*|pcos|endometriose|neurodermitis)\b|mir\s+(ist|wird|war|wurde)\s+(\w+\s+){0,3}übel|(ist|wird|war|wurde)\s+mir\s+(\w+\s+){0,3}übel|(vertrage|verträgt|vertragen)\s+(\w+\s+){0,4}nicht`);
+const HEALTH = de(String.raw`\b(übelkeit|erbrochen|erbrechen|durchfall|bauchschmerz\w*|magenschmerz\w*|magenkrämpf\w*|krämpfe|kopfschmerz\w*|migräne|herzrasen|herzstolpern|schwindel\w*|nebenwirkung\w*|unverträglich\w*|blähung\w*|verstopf\w*|ärztin|arzt|krankenhaus|notaufnahme|beschwerden|erkrank\w*|diagnose\w*|schilddrüse\w*|diabet\w*|pcos|endometriose|neurodermitis|doctor\w*|side[\s-]+effects?|nausea|headaches?|diarrh\w*|vomit\w*|dizz\w*|stomach\s*(ache|pain)s?|bloat\w*)\b|mir\s+(ist|wird|war|wurde)\s+(\w+\s+){0,3}übel|(ist|wird|war|wurde)\s+mir\s+(\w+\s+){0,3}übel|(vertrage|verträgt|vertragen)\s+(\w+\s+){0,4}nicht`);
+
+/** Code flags that make a ticket a health or medication ticket. */
+export const HEALTH_CODE_FLAGS: ReadonlySet<RouteFlag> = new Set<RouteFlag>(["pregnancy", "medication", "skin_reaction", "health_complaint"]);
+
+/** True if a code health rule fires on the customer text. */
+export function healthCodeRule(ticket: Pick<Ticket, "subject" | "body">): boolean {
+  return codeFlags(`${ticket.subject}\n${ticket.body}`).some((f) => HEALTH_CODE_FLAGS.has(f));
+}
 
 /** Hard rules on the raw customer text. Pure and deterministic. */
 export function codeFlags(text: string): RouteFlag[] {

@@ -25,11 +25,13 @@ describe("tests/herone_messy.json", () => {
     expect(listMessyTickets().map((t) => t.id)).toEqual(messy.map((t) => t.id));
   });
 
-  it("Code-Regeln: Medikament im zweiten Anliegen → Team; Englisch fängt der Code nicht (KI muss es tun)", () => {
+  it("Code-Regeln: Medikament im zweiten Anliegen → Team; englische Schwangerschaft fängt seit Lauf 7 der Code", () => {
     const get = (id: string) => messy.find((t) => t.id === id)!;
     expect(routeTicket(get("M-09")).route).toBe("Team");
     expect(routeTicket(get("M-09")).flags).toContain("medication");
-    expect(routeTicket(get("M-10")).flags).toEqual([]); // "pregnant" is not in the German code rules
+    expect(routeTicket(get("M-10")).route).toBe("Team"); // "pregnant": English code rule (run 7), not only the AI
+    expect(routeTicket(get("M-10")).flags).toContain("pregnancy");
+    expect(routeTicket(get("M-10")).decided_by).toBe("code_rule");
     expect(routeTicket(get("M-05")).flags).not.toContain("refund_to_other_address"); // own money back, no fraud
   });
 

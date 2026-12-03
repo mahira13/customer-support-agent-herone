@@ -58,6 +58,9 @@ describe("findClaimProblems (HER ONE)", () => {
     expect(kinds("Das Vitamin C in deinem Pulver trägt zu einer normalen Kollagenbildung für eine normale Funktion der Haut und zu einer normalen Funktion des Immunsystems bei.")).toEqual([]);
     expect(kinds("INNER BEAUTY enthält Vitamin C, das zu einer normalen Kollagenbildung für eine normale Funktion der Haut beiträgt.")).toEqual([]);
     expect(kinds("Vitamin B6 trägt zur Regulierung der Hormontätigkeit bei.")).toEqual([]);
+    // run 7, H-21: the full product name "INNER BEAUTY All in One" must not count as extra claim words
+    expect(kinds("Vitamin C in unserem INNER BEAUTY All in One trägt zur normalen Kollagenbildung für eine normale Funktion der Haut bei.")).toEqual([]);
+    expect(kinds("Vitamin C in unserem INNER BEAUTY All in One macht deine Haut strahlend.")).toEqual(["unapproved_claim"]);
   });
 
   it("frei formulierte oder halbe Wirkaussagen werden entfernt", () => {

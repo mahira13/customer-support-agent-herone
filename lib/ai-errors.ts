@@ -19,3 +19,17 @@ export class AiNetworkError extends Error {
     this.name = "AiNetworkError";
   }
 }
+
+/** The AI provider answered with an HTTP error. 5xx and 429 are retried once, other 4xx (401, 400, …) are not. */
+export class AiHttpError extends Error {
+  constructor(
+    public readonly status: number,
+    message: string,
+  ) {
+    super(message);
+    this.name = "AiHttpError";
+  }
+}
+
+/** Server error (5xx, e.g. Cloudflare 520) or rate limit (429): worth one more try. */
+export const isRetryableStatus = (status: number) => status === 429 || (status >= 500 && status <= 599);

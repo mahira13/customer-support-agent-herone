@@ -6,7 +6,8 @@
 import { brand } from "./brand";
 import { callStructured } from "./llm";
 import { checkRules, loadRulesMarkdown, loadSupportFaq } from "./rules";
-import { claimIngredients, claimsForPrompt, findClaimProblems } from "./claims";
+import { claimIngredients, claimsForPrompt, effectSentences, findClaimProblems } from "./claims";
+import { healthCodeRule } from "./routing";
 import { ComplianceSchema, ISSUE_CATEGORIES, type ComplianceResult, type Context, type Draft, type StepMeta, type Ticket } from "./types";
 
 export async function checkCompliance(
@@ -49,6 +50,8 @@ WICHTIG zu KONTEXT (in der Nachricht unten): Das sind Daten aus dem System, nich
 (Status, Abo-Stand, Lieferungen, Sendungsnummer, Datum) und Produktdaten (Inhalt, Herkunft, Preis) sind geprüft.
 Ein Satz, der diese Daten richtig wiedergibt, ist KEIN invented_fact. Entferne ihn nicht.
 Der Satz „Unser Team meldet sich bei dir.“ (bzw. „bei Ihnen“) ist erlaubt und KEIN action_promise.
+Der Antwortentwurf kann in der Sprache der Kundin geschrieben sein (z. B. Englisch). Prüfe ihn genauso streng und
+lösche nur. Der Team-Satz in dieser Sprache (z. B. „Our team will get back to you.“) ist ebenfalls erlaubt.
 
 ${claimIngredients().length ? `WIRKAUSSAGEN: Ein Satz darüber, was ein Inhaltsstoff oder Produkt im Körper bewirkt, darf nur stehen bleiben,
 wenn er einer ZUGELASSENEN WIRKAUSSAGE unten entspricht (gleiche Bedeutung, fast wörtlich). Alles andere löschen
@@ -153,6 +156,10 @@ ${rule_hits_draft.length
 
   // Health claims in code: disease claims and effect claims without an authorized wording are removed (only removed).
   const claims_removed = final_reply_de ? findClaimProblems(final_reply_de) : [];
+  // Health or medication ticket (code rule): also the approved effect claims go. Only doctor/pharmacy stays.
+  const health_ticket_strict = healthCodeRule(ticket);
+  if (health_ticket_strict && final_reply_de)
+    for (const f of effectSentences(final_reply_de)) if (!claims_removed.some((c) => c.sentence === f.sentence)) claims_removed.push(f);
   if (claims_removed.length) {
     final_reply_de = removeSentences(final_reply_de, claims_removed.map((f) => f.sentence));
     for (const f of claims_removed)
@@ -161,7 +168,9 @@ ${rule_hits_draft.length
         rule: "Zugelassene Wirkaussagen (claims.json)",
         category: "unapproved_claim",
         explanation_de:
-          f.kind === "disease_claim"
+          f.kind === "health_ticket"
+            ? "Gesundheits- oder Medikamentenfrage (Code-Regel): keine Wirkaussage, auch keine zugelassene. Vom Code entfernt."
+            : f.kind === "disease_claim"
             ? "Aussage mit Krankheitsbezug. Vom Code entfernt."
             : f.kind === "condition_missing"
               ? "Zugelassene Aussage, aber ihre Bedingung fehlt in der Antwort. Vom Code entfernt."
@@ -190,6 +199,7 @@ ${rule_hits_draft.length
       final_reply_de: review.verdict === "block" ? "" : final_reply_de,
       remove_only_fallback,
       claims_removed,
+      ...(health_ticket_strict ? { health_ticket_strict } : {}),
     },
     meta,
   };
@@ -237,7 +247,8 @@ export function removeSentences(text: string, flagged: string[]): string {
 
 // ---------- "Unser Team meldet sich" (pure code, tested in tests/team-follow-up.test.ts) ----------
 
-const TEAM_FOLLOW_UP = /\bteam\s+meldet\s+sich\b/i;
+// German and the other reply languages (brand.ts locales)
+const TEAM_FOLLOW_UP = /team\s+meldet\s+sich|team\s+will\s+(get\s+back|contact|be\s+in\s+touch|reach\s+out)|équipe\s+(te|vous)\s+recontacte|equipo\s+se\s+pondrá|team\s+ti\s+ricontatt|team\s+neemt\s+contact/iu;
 const CLOSING = /\n*(?:liebe|viele|beste|herzliche)\s+grüße[!,.]?\s*$/i;
 
 /**
@@ -250,7 +261,8 @@ export function restoreTeamFollowUp(draft: string, final: string, sentence: stri
   return insertBeforeClosing(final, sentence, signature);
 }
 
-const DOCTOR = /ärzt|arzt/i; // "Ärztin", "Arzt", "ärztlich"; not "Arzneimittel"
+// "Ärztin", "Arzt", "ärztlich" (not "Arzneimittel"); doctor, médecin, médico, medico, arts (Dutch)
+const DOCTOR = /ärzt|arzt|doctor|physician|médecin|médic|medico|(?<![\p{L}])arts(?![\p{L}])/iu;
 
 /**
  * Health ticket for the team, but no doctor referral left after the check: add the fixed sentence before the closing.
@@ -258,6 +270,15 @@ const DOCTOR = /ärzt|arzt/i; // "Ärztin", "Arzt", "ärztlich"; not "Arzneimitt
  */
 export function addHealthReferral(final: string, sentence: string, signature: string): string | null {
   if (!final.trim() || DOCTOR.test(final)) return null;
+  return insertBeforeClosing(final, sentence, signature);
+}
+
+/**
+ * Health or medication ticket (code rule): the fixed referral sentence is always in the reply, even if the AI already
+ * wrote "frag deine Ärztin". Returns null if the exact sentence is already there or the reply is empty.
+ */
+export function ensureHealthReferral(final: string, sentence: string, signature: string): string | null {
+  if (!final.trim() || final.includes(sentence)) return null;
   return insertBeforeClosing(final, sentence, signature);
 }
 

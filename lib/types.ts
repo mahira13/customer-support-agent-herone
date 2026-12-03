@@ -156,14 +156,16 @@ export type ComplianceResult = {
   /** Code added the fixed doctor referral (health ticket for the team, no referral left after the check). */
   health_referral_added?: boolean;
   /** Sentences code removed because they were disease claims or effect claims without an authorized wording. */
-  claims_removed?: { sentence: string; kind: "disease_claim" | "unapproved_claim" | "condition_missing"; ingredients: string[] }[];
+  claims_removed?: { sentence: string; kind: "disease_claim" | "unapproved_claim" | "condition_missing" | "health_ticket"; ingredients: string[] }[];
+  /** A code health rule fired (pregnancy, medication, skin, complaint): every effect sentence was removed. */
+  health_ticket_strict?: boolean;
 };
 
 // ---------- Final result ----------
 
 export type FinalStatus = "ready_to_send" | "needs_review" | "blocked";
 
-export type StepMeta = { ms: number; input_tokens?: number; output_tokens?: number; /** Set when the first attempt timed out or failed on the network. */ attempts?: number };
+export type StepMeta = { ms: number; input_tokens?: number; output_tokens?: number; /** Set when the first attempt failed (timeout, network, HTTP 5xx or 429). */ attempts?: number };
 
 export type AgentResult = {
   ticket: Ticket;
@@ -176,5 +178,7 @@ export type AgentResult = {
   route_to: "support" | "support_lead" | "sales";
   /** Exactly one route with a one-line reason (lib/routing.ts). */
   routing: RouteDecision;
+  /** Ticket language, detected in code (lib/language.ts). The reply is in this language. */
+  language?: import("./language").Lang;
   meta: { model: string; total_ms: number; steps: Record<string, StepMeta> };
 };

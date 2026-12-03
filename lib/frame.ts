@@ -9,15 +9,18 @@
 import type { Context } from "./types";
 
 // A line that is only a greeting: "Hallo,", "Hi Lea,", "Hey Ella!", "Liebe Lena,", "Guten Tag Frau Weber,"
-const GREETING_LINE = /^\s*(hallo|hi|hey|hello|moin|servus|liebe[rs]?|guten\s+(tag|morgen|abend))(\s+[\p{L}.\-]+){0,3}\s*[,!.]?\s*$/iu;
+// (also English, French, Spanish, Italian, Dutch: replies are written in the customer's language, lib/language.ts)
+const GREETING_LINE = /^\s*(hallo|hi|hey|hello|dear|moin|servus|liebe[rs]?|guten\s+(tag|morgen|abend)|bonjour|salut|hola|ciao|buongiorno|hoi|beste)(\s+[\p{L}.\-]+){0,3}\s*[,!.]?\s*$/iu;
 // A greeting at the very start of a paragraph: "Hi! Ja, …", "Hallo Mira, deine Bestellung …"
-const GREETING_INLINE = /^\s*([Hh]allo|[Hh]i|[Hh]ey|[Hh]ello)(\s+[\p{Lu}][\p{L}\-]+)?\s*[,!]\s*/u; // no i-flag: the name must start upper case
+const GREETING_INLINE = /^\s*([Hh]allo|[Hh]i|[Hh]ey|[Hh]ello|[Bb]onjour|[Hh]ola|[Cc]iao|[Hh]oi)(\s+[\p{Lu}][\p{L}\-]+)?\s*[,!]\s*/u; // no i-flag: the name must start upper case
 // Closing lines: "Liebe Grüße", "Viele Grüße,", "LG", "Mit freundlichen Grüßen"
-const CLOSING_LINE = /^\s*((liebe|viele|beste|herzliche|freundliche|sonnige)\s+grüße|mit\s+freundlichen\s+grüßen|lg|vg|best|cheers)\s*[,!.]?\s*$/iu;
+const CLOSING_LINE = /^\s*((liebe|viele|beste|herzliche|freundliche|sonnige)\s+grüße|mit\s+freundlichen\s+grüßen|lg|vg|best|cheers|(best|kind|warm|warmest)\s+(regards|wishes)|regards|bien\s+à\s+(toi|vous)|cordialement|(un\s+)?saludos?|un\s+(caro\s+)?saluto|cordiali\s+saluti|(hartelijke|vriendelijke)\s+groet(en)?|met\s+vriendelijke\s+groet|groetjes)\s*[,!.]?\s*$/iu;
 // Signature lines: "Dein HER ONE Kundenservice (Demo)", "Euer HER ONE Team", "dein Team von HER ONE"
-const SIGNATURE_LINE = /^\s*(dein|deine|euer|eure|ihr|ihre)\s+(her\s*one|team|kundenservice|support)\b.*$/iu;
+const SIGNATURE_LINE = /^\s*(dein|deine|euer|eure|ihr|ihre|your|ton|votre|tu|il\s+tuo|je)\s+(her\s*one|team|kundenservice|support|customer\s+(service|support|care)|service\s+client|servicio|servizio|klantenservice)(?![\p{L}]).*$/iu;
+// A line that is only the brand: "The HER ONE Team", "HER ONE Team", "HER ONE Kundenservice (Demo)"
+const BRAND_LINE = /^\s*(the\s+|das\s+)?her\s*one(\s+(team|kundenservice|customer\s+service|support))?\s*(\(demo\))?\s*$/iu;
 // A closing glued to the end of the last sentence: "… meldet sich bei dir. Liebe Grüße"
-const CLOSING_INLINE = /\s+((liebe|viele|beste|herzliche)\s+grüße)\s*[,!.]?\s*$/iu;
+const CLOSING_INLINE = /\s+((liebe|viele|beste|herzliche)\s+grüße|(best|kind)\s+(regards|wishes))\s*[,!.]?\s*$/iu;
 
 export type Frame = { greeting: string; closing: string };
 
@@ -28,7 +31,7 @@ export function stripFrame(text: string): string {
   while (lines.length && (lines[0].trim() === "" || GREETING_LINE.test(lines[0]))) lines.shift();
   if (lines.length) lines[0] = lines[0].replace(GREETING_INLINE, "");
   // closing and signature lines anywhere (the AI sometimes writes them twice)
-  lines = lines.filter((l) => !CLOSING_LINE.test(l) && !SIGNATURE_LINE.test(l));
+  lines = lines.filter((l) => !CLOSING_LINE.test(l) && !SIGNATURE_LINE.test(l) && !BRAND_LINE.test(l));
   let body = lines.join("\n").replace(CLOSING_INLINE, "").replace(/\n{3,}/g, "\n\n").trim();
   // casing stays as written: after "Hallo Lena," German continues in lower case ("dein Abo …"), nouns stay upper case
   return body;

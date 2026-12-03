@@ -7,10 +7,11 @@ import { draftReply, triageTicket } from "./agent";
 import { MODEL } from "./llm";
 import { AiUnavailableError } from "./ai-errors";
 import { frameReply, stripFrame, verifiedFirstName } from "./frame";
-import { addHealthReferral, checkCompliance, restoreTeamFollowUp } from "./compliance";
+import { addHealthReferral, checkCompliance, ensureHealthReferral, restoreTeamFollowUp } from "./compliance";
 import { buildContext } from "./data";
 import { routeTicket, type RouteDecision } from "./routing";
-import { brand } from "./brand";
+import { brand, fixedTexts } from "./brand";
+import { detectLanguage, NOT_GERMAN, type Lang } from "./language";
 import { checkRules } from "./rules";
 import type { AgentResult, ComplianceResult, Context, Draft, FinalStatus, StepMeta, Ticket, Triage } from "./types";
 
@@ -57,14 +58,14 @@ export function securityReplyReason(routing: RouteDecision, context: Context): s
 }
 
 /** The fixed reply: greeting, the one security sentence, signature. No name, no order data, no confirmation. */
-export function securityReplyText(): string {
-  const f = brand().frame;
-  return f ? frameReply(brand().securityReply, f) : `Hallo,\n\n${brand().securityReply}\n\n${brand().signature}`;
+export function securityReplyText(lang: Lang = "de"): string {
+  const t = fixedTexts(lang);
+  return t.hasFrame ? frameReply(t.securityReply, t) : `Hallo,\n\n${brand().securityReply}\n\n${brand().signature}`;
 }
 
-function securityDraft(reason: string): Draft {
+function securityDraft(reason: string, lang: Lang): Draft {
   return {
-    reply_de: securityReplyText(),
+    reply_de: securityReplyText(lang),
     facts_used: [],
     agent_wants_human: true,
     note_for_team: `Sicherheitsvorlage statt KI-Entwurf: ${reason}. Identität prüfen, bevor etwas geändert oder erstattet wird.`,
@@ -112,6 +113,7 @@ export function decideStatus(
   draft: Draft,
   compliance: ComplianceResult,
   routing?: RouteDecision,
+  lang: Lang = "de",
 ): { status: FinalStatus; reasons: string[]; route_to: AgentResult["route_to"] } {
   const reasons: string[] = [];
 
@@ -135,6 +137,8 @@ export function decideStatus(
   if (triage.confidence < 0.7) reasons.push(`Unsichere Einordnung (${triage.confidence})`);
   if (routing && securityReplyReason(routing, context)) reasons.push("Sicherheitsvorlage: Das Team prüft die Anfrage persönlich.");
   else if (draft.agent_wants_human) reasons.push("Agent empfiehlt menschliche Prüfung");
+  // Claims list and word list are German only: a reply in another language always goes to a person (route unchanged).
+  if (lang !== "de") reasons.push(NOT_GERMAN);
   // Only the "Automatisierung" route may ever be sent without a human.
   if (routing && routing.route !== "Automatisierung") reasons.push(`Route ${routing.route}: ${routing.reason}`);
 
@@ -177,6 +181,8 @@ export async function runAgent(ticket: Ticket, onStep?: OnStep): Promise<AgentRe
   const steps: AgentResult["meta"]["steps"] = {};
   let triageData: Triage | undefined;
   let contextData: Context | undefined;
+  // Code, no AI: the reply is written in the customer's language (lib/language.ts).
+  const lang = detectLanguage(`${ticket.subject}\n${ticket.body}`);
 
   try {
     await emit(onStep, "triage", "running", "Ticket wird eingeordnet …");
@@ -202,13 +208,13 @@ export async function runAgent(ticket: Ticket, onStep?: OnStep): Promise<AgentRe
     let draft: { data: Draft; meta: StepMeta };
     let compliance: { result: ComplianceResult; meta: StepMeta };
     if (security) {
-      draft = { data: securityDraft(security), meta: { ms: 0 } };
+      draft = { data: securityDraft(security, lang), meta: { ms: 0 } };
       await emit(onStep, "draft", "done", "Sicherheitsvorlage (ohne KI)", draft.data);
       compliance = { result: securityCompliance(draft.data.reply_de), meta: { ms: 0 } };
       await emit(onStep, "compliance", "done", "Feste Vorlage, nur Wortliste geprüft", compliance.result);
     } else {
       await emit(onStep, "draft", "running", "Antwortentwurf wird geschrieben …");
-      draft = await draftReply(ticket, triage.data, context);
+      draft = await draftReply(ticket, triage.data, context, lang);
       steps.draft = draft.meta;
       await emit(onStep, "draft", "done", "Entwurf fertig", draft.data);
 
@@ -218,7 +224,8 @@ export async function runAgent(ticket: Ticket, onStep?: OnStep): Promise<AgentRe
       await emit(onStep, "compliance", "done", complianceLabel(compliance.result), compliance.result);
     }
 
-    const decision = { ...decideStatus(triage.data, context, draft.data, compliance.result, routing), routing };
+    const decision = { ...decideStatus(triage.data, context, draft.data, compliance.result, routing, lang), routing };
+    const texts = fixedTexts(lang);
 
     // Work on the body only: strip whatever greeting/signature the AI wrote (brands with a code frame).
     const frame = brand().frame;
@@ -228,16 +235,20 @@ export async function runAgent(ticket: Ticket, onStep?: OnStep): Promise<AgentRe
     // A human takes over, but the review removed "Unser Team meldet sich bei dir.": put the fixed sentence back.
     // Never on "ready to send" (that reply answers the question itself) and never on the security template.
     if (body && decision.status === "needs_review" && !security) {
-      const restored = restoreTeamFollowUp(draft.data.reply_de, body, brand().teamFollowUp, brand().signature);
+      const restored = restoreTeamFollowUp(draft.data.reply_de, body, texts.teamFollowUp, brand().signature);
       if (restored) { body = restored; extras.team_follow_up_restored = true; }
       // Health ticket for the team without any doctor referral left: add the fixed referral sentence.
+      // Code health rule fired: the fixed sentence is always there. Health seen only by the AI: only if no referral is left.
       if (routing.route === "Team" && isHealthCase(routing, triage.data)) {
-        const referred = addHealthReferral(body, brand().healthReferral, brand().signature);
+        const strict = routing.flags.some((f) => HEALTH_ROUTE_FLAGS.has(f));
+        const referred = strict
+          ? ensureHealthReferral(body, texts.healthReferral, brand().signature)
+          : addHealthReferral(body, texts.healthReferral, brand().signature);
         if (referred) { body = referred; extras.health_referral_added = true; }
       }
     }
     // Fixed greeting ("Hallo," or "Hallo <name from a verified order>,") and fixed signature.
-    const final = frame ? frameReply(body, frame, verifiedFirstName(context)) : body;
+    const final = frame ? frameReply(body, texts, verifiedFirstName(context)) : body;
     if (final !== compliance.result.final_reply_de || Object.keys(extras).length) {
       compliance.result = { ...compliance.result, ...extras, final_reply_de: final, rule_hits_final: final ? checkRules(final) : [] };
     }
@@ -254,12 +265,13 @@ export async function runAgent(ticket: Ticket, onStep?: OnStep): Promise<AgentRe
       status_reasons: decision.reasons,
       route_to: decision.route_to,
       routing,
+      language: lang,
       meta: { model: MODEL, total_ms: Date.now() - started, steps },
     };
   } catch (err) {
     // The AI did not answer twice (timeout/network): no error, the ticket goes to the team.
     if (err instanceof AiUnavailableError) {
-      const result = aiUnavailableResult(ticket, err, { triage: triageData, context: contextData, steps, started });
+      const result = { ...aiUnavailableResult(ticket, err, { triage: triageData, context: contextData, steps, started }), language: lang };
       await emit(onStep, "routing", "done", `Route: Team. ${result.routing.reason}`, result.routing);
       await emit(onStep, "decision", "done", `${AI_UNAVAILABLE}. Zur Prüfung an das Team.`, { status: result.status, reasons: result.status_reasons, route_to: result.route_to, routing: result.routing });
       return result;
