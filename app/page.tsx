@@ -10,6 +10,7 @@ import { LEVERS } from "@/lib/avoidance";
 import { ISSUE_LABELS } from "@/lib/types";
 import { removedParts } from "@/lib/removed";
 import { serviceCost, type CostInputs, type Metrics, type Source } from "@/lib/metrics";
+import { matchesQuery, USERS, type Knowledge, type User } from "@/lib/knowledge-view";
 
 // ---------- data from /api/inbox ----------
 
@@ -21,6 +22,7 @@ type InboxData = {
   test_runs: TestRun[];
   messy: { runs: TestRun[]; tickets: { ticket: Ticket & { messy_kind: string; topic: string; why_expected: string; expected_route?: string }; result: AgentResult | null }[] };
   avoidance: Avoidance | null;
+  knowledge: Knowledge;
   metrics: Metrics;
   inbound_address: string | null;
   model: string;
@@ -28,7 +30,7 @@ type InboxData = {
   max_body_chars: number;
 };
 
-type Tab = "try" | "examples" | "results" | "avoid" | "metrics";
+type Tab = "try" | "examples" | "results" | "avoid" | "knowledge" | "metrics";
 const ROUTES = ["Automatisierung", "Service-Partner", "Team"] as const;
 const LEVER_LABEL: Record<Lever, string> = LEVERS;
 const ROUTE_CLASS: Record<string, string> = { Automatisierung: "auto", "Service-Partner": "partner", Team: "team" };
@@ -572,6 +574,86 @@ function AvoidTab({ a }: { a: Avoidance }) {
   );
 }
 
+// ---------- Wissensdatenbank ----------
+
+const USER_CLASS: Record<User, string> = { Bot: "auto", Team: "team", "Service-Partner": "partner" };
+
+function UsedBy({ users }: { users: User[] }) {
+  return <span className="used-by">{users.map((u) => <span key={u} className={`route-chip small ${USER_CLASS[u]}`}>{u}</span>)}</span>;
+}
+
+function KnowledgeTab({ k }: { k: Knowledge }) {
+  const [query, setQuery] = useState("");
+  const [user, setUser] = useState<User | "alle">("alle");
+  const [kind, setKind] = useState<"alle" | "fact" | "claim">("alle");
+  const pick = <T extends { used_by: User[] }>(list: T[]) => list.filter((e) => (user === "alle" || e.used_by.includes(user)) && matchesQuery(e as never, query));
+  const facts = kind === "claim" ? [] : pick(k.facts);
+  const claims = kind === "fact" ? [] : pick(k.claims);
+
+  return (
+    <div className="knowledge">
+      <p className="muted small">
+        Dieselben Einträge, die der Bot nutzt, direkt aus seinen Dateien gelesen (keine Kopie): Fakten aus <code>{k.files.facts}</code> (gehen in
+        den Prompt für Entwurf und Prüfung), Wirkaussagen aus <code>{k.files.claims ?? "–"}</code> (die Claims-Prüfung im Code). „Genutzt von“
+        steht in denselben Dateien. Was als UNBEKANNT markiert ist, nennt der Bot nie als Fakt.
+      </p>
+      <div className="knowledge-filters">
+        <input type="search" placeholder="Suchen, z. B. Rückgabe, Kreatin, 21 Tage" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Wissensdatenbank durchsuchen" />
+        <select value={user} onChange={(e) => setUser(e.target.value as User | "alle")} aria-label="Genutzt von">
+          <option value="alle">Alle Nutzer</option>
+          {USERS.map((u) => <option key={u} value={u}>{u}</option>)}
+        </select>
+        <select value={kind} onChange={(e) => setKind(e.target.value as typeof kind)} aria-label="Art">
+          <option value="alle">Fakten und Wirkaussagen</option>
+          <option value="fact">Nur Fakten</option>
+          <option value="claim">Nur Wirkaussagen</option>
+        </select>
+        <span className="muted small">{facts.length + claims.length} von {k.facts.length + k.claims.length} Einträgen</span>
+      </div>
+
+      {kind !== "claim" && (
+        <div className="card">
+          <h2>Fakten ({facts.length})</h2>
+          <table className="knowledge-table">
+            <thead><tr><th>Bereich</th><th>Eintrag</th><th>Quelle</th><th>Genutzt von</th></tr></thead>
+            <tbody>
+              {facts.map((f, i) => (
+                <tr key={i} className={f.unknown ? "unknown" : ""}>
+                  <td>{f.section}</td>
+                  <td>{f.text}{f.unknown && <> <span className="chip warn">UNBEKANNT</span></>}</td>
+                  <td className="small">{f.source ?? <span className="muted">keine Seite angegeben</span>}</td>
+                  <td><UsedBy users={f.used_by} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {kind !== "fact" && k.files.claims && (
+        <div className="card">
+          <h2>Zugelassene Wirkaussagen ({claims.length})</h2>
+          <p className="muted small">Ein Satz über die Wirkung eines Inhaltsstoffs bleibt nur, wenn er einen dieser Wortlaute vollständig enthält. Mit Bedingung: gilt nur, wenn die Bedingung in derselben Antwort steht.</p>
+          <table className="knowledge-table">
+            <thead><tr><th>Inhaltsstoff</th><th>Wortlaut</th><th>Bedingung</th><th>Quelle</th><th>Genutzt von</th></tr></thead>
+            <tbody>
+              {claims.map((c, i) => (
+                <tr key={i}>
+                  <td>{c.ingredient}</td>
+                  <td>{c.text}</td>
+                  <td className="small">{c.condition ?? <span className="muted">keine</span>}</td>
+                  <td className="small">{c.source}{c.footnote ? ` (Fußnote ${c.footnote})` : ""}</td>
+                  <td><UsedBy users={c.used_by} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ---------- Kennzahlen ----------
 
 function Tag({ s }: { s: Source }) {
@@ -740,6 +822,7 @@ export default function Page() {
         <button role="tab" aria-selected={tab === "examples"} onClick={() => setTab("examples")}>Beispiele ({exampleCount})</button>
         <button role="tab" aria-selected={tab === "results"} onClick={() => setTab("results")}>Testergebnisse</button>
         {data.avoidance && <button role="tab" aria-selected={tab === "avoid"} onClick={() => setTab("avoid")}>Vermeidbare Tickets</button>}
+        <button role="tab" aria-selected={tab === "knowledge"} onClick={() => setTab("knowledge")}>Wissensdatenbank</button>
         <button role="tab" aria-selected={tab === "metrics"} onClick={() => setTab("metrics")}>Kennzahlen</button>
       </nav>
 
@@ -747,6 +830,7 @@ export default function Page() {
       {tab === "examples" && <ExamplesTab data={data} />}
       {tab === "results" && <ResultsTab runs={data.test_runs} messy={data.messy} />}
       {tab === "avoid" && data.avoidance && <AvoidTab a={data.avoidance} />}
+      {tab === "knowledge" && <KnowledgeTab k={data.knowledge} />}
       {tab === "metrics" && <MetricsTab m={data.metrics} />}
     </main>
   );

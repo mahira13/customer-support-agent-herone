@@ -46,7 +46,21 @@ export function loadRulesMarkdown(): string {
   return readBrandFile("compliance-rules.md");
 }
 
-/** Support knowledge for the draft prompt (rules/<brand>/support-faq.md). In production: the team's helpdesk macros. */
-export function loadSupportFaq(): string {
+/** The FAQ file as it is (for the "Wissensdatenbank" tab, lib/knowledge.ts). */
+export function loadSupportFaqFile(): string {
   return readBrandFile("support-faq.md");
+}
+
+/** Lines that hold only an HTML comment ("<!-- genutzt von: … -->"): for the tab, not for the AI. */
+export const COMMENT_LINE = /^\s*<!--.*-->\s*$/;
+
+/**
+ * Support knowledge for the draft prompt (rules/<brand>/support-faq.md). In production: the team's helpdesk macros.
+ * Comment lines are removed, so the prompt is the same text as before the labels were added.
+ */
+export function loadSupportFaq(): string {
+  return loadSupportFaqFile()
+    .split("\n")
+    .filter((l) => !COMMENT_LINE.test(l))
+    .join("\n");
 }

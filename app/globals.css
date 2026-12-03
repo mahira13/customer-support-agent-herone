@@ -167,3 +167,11 @@ td.wrong { background: var(--team-soft); }
 .messy td { vertical-align: top; padding: 8px 10px 8px 0; }
 .messy pre.mail { white-space: pre-wrap; font: inherit; font-size: 13px; background: var(--bg, #f7f7f5); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin: 6px 0; }
 .varied { color: var(--warn); }
+
+/* Wissensdatenbank */
+.knowledge-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+.knowledge-filters input[type="search"] { flex: 1 1 260px; padding: 6px 10px; }
+.knowledge-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.knowledge-table th, .knowledge-table td { text-align: left; vertical-align: top; padding: 6px 8px; border-top: 1px solid #e5e5e5; }
+.knowledge-table tr.unknown td { background: #fffbea; }
+.used-by { display: inline-flex; flex-wrap: wrap; gap: 4px; }

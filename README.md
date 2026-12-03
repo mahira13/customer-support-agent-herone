@@ -15,8 +15,9 @@ Ein KI-Agent liest ein Support-Ticket (deutsch) und
 5. prüft ihn auf **Heilversprechen** (Wortliste + KI). Diese Prüfung **darf nur löschen**, nie etwas hinzufügen,
 6. entscheidet: sendefertig oder Mensch. Nur die Route „Automatisierung“ kann ohne Mensch rausgehen.
 
-Das Dashboard hat fünf Tabs: **Ausprobieren** (eigenes Ticket schreiben), **Beispiele** (die Test-Tickets mit
-Ergebnis), **Testergebnisse** (alle Läufe im Vergleich, dazu getrennt die unordentlichen Tickets), **Kennzahlen**
+Das Dashboard hat sechs Tabs: **Ausprobieren** (eigenes Ticket schreiben), **Beispiele** (die Test-Tickets mit
+Ergebnis), **Testergebnisse** (alle Läufe im Vergleich, dazu getrennt die unordentlichen Tickets), **Wissensdatenbank**
+(dieselben Fakten und Wirkaussagen, die der Bot nutzt, durchsuchbar, mit „genutzt von“), **Kennzahlen**
 (Antwortzeit, Lösungsquote, Service-Kosten pro Bestellung als Rechner, Zufriedenheit; jede Zahl ist als „gemessen“ oder
 „Annahme“ markiert) und **Vermeidbare Tickets** (welche Tickets Self-Service
 verhindert hätte: Tracking-Link, Abo-Portal, FAQ, klarere Produktseite, klare Wahl Einmalkauf/Abo, sichtbares Rabattfeld; 13 von 24 im Testset. Basis sind Test-Tickets,
@@ -83,6 +84,18 @@ Garantie, Spar-Abo (Mindestlaufzeit 3 Lieferungen, 21-Tage-Frist, Pausieren/Kün
 dort als **UNBEKANNT**, und der Agent behauptet es nicht. Beispiele: Lieferzeit, Eignung in der Schwangerschaft,
 Regel für ungewollte Abos, und ob das Pausieren über das Kundenportal oder über ein Formular läuft (Website und AGB
 widersprechen sich). Die Compliance-Regeln stehen in [rules/herone/compliance-rules.md](rules/herone/compliance-rules.md).
+
+**Tab „Wissensdatenbank“** ([lib/knowledge.ts](lib/knowledge.ts)): zeigt dieselben Einträge, die der Bot nutzt, und
+liest sie aus denselben Dateien, ohne Kopie:
+- **35 Fakten** aus `support-faq.md`, je Stichpunkt ein Eintrag mit Quelle. 6 davon sind als UNBEKANNT markiert.
+  Einige Angaben nennen nur „laut Website“ ohne Seite; der Tab zeigt dann „keine Seite angegeben“.
+- **151 Wirkaussagen** aus [data/herone/claims.json](data/herone/claims.json), 5 davon mit Bedingung.
+- **Suche** über alle Felder, Filter nach Nutzer und Art.
+
+„Genutzt von“ (Bot / Team / Service-Partner) steht in denselben Dateien: in der FAQ als Kommentarzeile
+`<!-- genutzt von: … -->` unter jeder Überschrift, in `claims.json` im Feld `used_by`. Die Kommentarzeilen gehen nicht in
+den Prompt. Der Prompt ist Zeichen für Zeichen derselbe wie vorher, die Testläufe bleiben vergleichbar. Jeder Bereich
+trägt „Bot“, weil der Bot die ganze Datei bekommt.
 
 ## Testergebnisse
 
@@ -231,7 +244,7 @@ die ganze Antwort. H-23 danach dreimal einzeln: 3 von 3 „Prüfen“ mit Entwur
 (`apps-script/Code.gs`, Aktion `deleteTicket`; `npx tsx scripts/delete-ticket.ts <ID>` zählt nur,
 `--confirm` löscht, Eintrag 31), muss aber erst als neue Version des Apps Scripts veröffentlicht werden.
 
-Dazu kommen 227 automatische Tests ohne KI und ohne Internet (`npm test`), unter anderem Routing-Regeln, Fehlalarme,
+Dazu kommen 234 automatische Tests ohne KI und ohne Internet (`npm test`), unter anderem Routing-Regeln, Fehlalarme,
 „Compliance darf nur löschen“, fremde Bestellnummern und eine Fake-KI, die alles als harmlos einordnet: Gesundheit
 und Betrug landen trotzdem bei „Team“.
 
@@ -290,7 +303,7 @@ Kunden-E-Mail **vorhanden** (kein ACCESS_DENIED).
 ```bash
 npm install
 cp .env.example .env.local   # KI-Schlüssel eintragen (OpenAI, Anthropic, Gemini oder Ollama)
-npm test                     # 227 Tests, ohne KI
+npm test                     # 234 Tests, ohne KI
 npm run eval -- --offline    # Testset nur mit Code-Regeln
 npm run eval                 # Testset mit KI → Tabelle + tests/herone_results.md + Dashboard-Beispiele
 npm run eval -- --set messy  # die 10 unordentlichen Tickets, getrennt gespeichert

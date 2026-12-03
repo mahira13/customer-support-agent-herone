@@ -687,3 +687,27 @@ Live check with the current `.env`: #200103 is found from Shopify ("source: shop
 Tests (`tests/delete-ticket.test.ts`) check the order: secret check → dispatch → doPost lock; inside the handler, lock → deletes → release in finally; plus both header arrays and the A1 check.
 
 **Still not deployed:** the new Code.gs must be pasted into the Apps Script and deployed as a new version. Nothing has been deleted.
+
+## 35. Shared knowledge base tab
+
+**Problem:** The team could not see what the bot knows: the facts and the authorized claims were only in files and prompts.
+
+**Cause:** There was no view of the knowledge files, and no record of who uses which entry.
+
+**Fix:**
+- `lib/knowledge.ts` parses the two files the bot uses:
+  - `rules/herone/support-faq.md`: one fact per bullet, with its source and the UNBEKANNT marker
+  - `data/herone/claims.json`: one entry per wording, with its condition
+- Who uses each entry is stored in the same files: a comment line `<!-- genutzt von: … -->` under each FAQ heading, and `used_by` in claims.json.
+- `loadSupportFaq()` drops the comment lines. The prompt is byte-identical to the previous file (checked against the committed version), so test runs stay comparable.
+- New tab "Wissensdatenbank": search across all fields, filter by user and kind, UNBEKANNT entries highlighted.
+- The page (browser) imports only `lib/knowledge-view.ts` (types and search, no file access).
+
+Tests (`tests/knowledge.test.ts`):
+- every fact in the tab is in the bot's prompt, word for word
+- the labels are in the file but not in the prompt
+- every section is labeled with Bot
+- the claims match the claims check one to one, including the conditions
+- parsing of source and UNBEKANNT
+- search
+- the page imports no file-reading code

@@ -10,6 +10,7 @@ import { routeTicket } from "@/lib/routing";
 import { loadTestRuns } from "@/lib/test-runs";
 import { buildMetrics } from "@/lib/metrics";
 import { buildAvoidance } from "@/lib/avoidance";
+import { buildKnowledge } from "@/lib/knowledge";
 
 export const dynamic = "force-dynamic";
 
@@ -67,6 +68,8 @@ export async function GET() {
       tickets: listMessyTickets().map((ticket) => ({ ticket, result: savedMessy[ticket.id] ?? null })),
     },
     avoidance,
+    // Same files the bot reads (FAQ + claims list), parsed for the "Wissensdatenbank" tab. No copy.
+    knowledge: buildKnowledge(),
     metrics: buildMetrics(testRuns, saved, avoidance && { avoidable: avoidance.avoidable, total: avoidance.total }),
     // Hidden unless SHOW_INBOUND_EMAIL=true (the address in .env may still belong to another demo).
     inbound_address: process.env.SHOW_INBOUND_EMAIL === "true" ? process.env.INBOUND_EMAIL_ADDRESS || null : null,

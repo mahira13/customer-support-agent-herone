@@ -4,14 +4,17 @@
 > (abgerufen am 02.12.2026). Was dort nicht eindeutig steht, ist als **UNBEKANNT** markiert. Der Agent darf
 > UNBEKANNT-Punkte nie als Fakt nennen, sondern schreibt, dass das Team das prüft.
 > In Produktion stünden hier die echten Makros des Teams.
+<!-- Zeilen „genutzt von“ sind für den Tab „Wissensdatenbank“ und gehen nicht in den Prompt (lib/rules.ts). -->
 
 ## Kontakt
+<!-- genutzt von: Bot, Team, Service-Partner -->
 - E-Mail: hello@her.one (oder auf eine automatische Mail antworten). Quelle: her.one/pages/kontakt
 - Erreichbar unter der Woche bis 17 Uhr; Nachrichten vom Wochenende ab Montag. Quelle: her.one/pages/kontakt
 - WhatsApp ist laut Seite vorübergehend nicht erreichbar. Quelle: her.one/pages/kontakt
 - Garantie-Anfragen nur per E-Mail. Quelle: her.one/pages/kontakt
 
 ## Produkte (nur Namen und Angaben von der Website)
+<!-- genutzt von: Bot, Team, Service-Partner -->
 - INNER BEAUTY All in One (Pulver-Drink), INNER BEAUTY All in One Discovery Set, LIQUID KOLLAGEN, KREATIN Kapseln,
   MAGNESIUM KOMPLEX. Preise und Details siehe KONTEXT (Produktliste).
 - Laut Website: „Frei von künstlichen Aromastoffen, Laktose und Zuckerzusatz“, „hergestellt in Europa“.
@@ -21,6 +24,7 @@
   (steht auf Etikett/Produktseite; der Agent nennt dazu nichts und verweist bei Gesundheit auf Ärztin/Arzt).
 
 ## Versand (Quelle: her.one/pages/versandkosten-verpackung)
+<!-- genutzt von: Bot, Service-Partner -->
 - Deutschland: Hermes bis 79 € 4,90 €, ab 79 € 2,90 €; DHL bis 79 € 5,90 €, ab 79 € 3,90 €.
 - Österreich: GLS bis 79 € 5,90 €, ab 79 € 2,90 €; DHL bis 79 € 6,90 €, ab 79 € 3,90 €.
 - Schweiz, Italien, andere EU-Länder: bis 100 € 14,99 €, ab 100 € 4,90 €.
@@ -30,6 +34,7 @@
   (Sendungsnummer aus KONTEXT nennen, wenn vorhanden).
 
 ## Rückgabe / Widerruf (Quelle: her.one/pages/rueckgaben)
+<!-- genutzt von: Bot, Team, Service-Partner -->
 - 14 Tage ab Erhalt der Ware.
 - Nur ungeöffnete, original versiegelte Gläser bzw. Beutel (Hygiene).
 - Rückversand zahlt die Kundin; wird das Label über das Retourenportal erstellt, werden die Kosten von der Erstattung abgezogen.
@@ -38,6 +43,7 @@
 - Erstattung über dieselbe Zahlungsart wie bei der Bestellung, innerhalb von 14 Arbeitstagen nach Eingang der Rücksendung.
 
 ## 60 Tage Geld-zurück-Garantie (Quelle: her.one/pages/geld-zurueck-garantie)
+<!-- genutzt von: Bot, Team, Service-Partner -->
 - Für geöffnete Produkte, wenn man nicht zufrieden ist (z. B. Geschmack).
 - Einmal pro Kundin und Produkt (andere Geschmacksrichtungen zählen als dasselbe Produkt).
 - Nur für Käufe auf www.her.one. Kontakt spätestens 60 Tage nach Zustellung, nur per E-Mail an hello@her.one;
@@ -47,6 +53,7 @@
 - Ob eine konkrete Anfrage die Bedingungen erfüllt, entscheidet immer ein Mensch.
 
 ## Spar-Abo (Quellen: her.one/collections/subscription-products, her.one/policies/terms-of-service)
+<!-- genutzt von: Bot, Service-Partner -->
 - Lieferung automatisch alle 30 Tage, bis zu 25 % Rabatt.
 - Mindestlaufzeit: 3 Lieferungen. Danach jederzeit kündbar; ohne Kündigung verlängert es sich monatlich.
 - Pausieren, verschieben, überspringen, Geschmack ändern, kündigen: laut Abo-Seite im **Kundenportal** (Kundenkonto
@@ -60,9 +67,11 @@
 - Abo „aus Versehen“ abgeschlossen (z. B. bei einer Testbestellung): Regel dafür **UNBEKANNT** → Team prüft.
 
 ## Rabattcodes
+<!-- genutzt von: Bot -->
 - Laut Website: Newsletter-Anmeldung bringt einen 10-€-Gutschein; im Warenkorb gibt es ein Feld für Rabattcodes.
 - Ob Codes kombinierbar sind, für Abos gelten oder nachträglich angerechnet werden: **UNBEKANNT** → nichts versprechen.
 
 ## Bestellstatus
+<!-- genutzt von: Bot, Service-Partner -->
 - Status, Versanddienstleister und Sendungsnummer nur aus KONTEXT nennen. Fehlt die Bestellung im KONTEXT:
   nach der Bestellnummer (#123456) fragen.
