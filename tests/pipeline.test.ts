@@ -70,6 +70,15 @@ describe("Routing-Entscheidung", () => {
     expect(decideStatus(triage(), ctx, draft, compliance("block")).status).toBe("blocked");
   });
 
+  it("Antwort mit „UNBEKANNT“ ist nie sendefertig (Code-Prüfung, auch wenn sonst alles passt)", () => {
+    const c: ComplianceResult = { ...compliance("pass"), final_reply_de: "Hallo,\n\ndie Verzehrempfehlung ist UNBEKANNT." };
+    const d = decideStatus(triage(), ctx, draft, c);
+    expect(d.status).toBe("needs_review");
+    expect(d.reasons.join(" ")).toContain("UNBEKANNT");
+    // normal German "unbekannt" (lower case) is not the marker
+    expect(decideStatus(triage(), ctx, draft, { ...compliance("pass"), final_reply_de: "Das ist uns unbekannt." }).status).toBe("ready_to_send");
+  });
+
   it("Händleranfrage → Vertrieb", () => {
     expect(decideStatus(triage({ category: "b2b_inquiry" }), ctx, draft, compliance("pass")).route_to).toBe("sales");
   });

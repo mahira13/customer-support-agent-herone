@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 export type TestRunRow = { id: string; topic: string; expected: string; actual: string; ok: boolean; fraud: boolean; ready: boolean; secs: number; note: string; claims_removed: number };
 export type TestRun = {
   name: string;
-  summary: { model: string; date: string; tickets: number; correct: number; accuracy: number; avg_seconds: number; ready_to_send: number; ready_to_send_automation: number; automation_tickets: number };
+  summary: { model: string; date: string; tickets: number; correct: number; accuracy: number; avg_seconds: number; median_seconds: number; max_seconds: number; slowest_id: string; ready_to_send: number; ready_to_send_automation: number; automation_tickets: number };
   rows: TestRunRow[];
 };
 
@@ -49,8 +49,14 @@ function loadTestRuns(): TestRun[] {
         claims_removed: r.claims_removed ?? 0,
       }));
       const auto = rows.filter((r) => r.expected === "Automatisierung");
+      const secs = rows.map((r) => r.secs).sort((a, b) => a - b);
+      const mid = secs.length % 2 ? secs[(secs.length - 1) / 2] : (secs[secs.length / 2 - 1] + secs[secs.length / 2]) / 2;
+      const slow = rows.reduce((a, b) => (b.secs > a.secs ? b : a), rows[0]);
       const summary = {
         ...j.summary,
+        median_seconds: mid,
+        max_seconds: slow?.secs ?? 0,
+        slowest_id: slow?.id ?? "",
         ready_to_send: rows.filter((r) => r.ready).length,
         ready_to_send_automation: auto.filter((r) => r.ready).length,
         automation_tickets: auto.length,
@@ -62,6 +68,8 @@ function loadTestRuns(): TestRun[] {
 const LEVERS = {
   tracking: "Tracking-Link in der Versandmail",
   portal: "Self-Service im Abo-Portal",
+  purchase_choice: "Klare Wahl Einmalkauf/Abo beim Kauf",
+  checkout_discount: "Rabattfeld im Checkout gut sichtbar",
   faq: "FAQ",
   product_page: "Klarere Produktseite",
   none: "Nicht vermeidbar",

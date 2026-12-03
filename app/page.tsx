@@ -29,6 +29,8 @@ const ROUTES = ["Automatisierung", "Service-Partner", "Team"] as const;
 const LEVER_LABEL: Record<Lever, string> = {
   tracking: "Tracking-Link in der Versandmail",
   portal: "Self-Service im Abo-Portal",
+  purchase_choice: "Klare Wahl Einmalkauf/Abo beim Kauf",
+  checkout_discount: "Rabattfeld im Checkout gut sichtbar",
   faq: "FAQ",
   product_page: "Klarere Produktseite",
   none: "Nicht vermeidbar",
@@ -419,7 +421,7 @@ function ResultsTab({ runs }: { runs: TestRun[] }) {
                 <div className="big">{Math.round(run.summary.accuracy * 100)} %</div>
                 <div>{run.summary.correct} von {run.summary.tickets} richtig geroutet</div>
                 <div>Sendefertig ohne Mensch: <strong>{run.summary.ready_to_send_automation} von {run.summary.automation_tickets}</strong> <span className="muted">Automatisierungs-Tickets</span></div>
-                <div className="muted">Ø {run.summary.avg_seconds.toFixed(1)} s pro Ticket · {run.summary.model}</div>
+                <div className="muted">Median {run.summary.median_seconds.toFixed(1)} s · Ø {run.summary.avg_seconds.toFixed(1)} s · langsamstes {run.summary.slowest_id} {run.summary.max_seconds.toFixed(1)} s</div>
               </>
             ) : (
               <p className="muted">Noch nicht gelaufen.</p>

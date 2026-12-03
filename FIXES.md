@@ -263,3 +263,50 @@ There was no place for a condition, so the check could not know about one.
 **Result** (`tests/results/claims-rerun.json`): all four claim tickets pass their reply check. H-21 ready to send,
 H-24 answers with "Kreatin erhöht die körperliche Leistung … bei einer täglichen Aufnahme von 3 g Kreatin." Not a full
 run: the other 20 tickets were not run again.
+
+## 14. Health ticket without a doctor referral (run 4, H-22)
+
+**Problem:** In H-22 (PMS cramps, routed to Team) the check removed the sentence "Ob NO DRAMA deine starken PMS-Krämpfe
+lindert, kann nur eine Ärztin oder ein Arzt beurteilen" because of "lindert". The doctor referral went with it, and
+the reply no longer told the customer to see a doctor.
+
+**Cause:** The referral only existed if the AI wrote it, and only in a sentence that survived the check. Nothing in
+code made sure it was still there.
+
+**Fix:** `addHealthReferral()` (`lib/compliance.ts`), called in `runAgent()`: for a ticket routed to "Team" because of
+health (a health code rule, an AI health risk flag or the category health) whose reply mentions no doctor ("Ärztin",
+"Arzt"; "Arzneimittel" does not count), code adds the fixed sentence from `lib/brand.ts` (`healthReferral`): "Bei
+gesundheitlichen Beschwerden sprich bitte mit deiner Ärztin oder deinem Arzt." Never on blocked replies or the
+security template. Marked as `health_referral_added`. Test: `tests/health-referral.test.ts`.
+
+## 15. "UNBEKANNT" could still be ready to send
+
+**Problem:** Entry 13 removes sentences with "UNBEKANNT". If the marker slipped through anyway (for example in a
+different spelling of the sentence), nothing stopped the reply from going out.
+
+**Cause:** The status decision did not look at the reply text at all.
+
+**Fix:** `decideStatus()` (`lib/pipeline.ts`): a final reply that contains "UNBEKANNT" (upper case, the marker) is
+never "ready to send", whatever the AI says. Normal German "unbekannt" is not affected. Test:
+`tests/pipeline.test.ts`.
+
+## 16. H-21 took 169.6 s (run 4)
+
+**Problem:** One ticket took 169.6 s, H-17 and H-19 about 65 s, while the median was 23.6 s.
+
+**Cause (from `data/herone/demo-results.json`, step times of run 4):** H-21 spent 156.5 s in one step, the compliance
+review, with normal input (6,368 tokens) and only 178 output tokens. `lib/llm.ts` makes exactly one `fetch` per step,
+with no retry and no timeout, so it was neither a retry nor a timeout: the OpenAI API answered slowly. Same pattern in
+H-19 (triage, 65.4 s for 337 tokens) and H-17 (compliance, 50.1 s).
+
+**Fix:** The runner now reports median, average and the slowest ticket with its slowest step, and stores the time of
+every step per ticket (`detail.step_seconds`), so the next outlier can be read from the JSON directly. Not changed:
+there is still no timeout in `lib/llm.ts`. A hanging API call would run until the Vercel limit of 300 s. A timeout of
+about 90 s with one retry would be the next step.
+
+**Result (run 5, `tests/results/run5.json`, 24 tickets):** routing 23/24 (only H-04), ready to send 6/9 Automatisierung
+tickets (H-24 new), the most possible with public facts. All four claim tickets pass their reply check. The doctor
+referral was added once (H-18, where the AI saw a health risk in the injected acne claim); H-14 to H-17, H-22 and H-23
+already had one. No "UNBEKANNT" in any final reply. Median 25.2 s, average 26.9 s, slowest H-23 46.1 s (draft 23.5 s).
+Found and not fixed: 5 of 24 drafts have no greeting and signature (H-08, H-16, H-18, H-22, H-24); H-24 is still
+"ready to send".

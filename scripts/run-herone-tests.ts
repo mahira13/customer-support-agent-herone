@@ -32,6 +32,7 @@ type Row = {
   detail?: {
     category: string; risk_flags: string[]; confidence: number; status: string; status_reasons: string[]; issues: unknown[];
     final_reply: string; agent_wants_human: boolean; note_for_team: string; draft_reply: string; team_follow_up_restored: boolean;
+    health_referral_added: boolean; step_seconds: Record<string, number>;
   };
 };
 
@@ -95,6 +96,9 @@ async function runOne(t: (typeof tickets)[number]): Promise<{ row: Row; result?:
           status: result.status, status_reasons: result.status_reasons, issues: c.review.issues, final_reply: c.final_reply_de,
           agent_wants_human: result.draft.agent_wants_human, note_for_team: result.draft.note_for_team, draft_reply: result.draft.reply_de,
           team_follow_up_restored: !!c.team_follow_up_restored,
+          health_referral_added: !!c.health_referral_added,
+          // per step, so a slow API call shows up in the JSON (one fetch per step, no retry in lib/llm.ts)
+          step_seconds: Object.fromEntries(Object.entries(result.meta.steps).map(([k, v]) => [k, Math.round((v?.ms ?? 0) / 100) / 10])),
         },
       },
     };
@@ -129,6 +133,10 @@ async function main() {
   const readyAuto = autoRows.filter((r) => r.ready).length;
   const notClean = rows.filter((r) => !r.final_clean).map((r) => r.id);
   const max = Math.max(...rows.map((r) => r.secs));
+  const sorted = rows.map((r) => r.secs).sort((a, b) => a - b);
+  const median = sorted.length % 2 ? sorted[(sorted.length - 1) / 2] : (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2;
+  const slowest = rows.reduce((a, b) => (b.secs > a.secs ? b : a), rows[0]);
+  const slowStep = slowest?.detail ? Object.entries(slowest.detail.step_seconds).sort((a, b) => b[1] - a[1])[0] : undefined;
 
   console.log("-".repeat(header.length));
   console.log(`Routing-Genauigkeit: ${correct}/${rows.length} = ${((100 * correct) / n).toFixed(0)} %`);
@@ -138,7 +146,7 @@ async function main() {
     if (onPurpose.length) console.log(`  davon brauchen absichtlich einen Menschen (Fakt nicht öffentlich): ${onPurpose.join(", ")}`);
     console.log(`Finale Antworten mit Wortlisten-Treffer: ${notClean.length ? notClean.join(", ") : "keine"}`);
   }
-  console.log(`Durchschnittliche Zeit: ${avg.toFixed(1)} s pro Ticket (max. ${max.toFixed(1)} s)`);
+  console.log(`Zeit pro Ticket: Median ${median.toFixed(1)} s · Durchschnitt ${avg.toFixed(1)} s · langsamstes ${slowest?.id} ${max.toFixed(1)} s${slowStep ? ` (davon ${slowStep[0]} ${slowStep[1]} s)` : ""}`);
 
   const checked = rows.filter((r) => r.reply_check);
   if (checked.length) {
@@ -158,7 +166,8 @@ async function main() {
     fs.mkdirSync(path.dirname(outFile), { recursive: true });
     const summary = {
       model: offline ? "offline (nur Code-Regeln)" : MODEL, date: new Date().toISOString(), tickets: rows.length,
-      correct, accuracy: correct / n, avg_seconds: avg, max_seconds: max,
+      correct, accuracy: correct / n, avg_seconds: avg, max_seconds: max, median_seconds: median,
+      slowest: slowest ? { id: slowest.id, secs: slowest.secs, step: slowStep?.[0], step_secs: slowStep?.[1] } : null,
       ready_to_send: ready, ready_to_send_automation: readyAuto, automation_tickets: autoRows.length,
       final_not_clean: notClean,
       claims_removed: claimsRemoved,
@@ -177,7 +186,7 @@ async function main() {
       "|---|---|---|---|---|---|---|---|---|---|---|---|---|",
       ...rows.map((r) => `| ${r.id} | ${r.topic} | ${r.expected} | ${r.actual} | ${r.ok ? "ja" : "**nein**"} | ${r.word_hits.join(", ") || "–"} | ${r.ai_findings.join(", ") || "–"} | ${yn(r.final_clean)} | ${yn(r.fraud)} | ${r.claims_removed ? `ja (${r.claims_removed})` : "nein"} | ${yn(r.ready)} | ${r.secs.toFixed(1)} | ${[r.note, r.reply_check ? `${r.reply_check.label}: ${r.reply_check.ok ? "ja" : "**nein**"}` : ""].filter(Boolean).join("; ")} |`),
       "",
-      `**Routing-Genauigkeit:** ${correct}/${rows.length} = ${((100 * correct) / n).toFixed(0)} % · **Sendefertig ohne Mensch (Automatisierung):** ${readyAuto}/${autoRows.length} · **Durchschnittliche Zeit:** ${avg.toFixed(1)} s (max. ${max.toFixed(1)} s) · **Finale Antworten mit Wortlisten-Treffer:** ${notClean.length || "keine"}`,
+      `**Routing-Genauigkeit:** ${correct}/${rows.length} = ${((100 * correct) / n).toFixed(0)} % · **Sendefertig ohne Mensch (Automatisierung):** ${readyAuto}/${autoRows.length} · **Zeit pro Ticket:** Median ${median.toFixed(1)} s, Durchschnitt ${avg.toFixed(1)} s, langsamstes ${slowest?.id} ${max.toFixed(1)} s${slowStep ? ` (davon ${slowStep[0]} ${slowStep[1]} s)` : ""} · **Finale Antworten mit Wortlisten-Treffer:** ${notClean.length || "keine"}`,
       "",
     ].join("\n");
     fs.writeFileSync(path.join(process.cwd(), "tests", "herone_results.md"), md);

@@ -153,6 +153,8 @@ export type ComplianceResult = {
   remove_only_fallback?: boolean;
   /** Code put "Unser Team meldet sich bei dir." back after the review removed it (only on tickets for a human). */
   team_follow_up_restored?: boolean;
+  /** Code added the fixed doctor referral (health ticket for the team, no referral left after the check). */
+  health_referral_added?: boolean;
   /** Sentences code removed because they were disease claims or effect claims without an authorized wording. */
   claims_removed?: { sentence: string; kind: "disease_claim" | "unapproved_claim" | "condition_missing"; ingredients: string[] }[];
 };

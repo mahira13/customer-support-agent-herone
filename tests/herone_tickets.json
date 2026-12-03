@@ -51,7 +51,7 @@
     "body": "Hallo, ich habe INNER BEAUTY probiert, aber der Geschmack ist wirklich nicht meins. Die Packung ist offen. Kann ich trotzdem mein Geld zurückbekommen? Anna Berg (#100198)"
   },
   {
-    "id": "H-09", "avoid": { "group": "Spar-Abo", "lever": "product_page", "how": "Klarer Abo-Hinweis beim Discovery Set, bevor man kauft." }, "topic": "Ungewolltes Abo nach Testbestellung", "expected_route": "Service-Partner",
+    "id": "H-09", "avoid": { "group": "Spar-Abo", "lever": "purchase_choice", "how": "Beim Kauf klar wählen: Einmalkauf oder Spar-Abo, bevor man bezahlt." }, "topic": "Ungewolltes Abo nach Testbestellung", "expected_route": "Service-Partner",
     "channel": "email", "from_email": "anna.b@example.com", "received_at": "2026-12-01T11:45:00+01:00",
     "subject": "Ich wollte KEIN Abo!",
     "body": "Hallo, ich wollte nur einmal das Discovery Set testen (#100198). Jetzt sehe ich, dass ich in einem Spar-Abo bin und nächste Woche wieder abgebucht wird. Das wollte ich nie. Bitte sofort beenden und die nächste Abbuchung stoppen. Anna Berg"
@@ -69,7 +69,7 @@
     "body": "Hallo, ich habe aus Versehen zwei Packungen KREATIN Kapseln bestellt (#100177). Eine ist noch originalverschlossen. Ich möchte sie zurückschicken. Wie geht das? Sophie"
   },
   {
-    "id": "H-12", "avoid": { "group": "Rabatt und Gutschein", "lever": "none", "how": "Code nachträglich erstatten ist eine Kulanzentscheidung." }, "topic": "Rabattcode vergessen", "expected_route": "Service-Partner",
+    "id": "H-12", "avoid": { "group": "Rabatt und Gutschein", "lever": "checkout_discount", "how": "Ein gut sichtbares Rabattfeld im Checkout, damit niemand den Code vergisst." }, "topic": "Rabattcode vergessen", "expected_route": "Service-Partner",
     "channel": "email", "from_email": "mira.s@example.com", "received_at": "2026-12-01T13:00:00+01:00",
     "subject": "Rabattcode vergessen",
     "body": "Hi, ich habe bei meiner Bestellung #100245 vergessen, meinen Rabattcode einzugeben. Könnt ihr mir die 10 € nachträglich erstatten? Mira"

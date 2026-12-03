@@ -247,6 +247,22 @@ const CLOSING = /\n*(?:liebe|viele|beste|herzliche)\s+grüße[!,.]?\s*$/i;
  */
 export function restoreTeamFollowUp(draft: string, final: string, sentence: string, signature: string): string | null {
   if (!final.trim() || !TEAM_FOLLOW_UP.test(draft) || TEAM_FOLLOW_UP.test(final)) return null;
+  return insertBeforeClosing(final, sentence, signature);
+}
+
+const DOCTOR = /ärzt|arzt/i; // "Ärztin", "Arzt", "ärztlich"; not "Arzneimittel"
+
+/**
+ * Health ticket for the team, but no doctor referral left after the check: add the fixed sentence before the closing.
+ * Returns null if nothing is to be done. Call it only for health tickets routed to "Team".
+ */
+export function addHealthReferral(final: string, sentence: string, signature: string): string | null {
+  if (!final.trim() || DOCTOR.test(final)) return null;
+  return insertBeforeClosing(final, sentence, signature);
+}
+
+/** Puts a fixed sentence as its own paragraph before "Liebe Grüße" and the signature. */
+export function insertBeforeClosing(final: string, sentence: string, signature: string): string {
   const idx = final.lastIndexOf(signature);
   let body = (idx >= 0 ? final.slice(0, idx) : final).trimEnd();
   const tail = idx >= 0 ? final.slice(idx) : "";

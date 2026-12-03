@@ -5,7 +5,7 @@
 
 import { draftReply, triageTicket } from "./agent";
 import { MODEL } from "./llm";
-import { checkCompliance, restoreTeamFollowUp } from "./compliance";
+import { addHealthReferral, checkCompliance, restoreTeamFollowUp } from "./compliance";
 import { buildContext } from "./data";
 import { routeTicket, type RouteDecision } from "./routing";
 import { brand } from "./brand";
@@ -90,6 +90,19 @@ const HUMAN_FLAGS = new Set([
   "money_request",
 ]);
 
+const HEALTH_ROUTE_FLAGS = new Set(["pregnancy", "medication", "skin_reaction", "health_complaint"]);
+const HEALTH_RISK_FLAGS = new Set(["health_condition", "medication", "pregnancy", "allergy", "skin_reaction", "child", "child_under_12_months"]);
+
+/** Health case: a health code rule fired, or the AI saw a health risk or category. */
+export function isHealthCase(routing: RouteDecision, triage: Triage): boolean {
+  return (
+    routing.flags.some((f) => HEALTH_ROUTE_FLAGS.has(f)) ||
+    triage.risk_flags.some((f) => HEALTH_RISK_FLAGS.has(f)) ||
+    triage.category === "health" ||
+    triage.category === "health_question"
+  );
+}
+
 export function decideStatus(
   triage: Triage,
   context: Context,
@@ -108,6 +121,8 @@ export function decideStatus(
   }
 
   if (compliance.review.verdict === "revised") reasons.push("Compliance hat den Entwurf korrigiert");
+  // Internal marker of the knowledge base in the reply: never send it (code check, independent of the AI).
+  if (/UNBEKANNT/.test(compliance.final_reply_de)) reasons.push("Antwort enthält „UNBEKANNT“ (interne Markierung)");
   for (const f of triage.risk_flags) if (HUMAN_FLAGS.has(f)) reasons.push(`Risiko-Flag: ${f}`);
   if (triage.category === "health_question") reasons.push("Gesundheitsfrage");
   if (triage.category === "b2b_inquiry") reasons.push("Händleranfrage → Vertrieb");
@@ -180,6 +195,13 @@ export async function runAgent(ticket: Ticket, onStep?: OnStep): Promise<AgentRe
       const restored = restoreTeamFollowUp(draft.data.reply_de, compliance.result.final_reply_de, brand().teamFollowUp, brand().signature);
       if (restored) {
         compliance.result = { ...compliance.result, final_reply_de: restored, rule_hits_final: checkRules(restored), team_follow_up_restored: true };
+      }
+      // Health ticket for the team without any doctor referral left: add the fixed referral sentence.
+      if (routing.route === "Team" && isHealthCase(routing, triage.data)) {
+        const referred = addHealthReferral(compliance.result.final_reply_de, brand().healthReferral, brand().signature);
+        if (referred) {
+          compliance.result = { ...compliance.result, final_reply_de: referred, rule_hits_final: checkRules(referred), health_referral_added: true };
+        }
       }
     }
     await emit(onStep, "decision", "done", decisionLabel(decision.status, decision.route_to), decision);
