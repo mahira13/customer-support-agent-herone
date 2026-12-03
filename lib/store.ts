@@ -60,6 +60,8 @@ export interface TicketStore {
   /** Tickets received since `iso`, optionally only from one sender (by hash). */
   countSince(iso: string, senderHash?: string): Promise<number>;
   hasMessageId(messageId: string): Promise<boolean>;
+  /** Deletes one ticket and its steps by exact id. dryRun: only count. Returns the number of rows (would be) deleted. */
+  deleteTicket(ticket_id: string, dryRun: boolean): Promise<{ tickets: number; steps: number }>;
 }
 
 const CELL_LIMIT = 45_000; // Sheets cells max out at 50,000 chars; leave headroom
@@ -117,6 +119,14 @@ export class MemoryStore implements TicketStore {
     if (!messageId) return false;
     for (const t of this.tickets.values()) if (t.message_id === messageId) return true;
     return false;
+  }
+
+  async deleteTicket(ticket_id: string, dryRun: boolean): Promise<{ tickets: number; steps: number }> {
+    const t = this.tickets.get(ticket_id);
+    if (!t) return { tickets: 0, steps: 0 };
+    const counts = { tickets: 1, steps: t.steps.length };
+    if (!dryRun) this.tickets.delete(ticket_id);
+    return counts;
   }
 
   /** Test-only: wipe all tickets so tests don't leak state into each other. */
@@ -190,6 +200,15 @@ class SheetStore implements TicketStore {
     if (!messageId) return false;
     const data = await this.call("hasMessageId", { message_id: messageId });
     return Boolean(data.exists);
+  }
+
+  /** Needs the deleteTicket action in apps-script/Code.gs (deployed as a new version). */
+  async deleteTicket(ticket_id: string, dryRun: boolean): Promise<{ tickets: number; steps: number }> {
+    const id = ticket_id.trim();
+    if (!id) throw new Error("ticket_id fehlt.");
+    const data = await this.call("deleteTicket", { ticket_id: id, dry_run: dryRun });
+    this.cache = null;
+    return { tickets: Number(data.tickets ?? 0), steps: Number(data.steps ?? 0) };
   }
 }
 

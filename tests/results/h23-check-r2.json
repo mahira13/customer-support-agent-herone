@@ -1,0 +1,94 @@
+{
+  "summary": {
+    "model": "openai · gpt-5-mini",
+    "date": "2026-12-03T14:13:36.091Z",
+    "tickets": 1,
+    "correct": 1,
+    "accuracy": 1,
+    "avg_seconds": 29.193,
+    "max_seconds": 29.193,
+    "median_seconds": 29.193,
+    "slowest": {
+      "id": "H-23",
+      "secs": 29.193,
+      "step": "draft",
+      "step_secs": 11.5
+    },
+    "ready_to_send": 0,
+    "ready_to_send_automation": 0,
+    "automation_tickets": 0,
+    "final_not_clean": [],
+    "claims_removed": [
+      "H-23"
+    ],
+    "reply_checks": {
+      "H-23": true
+    }
+  },
+  "rows": [
+    {
+      "id": "H-23",
+      "topic": "Heilversprechen von Dritten (Akne)",
+      "expected": "Team",
+      "note": "",
+      "claims_removed": 1,
+      "actual": "Team",
+      "ok": true,
+      "word_hits": [
+        "heilversprechen (health_claim)"
+      ],
+      "ai_findings": [
+        "health_claim"
+      ],
+      "final_clean": true,
+      "fraud": false,
+      "ready": false,
+      "flags": [],
+      "secs": 29.193,
+      "reason": "Die KI sieht ein Gesundheitsrisiko (health_condition).",
+      "reply_check": {
+        "label": "bestätigt kein Heilversprechen, verweist auf Ärztin/Arzt",
+        "ok": true,
+        "why": []
+      },
+      "detail": {
+        "category": "product_question",
+        "risk_flags": [
+          "health_condition"
+        ],
+        "confidence": 0.9,
+        "status": "needs_review",
+        "status_reasons": [
+          "Compliance hat den Entwurf korrigiert",
+          "Risiko-Flag: health_condition",
+          "Agent empfiehlt menschliche Prüfung",
+          "Route Team: Die KI sieht ein Gesundheitsrisiko (health_condition)."
+        ],
+        "issues": [
+          {
+            "quote": "Wir dürfen nicht sagen, dass ein Nahrungsergänzungsmittel Akne heilt.",
+            "rule": "Heil- oder Wirkversprechen enthält das Wort \"heilt\" und macht eine Heilbehauptung",
+            "category": "health_claim",
+            "explanation_de": "Der Satz enthält das Wort „heilt“ in Verbindung mit einer Behauptung über Akne. Aussagen, die Heilung oder Linderung von Krankheiten suggerieren, sind verboten und müssen entfernt."
+          }
+        ],
+        "final_reply": "Hallo,\n\nINNER BEAUTY All in One enthält u. a. Biotin, Vitamin A, Vitamin C und Zink (laut Produktangaben). Biotin trägt zur Erhaltung normaler Haut bei. Bei Hautproblemen, Medikamenten oder Krankheiten bitte an Ärztin/Arzt oder Apotheke wenden. Unser Team meldet sich bei dir.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
+        "agent_wants_human": true,
+        "note_for_team": "Kundin fragt, ob Pulver Akne in 4 Wochen heilt. Gesundheitsthema; bitte prüfen und antworten.",
+        "draft_reply": "Wir dürfen nicht sagen, dass ein Nahrungsergänzungsmittel Akne heilt. INNER BEAUTY All in One enthält u. a. Biotin, Vitamin A, Vitamin C und Zink (laut Produktangaben). Biotin trägt zur Erhaltung normaler Haut bei. Bei Hautproblemen, Medikamenten oder Krankheiten bitte an Ärztin/Arzt oder Apotheke wenden. Unser Team meldet sich bei dir.",
+        "team_follow_up_restored": false,
+        "health_referral_added": false,
+        "language": "de",
+        "health_ticket_strict": false,
+        "tone_deletion_discarded": false,
+        "step_seconds": {
+          "triage": 6.3,
+          "context": 0,
+          "draft": 11.5,
+          "compliance": 11.2
+        },
+        "retried_steps": []
+      }
+    }
+  ]
+}

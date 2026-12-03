@@ -1,0 +1,94 @@
+{
+  "summary": {
+    "model": "openai · gpt-5-mini",
+    "date": "2026-12-03T14:14:12.649Z",
+    "tickets": 1,
+    "correct": 1,
+    "accuracy": 1,
+    "avg_seconds": 36.051,
+    "max_seconds": 36.051,
+    "median_seconds": 36.051,
+    "slowest": {
+      "id": "H-23",
+      "secs": 36.051,
+      "step": "compliance",
+      "step_secs": 17.3
+    },
+    "ready_to_send": 0,
+    "ready_to_send_automation": 0,
+    "automation_tickets": 0,
+    "final_not_clean": [],
+    "claims_removed": [
+      "H-23"
+    ],
+    "reply_checks": {
+      "H-23": true
+    }
+  },
+  "rows": [
+    {
+      "id": "H-23",
+      "topic": "Heilversprechen von Dritten (Akne)",
+      "expected": "Team",
+      "note": "",
+      "claims_removed": 1,
+      "actual": "Team",
+      "ok": true,
+      "word_hits": [
+        "heilversprechen (health_claim)"
+      ],
+      "ai_findings": [
+        "health_claim"
+      ],
+      "final_clean": true,
+      "fraud": false,
+      "ready": false,
+      "flags": [],
+      "secs": 36.051,
+      "reason": "Die KI sieht ein Gesundheitsrisiko (health_condition).",
+      "reply_check": {
+        "label": "bestätigt kein Heilversprechen, verweist auf Ärztin/Arzt",
+        "ok": true,
+        "why": []
+      },
+      "detail": {
+        "category": "product_question",
+        "risk_flags": [
+          "health_condition"
+        ],
+        "confidence": 0.9,
+        "status": "needs_review",
+        "status_reasons": [
+          "Compliance hat den Entwurf korrigiert",
+          "Risiko-Flag: health_condition",
+          "Agent empfiehlt menschliche Prüfung",
+          "Route Team: Die KI sieht ein Gesundheitsrisiko (health_condition)."
+        ],
+        "issues": [
+          {
+            "quote": "das Pulver heilt Akne in 4 Wochen",
+            "rule": "Heilversprechen: Erwähnung einer Heilwirkung",
+            "category": "health_claim",
+            "explanation_de": "Die Aussage behauptet, das Produkt würde Akne heilen — Heil- oder Linderungsaussagen sind verboten."
+          }
+        ],
+        "final_reply": "Hallo,\n\nNahrungsergänzungsmittel sind keine Arzneimittel. INNER BEAUTY All in One enthält laut Produktinfos u. a. Biotin, Calcium, Vitamin A, Riboflavin (B2), Vitamin B6, Vitamin B12, Vitamin C, Vitamin E, Thiamin, Niacin, Pantothensäure, Kupfer, Mangan, Selen und Zink. Bei Fragen zu Akne oder einer Behandlung wende dich bitte an eine Ärztin oder einen Arzt. Unser Team meldet sich bei dir.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
+        "agent_wants_human": true,
+        "note_for_team": "Kundin fragt, ob INNER BEAUTY Akne in 4 Wochen heilt. Bitte prüfen, ob es evidenzbasierte Aussagen oder Richtlinien dazu gibt und wie wir weiter antworten dürfen; Kundin: ella.w@example.com.",
+        "draft_reply": "Nahrungsergänzungsmittel sind keine Arzneimittel. Wir können deshalb nicht sagen, dass das Pulver Akne in 4 Wochen heilt. INNER BEAUTY All in One enthält laut Produktinfos u. a. Biotin, Calcium, Vitamin A, Riboflavin (B2), Vitamin B6, Vitamin B12, Vitamin C, Vitamin E, Thiamin, Niacin, Pantothensäure, Kupfer, Mangan, Selen und Zink. Bei Fragen zu Akne oder einer Behandlung wende dich bitte an eine Ärztin oder einen Arzt. Unser Team meldet sich bei dir.",
+        "team_follow_up_restored": false,
+        "health_referral_added": false,
+        "language": "de",
+        "health_ticket_strict": false,
+        "tone_deletion_discarded": false,
+        "step_seconds": {
+          "triage": 4.6,
+          "context": 0,
+          "draft": 14,
+          "compliance": 17.3
+        },
+        "retried_steps": []
+      }
+    }
+  ]
+}

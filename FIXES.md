@@ -583,3 +583,48 @@ Test: `tests/test-runs.test.ts`.
 - In repeat 2 the review deleted the sentence itself: needs review, reply check passed.
 - The outcome is safe (no reply goes out), but in 2 of 3 cases the person gets no draft.
 - **Not changed**, a possible fix: when the review says "pass" despite a word-list hit, code deletes only the sentences with the hit instead of blocking everything. That is the same remove-only rule the code already uses elsewhere.
+
+## 30. A word-list hit blocked the whole reply (H-23, run 8)
+
+**Problem:** In 2 of 3 repeats of run 8, H-23 was blocked and the person got no draft. The AI denied the claim ("… wir dürfen nicht sagen, dass ein Produkt Akne heilt"), the word list found "heilt", and the review answered "pass".
+
+**Cause:** `checkCompliance()` turned "word-list hit + pass" into "block" for the whole reply. A hit that was still in the reviewed reply also blocked everything.
+
+**Fix:** `removeHitSentences()` (`lib/compliance.ts`) deletes only the sentences with a word-list hit and keeps the rest:
+- when the review says "pass" despite a hit, on the draft
+- again on the final reply, if a hit is still there (for example in the review's own version)
+
+The deleted sentences are listed as issues (rule "Wortliste"). If nothing is left, the empty-reply rule applies: "blockiert", "Entwurf leer nach Prüfung" (entry 27). A hit can never stay in a reply: if one survives, the reply is blocked as before. This is the same remove-only rule as everywhere else.
+
+Tests (`tests/wordlist-sentences.test.ts`):
+- the denial sentence from run 8 is deleted and the rest stays
+- H-23 with a review that says "pass": needs review, not blocked, no "heilt"
+- a draft with only the hit sentence: blocked, "Entwurf leer nach Prüfung"
+- a hit left in the review's version: only that sentence goes
+
+**Result (H-23 three times, `tests/results/h23-check-r1.json` … `r3.json`):**
+- Needs review in 3 of 3 (not blocked), the reply check passed in 3 of 3, no "heilt" in any final reply. 22.7 / 29.2 / 36.1 s.
+- The word list found "heilt" in all three drafts, but in all three the review deleted the sentence itself. The new code path ("pass" despite a hit) did not occur live; it is covered only by the tests.
+
+## 31. Delete action for test tickets in the Sheet
+
+**Problem:** Test tickets (WEB-MX7MMJAM-VNMN, entry 28) could only be deleted by hand: the Apps Script had no delete action.
+
+**Fix:**
+- `apps-script/Code.gs`: new action `deleteTicket` in `doPost`, behind the same SECRET check as every action.
+  - It deletes the rows whose ticket_id is exactly the given id, in Tickets and in Steps, bottom-up.
+  - An empty id is refused.
+  - `dry_run: true` only counts the rows.
+- `lib/store.ts`: `deleteTicket(id, dryRun)` for SheetStore and MemoryStore.
+- `scripts/delete-ticket.ts`:
+  - default is a dry run (only counts)
+  - deletes only with `--confirm`
+  - accepts only ids like `WEB-XXXX-XXXX`
+  - prints no URL or secret
+
+Tests (`tests/delete-ticket.test.ts`):
+- MemoryStore: the dry run keeps everything, a real delete removes exactly one ticket
+- SheetStore: sends action, secret, id and dry_run; an empty id causes no call
+- Code.gs: the action comes after the secret check and compares the id exactly
+
+**Not done yet:** the new Code.gs version must be pasted into the Apps Script and deployed as a new version. Nothing has been deleted; WEB-MX7MMJAM-VNMN is still in the Sheet.

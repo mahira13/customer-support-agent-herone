@@ -128,6 +128,8 @@ function doPost(e) {
         return handleCountSince_(sheets.tickets, body);
       case "hasMessageId":
         return handleHasMessageId_(sheets.tickets, body);
+      case "deleteTicket":
+        return handleDeleteTicket_(sheets, body);
       default:
         return errorOutput_("Unbekannte action: " + body.action);
     }
@@ -155,6 +157,32 @@ function handleCreateTicket_(sheet, body) {
     body.message_id || "",
   ]);
   return jsonOutput_({ ok: true });
+}
+
+/**
+ * Deletes ONE ticket: its row(s) in Tickets and all its rows in Steps, by exact ticket_id.
+ * dry_run: true only counts the rows and deletes nothing. Protected by the same SECRET as every action (doPost).
+ */
+function handleDeleteTicket_(sheets, body) {
+  var id = String(body.ticket_id || "").trim();
+  if (!id) return errorOutput_("ticket_id fehlt.");
+  var dryRun = body.dry_run === true;
+  var deletedTickets = deleteRowsByTicketId_(sheets.tickets, id, dryRun);
+  var deletedSteps = deleteRowsByTicketId_(sheets.steps, id, dryRun);
+  return jsonOutput_({ ok: true, ticket_id: id, dry_run: dryRun, tickets: deletedTickets, steps: deletedSteps });
+}
+
+/** Rows (below the header) whose first column is exactly `id`. Deleted bottom-up so row numbers stay valid. */
+function deleteRowsByTicketId_(sheet, id, dryRun) {
+  var values = sheet.getDataRange().getValues();
+  var rows = [];
+  for (var i = 1; i < values.length; i++) {
+    if (String(values[i][0]) === id) rows.push(i + 1); // 1-based sheet row
+  }
+  if (!dryRun) {
+    for (var j = rows.length - 1; j >= 0; j--) sheet.deleteRow(rows[j]);
+  }
+  return rows.length;
 }
 
 function handleAddStep_(sheet, body) {

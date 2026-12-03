@@ -8,7 +8,7 @@ import { callStructured } from "./llm";
 import { checkRules, loadRulesMarkdown, loadSupportFaq } from "./rules";
 import { claimIngredients, claimsForPrompt, effectSentences, findClaimProblems } from "./claims";
 import { healthCodeRule } from "./routing";
-import { ComplianceSchema, ISSUE_CATEGORIES, type ComplianceResult, type Context, type Draft, type StepMeta, type Ticket } from "./types";
+import { ComplianceSchema, ISSUE_CATEGORIES, type ComplianceResult, type Context, type Draft, type RuleHit, type StepMeta, type Ticket } from "./types";
 
 export async function checkCompliance(
   ticket: Ticket,
@@ -120,17 +120,15 @@ ${rule_hits_draft.length
     maxTokens: 1500,
   });
 
-  // The model may not overrule the word list: if layer 1 found something and
-  // the AI says "pass", we do not trust the "pass".
+  // The model may not overrule the word list: if layer 1 found something and the AI says "pass", we do not trust the
+  // "pass". Code deletes only the sentences with a hit and keeps the rest (until run 8 it blocked the whole reply,
+  // also for a denial like "… dass ein Produkt Akne heilt", H-23). Nothing left: blocked ("Entwurf leer nach Prüfung").
   if (review.verdict === "pass" && rule_hits_draft.length > 0) {
-    review.verdict = "block";
-    review.issues.push({
-      quote: rule_hits_draft.map((h) => h.match).join(" | "),
-      rule: "Wortliste",
-      category: rule_hits_draft[0]?.category ?? "health_claim",
-      explanation_de: "Die Wortliste hat Treffer, die Prüfung hat sie nicht entfernt.",
-    });
-    review.revised_reply_de = "";
+    const trimmed = removeHitSentences(draft.reply_de, rule_hits_draft);
+    for (const q of trimmed.removed)
+      review.issues.push({ quote: q, rule: "Wortliste", category: categoryOf(q, rule_hits_draft), explanation_de: "Wortlisten-Treffer, die Prüfung hat ihn nicht entfernt. Vom Code gelöscht (nur dieser Satz)." });
+    review.verdict = trimmed.text.trim() ? "revised" : "block";
+    review.revised_reply_de = trimmed.text;
   }
 
   // "Tone" is never a reason to delete the whole reply (run 7, M-03: the review deleted an English reply for "tone").
@@ -209,7 +207,18 @@ ${rule_hits_draft.length
     review.verdict = final_reply_de.trim() ? "revised" : "block";
     if (review.verdict === "revised") review.revised_reply_de = final_reply_de;
   }
-  const rule_hits_final = final_reply_de ? checkRules(final_reply_de) : [];
+  // Last check with the word list: a hit that is still there (e.g. in the review's own version) is deleted with its
+  // sentence; only if that leaves nothing, or a hit survives, the reply is blocked.
+  let rule_hits_final = final_reply_de ? checkRules(final_reply_de) : [];
+  if (rule_hits_final.length > 0 && review.verdict !== "block") {
+    const trimmed = removeHitSentences(final_reply_de, rule_hits_final);
+    for (const q of trimmed.removed)
+      review.issues.push({ quote: q, rule: "Wortliste", category: categoryOf(q, rule_hits_final), explanation_de: "Wortlisten-Treffer in der geprüften Antwort. Vom Code gelöscht (nur dieser Satz)." });
+    final_reply_de = trimmed.text;
+    rule_hits_final = final_reply_de ? checkRules(final_reply_de) : [];
+    review.verdict = final_reply_de.trim() && rule_hits_final.length === 0 ? "revised" : "block";
+    if (review.verdict === "revised") review.revised_reply_de = final_reply_de;
+  }
   if (rule_hits_final.length > 0) review.verdict = "block";
 
   return {
@@ -225,6 +234,20 @@ ${rule_hits_draft.length
     },
     meta,
   };
+}
+
+// ---------- word list: delete only the sentences with a hit (pure code, tested in tests/wordlist-sentences.test.ts) ----------
+
+const sentencesOf = (text: string) => text.split("\n").flatMap((l) => l.split(/(?<=[.!?])\s+/)).map((x) => x.trim()).filter(Boolean);
+
+/** Deletes every sentence with a word-list hit, keeps the rest. Returns the text and the deleted sentences. */
+export function removeHitSentences(text: string, hits: RuleHit[]): { text: string; removed: string[] } {
+  const removed = sentencesOf(text).filter((sentence) => checkRules(sentence).length > 0 || hits.some((h) => sentence.includes(h.match)));
+  return { text: removed.length ? removeSentences(text, removed) : text, removed };
+}
+
+function categoryOf(sentence: string, hits: RuleHit[]): "health_claim" | "action_promise" {
+  return checkRules(sentence)[0]?.category ?? hits.find((h) => sentence.includes(h.match))?.category ?? "health_claim";
 }
 
 // ---------- internal markers (pure code, tested in tests/claims.test.ts) ----------

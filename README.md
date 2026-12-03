@@ -223,13 +223,15 @@ Prüfen / blockiert (Fußnote ⁶). Route und „sendefertig“ waren bei allen 
 Im unordentlichen Set hat sich nichts geändert. H-21 behielt den zugelassenen Vitamin-C-Satz und war dreimal
 sendefertig, M-03 hatte dreimal einen englischen Entwurf.
 
-**Offen nach Lauf 8** (FIXES.md Eintrag 29):
-- **H-23:** Die Wortliste findet auch ein verneintes „heilt“. Sagt die Prüfung dann „pass“, blockiert der Code die
-  ganze Antwort. Möglicher Fix: nur die Sätze mit dem Treffer löschen statt alles zu blockieren.
-- **Testticket im Sheet:** WEB-MX7MMJAM-VNMN (Eintrag 28) muss von Hand gelöscht werden, das Apps Script hat keine
-  Löschfunktion.
+**Nach Lauf 8 behoben** (FIXES.md Eintrag 30): Ein Wortlisten-Treffer löscht nur noch den Satz mit dem Treffer, nicht
+die ganze Antwort. H-23 danach dreimal einzeln: 3 von 3 „Prüfen“ mit Entwurf, Antwort-Prüfung 3 von 3 bestanden
+([tests/results/h23-check-r1.json](tests/results/h23-check-r1.json) bis `r3`).
 
-Dazu kommen 215 automatische Tests ohne KI und ohne Internet (`npm test`), unter anderem Routing-Regeln, Fehlalarme,
+**Offen:** Das Testticket WEB-MX7MMJAM-VNMN steht noch im Sheet. Die Löschfunktion ist vorbereitet
+(`apps-script/Code.gs`, Aktion `deleteTicket`; `npx tsx scripts/delete-ticket.ts <ID>` zählt nur,
+`--confirm` löscht, Eintrag 31), muss aber erst als neue Version des Apps Scripts veröffentlicht werden.
+
+Dazu kommen 222 automatische Tests ohne KI und ohne Internet (`npm test`), unter anderem Routing-Regeln, Fehlalarme,
 „Compliance darf nur löschen“, fremde Bestellnummern und eine Fake-KI, die alles als harmlos einordnet: Gesundheit
 und Betrug landen trotzdem bei „Team“.
 
@@ -238,7 +240,7 @@ und Betrug landen trotzdem bei „Team“.
 ```bash
 npm install
 cp .env.example .env.local   # KI-Schlüssel eintragen (OpenAI, Anthropic, Gemini oder Ollama)
-npm test                     # 215 Tests, ohne KI
+npm test                     # 222 Tests, ohne KI
 npm run eval -- --offline    # Testset nur mit Code-Regeln
 npm run eval                 # Testset mit KI → Tabelle + tests/herone_results.md + Dashboard-Beispiele
 npm run eval -- --set messy  # die 10 unordentlichen Tickets, getrennt gespeichert
