@@ -68,9 +68,10 @@ export function buildMetrics(runs: TestRun[], saved: Record<string, AgentResult>
 function handoff(run: TestRun): NonNullable<Metrics["handoff"]> {
   const tickets = run.summary.tickets;
   const human = tickets - run.summary.ready_to_send;
-  const by_route = ["Service-Partner", "Team"].map((route) => ({ route, count: run.rows.filter((r) => r.actual === route).length }));
+  const rows = run.rows.filter((r) => !r.block); // the 24 core tickets; extra blocks ("Versand") are not in the summary either
+  const by_route = ["Service-Partner", "Team"].map((route) => ({ route, count: rows.filter((r) => r.actual === route).length }));
   const routed = by_route.reduce((a, r) => a + r.count, 0);
-  const expected_human = run.rows.filter((r) => r.expected !== "Automatisierung").length;
+  const expected_human = rows.filter((r) => r.expected !== "Automatisierung").length;
   return { human, tickets, by_route, auto_not_ready: Math.max(0, human - routed), expected_human };
 }
 

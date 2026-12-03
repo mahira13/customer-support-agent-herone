@@ -852,3 +852,42 @@ Tests:
 - Live lookup: #200101 DHL DEMODHL200101, #200104 Hermes DEMOHERMES200104, #200110 (not shipped) no tracking.
 
 Tests (`tests/shopify.test.ts`): the fixture has its tracking on the fulfillment and a different metafield value, so the first test shows the fulfillment wins. A new test shows the metafield fallback when the fulfillment has no number.
+
+## 42. FAQ in the prompt chosen by route; "Versand (3)" block; run 10
+
+**Problem:** Since run 9 the draft and review prompts got only the Bot sections, also for Service-Partner and Team tickets. A Service-Partner draft about a return did not see the return rules. There were no test tickets for the new category `shipping_contact`.
+
+**Cause:** `loadSupportFaq()` had one filter (Bot) for every route.
+
+**Fix:**
+- `faqForRoute()` (`lib/rules.ts`): Automatisierung → sections labeled Bot, Service-Partner → Service-Partner, Team → Team (every section). `draftReply` and `checkCompliance` get the route from the pipeline.
+- The review gets the same sections as the draft, so it does not delete a correct sentence from the return rules as invented. Triage gets no FAQ.
+- H-25 (Versandkosten nach Österreich), H-26 (Lieferzeit, needs a human on purpose: UNBEKANNT), H-27 (Telefonnummer/Kontakt), expected route Automatisierung, field `block: "Versand"`.
+- Runner and `lib/test-runs.ts`: the summary counts only the 24 core tickets; the block is in `summary.blocks` (and as ranges in `repeats.blocks`). Kennzahlen (`lib/metrics.ts` handoff) also count only the core tickets.
+- Results tab: one extra line "Versand (3), separat" per run card.
+
+**Run 10** (3× each; `tests/results/run10-r1.json` … `r3`, `-messy`), against the run 8 ranges:
+- Main, 24 tickets: routing 22 / 23 / 23 (run 8: 23 three times). Ready to send 4 / 5 / 5 of 9: **not back in the run 8 range (6 three times)**.
+  - H-24: 0 of 3 ready to send; the AI wanted a human each time (dosage per capsule not in KONTEXT). Reply check passed 3 of 3.
+  - H-06: 2 of 3; repeat 2 set the AI risk flag `allergy` → Team.
+- Times above the range: median 31.2–35.4 s (run 8: 22.6–25.0 s). Every step was slower, also triage, whose prompt has not changed since run 9 (6.2–6.7 s vs 4.4–5.5 s), so part of it is API speed. The share of the longer Team prompt cannot be separated.
+- Versand (3): routing 3/3 three times; ready to send 1/3 (H-25) three times. H-26 on purpose to a human; H-27 to a human because the FAQ has no phone number.
+- Messy: routing 10/10, reply checks 6/6, ready 2 / 2 / 3 of 6 (M-08 once), times above the range.
+- Every change between repeats is listed in the README (H-06, H-21, H-23, H-17/H-24/M-09, M-08, M-09/M-10).
+
+Tests:
+- `tests/faq-prompt.test.ts`: per route, the real draft and review prompts hold exactly the sections with that label; triage holds none; `faqForRoute` on a small text.
+- `tests/test-runs.test.ts`: the block is not in the summary, repeats give block ranges, run 9 still loads as 24 tickets.
+- `tests/herone-tickets.test.ts`: 24 core tickets H-01–H-24 plus H-25–H-27 in block Versand.
+
+## 43. Internal prompt label in a reply that was "ready to send"
+
+**Problem:** Run 10 had "NUR MIT BEDINGUNG: bei einer täglichen Aufnahme von 3 g Kreatin." in the final reply of H-24 (repeats 2 and 3), H-17 (repeat 2) and M-09 (messy, repeat 3). A search of all saved runs found it also in run 7 (H-24) and the H-24 checks after run 9 (r1, r2). In run 7 and in check r1 that reply was counted **ready to send**.
+
+**Cause:** The claims list in the prompt writes the condition as "NUR MIT BEDINGUNG in derselben Antwort: …" (`lib/claims.ts`). The AI sometimes copied the label with the condition. The reply check for H-24 tests only that the claim and "3 g" are there, so it passed. The code already had this rule for "UNBEKANNT", not for this label.
+
+**Fix:** `decideStatus()` (`lib/pipeline.ts`): a final reply containing an internal prompt marker ("NUR MIT BEDINGUNG", `<<<`, `>>>`, `ENDE_FAQ` and the other section ends) is never ready to send. Reason: "Antwort enthält einen internen Hinweis aus dem Prompt: „…“". Nothing is deleted: removing the label would leave a broken sentence.
+
+No ticket in run 10 with the label was ready to send, so the rule does not change the run 10 numbers. The run 7 numbers are left as saved.
+
+Tests (`tests/prompt-marker.test.ts`): the run 7 reply is not ready to send and names the label; a section marker is not ready to send; the same claim with its condition as a normal sentence stays ready to send.

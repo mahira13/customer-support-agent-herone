@@ -131,6 +131,10 @@ export function isHealthCase(routing: RouteDecision, triage: Triage): boolean {
 
 export const EMPTY_AFTER_CHECK = "Entwurf leer nach Prüfung";
 
+/** Text from the prompt that must never reach a customer: claims condition label (lib/claims.ts), section markers. */
+export const PROMPT_MARKER = /NUR MIT BEDINGUNG|<<<|>>>|ENDE_(?:FAQ|CLAIMS|KONTEXT|WISSENSBASIS|KUNDENTEXT)/;
+export const PROMPT_MARKER_REASON = "Antwort enthält einen internen Hinweis aus dem Prompt";
+
 export function decideStatus(
   triage: Triage,
   context: Context,
@@ -153,6 +157,9 @@ export function decideStatus(
   if (compliance.review.verdict === "revised") reasons.push("Compliance hat den Entwurf korrigiert");
   // Internal marker of the knowledge base in the reply: never send it (code check, independent of the AI).
   if (/UNBEKANNT/.test(compliance.final_reply_de)) reasons.push("Antwort enthält „UNBEKANNT“ (interne Markierung)");
+  // Same for the claims list's condition label and the prompt's section markers (seen in run 7 and run 10: H-24).
+  const marker = compliance.final_reply_de.match(PROMPT_MARKER);
+  if (marker) reasons.push(`${PROMPT_MARKER_REASON}: „${marker[0]}“`);
   for (const f of triage.risk_flags) if (HUMAN_FLAGS.has(f)) reasons.push(`Risiko-Flag: ${f}`);
   if (triage.category === "health_question") reasons.push("Gesundheitsfrage");
   if (triage.category === "b2b_inquiry") reasons.push("Händleranfrage → Vertrieb");
