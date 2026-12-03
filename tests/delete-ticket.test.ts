@@ -44,7 +44,20 @@ describe("deleteTicket", () => {
   it("Code.gs: deleteTicket steht hinter der Secret-Prüfung, vergleicht die ID exakt und kennt dry_run", () => {
     const gs = fs.readFileSync("apps-script/Code.gs", "utf8");
     const post = gs.slice(gs.indexOf("function doPost("));
-    expect(post.indexOf("Falsches Secret")).toBeLessThan(post.indexOf('case "deleteTicket"'));
+    const dispatch = post.indexOf('if (body.action === "deleteTicket") return handleDeleteTicket_(body);');
+    expect(dispatch).toBeGreaterThan(-1);
+    expect(post.indexOf("Falsches Secret")).toBeLessThan(dispatch);
+    // its own lock (30 s), not nested in doPost's lock: dispatched before doPost takes it
+    expect(dispatch).toBeLessThan(post.indexOf("lock.waitLock(10000)"));
+    const handler = gs.slice(gs.indexOf("function handleDeleteTicket_("), gs.indexOf("function deleteRowsByTicketId_("));
+    expect(handler).toContain("LockService.getScriptLock()");
+    expect(handler).toContain("lock.waitLock(30000)");
+    expect(handler.indexOf("lock.waitLock(30000)")).toBeLessThan(handler.indexOf("deleteRowsByTicketId_(sheets.tickets"));
+    expect(handler.indexOf("deleteRowsByTicketId_(sheets.steps")).toBeLessThan(handler.indexOf("finally {\n    lock.releaseLock();"));
+    // ticket_id is column A in both tabs, and the handler refuses if the live header says otherwise
+    expect(gs).toMatch(/var TICKETS_HEADERS = \[\s*"ticket_id",/);
+    expect(gs).toContain('var STEPS_HEADERS = ["ticket_id",');
+    expect(handler).toContain('if (a1 !== "ticket_id")');
     expect(gs).toContain('if (!id) return errorOutput_("ticket_id fehlt.");');
     expect(gs).toContain("String(values[i][0]) === id");
     expect(gs).toContain("var dryRun = body.dry_run === true;");

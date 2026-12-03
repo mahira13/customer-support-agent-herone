@@ -670,3 +670,20 @@ Tests (`tests/shopify.test.ts`): the 3 tests from entry 32 pass unchanged in sub
 - without SHOPIFY_* the demo data is used and Shopify is not called
 
 Live check with the current `.env`: #200103 is found from Shopify ("source: shopify"); with `ORDER_SOURCE=demo` the demo data are used.
+
+## 34. deleteTicket under its own script lock, column A checked
+
+**Problem:** The two deletes in `handleDeleteTicket_` (Tickets, then Steps) had no lock of their own. Also nothing checked that column A of the live tabs is really `ticket_id`.
+
+**Cause:** Entry 31 relied on doPost's general lock (waitLock 10 s). The column position was only known from the code.
+
+**Fix (`apps-script/Code.gs`):**
+- `handleDeleteTicket_` takes `LockService.getScriptLock()`, `waitLock(30000)`, runs both `deleteRowsByTicketId_` calls under it, and releases it in `finally`. If the lock is busy, it returns an error and deletes nothing.
+- doPost dispatches `deleteTicket` after the secret check but before its own lock, so the two locks are never nested in one execution.
+- ticket_id is column A in both tabs:
+  - in code: `TICKETS_HEADERS[0]` and `STEPS_HEADERS[0]` are `"ticket_id"`, and createTicket and addStep write `body.ticket_id` first.
+  - in the live Sheet: if A1 of either tab is not `ticket_id`, the handler deletes nothing.
+
+Tests (`tests/delete-ticket.test.ts`) check the order: secret check → dispatch → doPost lock; inside the handler, lock → deletes → release in finally; plus both header arrays and the A1 check.
+
+**Still not deployed:** the new Code.gs must be pasted into the Apps Script and deployed as a new version. Nothing has been deleted.

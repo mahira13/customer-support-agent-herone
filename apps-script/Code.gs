@@ -113,6 +113,10 @@ function doPost(e) {
     return errorOutput_("Falsches Secret.");
   }
 
+  // deleteTicket takes its own script lock (30 s) inside the handler, so it must not run under the lock below:
+  // nesting two locks of the same script in one execution is not something to rely on.
+  if (body.action === "deleteTicket") return handleDeleteTicket_(body);
+
   var lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
@@ -128,8 +132,6 @@ function doPost(e) {
         return handleCountSince_(sheets.tickets, body);
       case "hasMessageId":
         return handleHasMessageId_(sheets.tickets, body);
-      case "deleteTicket":
-        return handleDeleteTicket_(sheets, body);
       default:
         return errorOutput_("Unbekannte action: " + body.action);
     }
@@ -161,15 +163,37 @@ function handleCreateTicket_(sheet, body) {
 
 /**
  * Deletes ONE ticket: its row(s) in Tickets and all its rows in Steps, by exact ticket_id.
- * dry_run: true only counts the rows and deletes nothing. Protected by the same SECRET as every action (doPost).
+ * dry_run: true only counts the rows and deletes nothing. Protected by the same SECRET as every action (doPost
+ * checks it before calling this). Both deletes run under one script lock, so no ticket or step is written in between.
+ * ticket_id is column A in both tabs (TICKETS_HEADERS / STEPS_HEADERS, written first by createTicket and addStep);
+ * if a tab's header in A1 is not "ticket_id", nothing is deleted.
  */
-function handleDeleteTicket_(sheets, body) {
+function handleDeleteTicket_(body) {
   var id = String(body.ticket_id || "").trim();
   if (!id) return errorOutput_("ticket_id fehlt.");
   var dryRun = body.dry_run === true;
-  var deletedTickets = deleteRowsByTicketId_(sheets.tickets, id, dryRun);
-  var deletedSteps = deleteRowsByTicketId_(sheets.steps, id, dryRun);
-  return jsonOutput_({ ok: true, ticket_id: id, dry_run: dryRun, tickets: deletedTickets, steps: deletedSteps });
+
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(30000);
+  } catch (err) {
+    return errorOutput_("Sheet ist gerade belegt, bitte erneut versuchen: " + err);
+  }
+  try {
+    var sheets = ensureSetup_();
+    var tabs = [sheets.tickets, sheets.steps];
+    for (var t = 0; t < tabs.length; t++) {
+      var a1 = String(tabs[t].getRange(1, 1).getValue());
+      if (a1 !== "ticket_id") return errorOutput_("Spalte A in " + tabs[t].getName() + " ist nicht ticket_id (" + a1 + "). Nichts gelöscht.");
+    }
+    var deletedTickets = deleteRowsByTicketId_(sheets.tickets, id, dryRun);
+    var deletedSteps = deleteRowsByTicketId_(sheets.steps, id, dryRun);
+    return jsonOutput_({ ok: true, ticket_id: id, dry_run: dryRun, tickets: deletedTickets, steps: deletedSteps });
+  } catch (err) {
+    return errorOutput_("Serverfehler: " + err);
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 /** Rows (below the header) whose first column is exactly `id`. Deleted bottom-up so row numbers stay valid. */
