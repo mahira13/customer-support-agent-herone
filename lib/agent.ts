@@ -107,7 +107,7 @@ ${claimIngredients().length ? `- Wirkung eines Inhaltsstoffs nur mit einer ZUGEL
 ` : ""}
 - Bei Krankheit, Medikamenten, Schwangerschaft oder Kindern: auf Ärztin/Arzt oder Apotheke verweisen.
 ${brand().extraDraftRules}- Versprich kein Geld (Erstattung, Gutschrift, Rabatt). Schreib stattdessen, dass sich das Team meldet.
-- Unterschrift: "${brand().signature}".
+${brand().frame ? "- Keine Anrede und keine Grußformel oder Unterschrift. Beginne direkt mit dem Inhalt. Anrede und Unterschrift setzt der Code." : `- Unterschrift: "${brand().signature}".`}
 In facts_used listest du jeden Fakt, den du aus KONTEXT oder FAQ benutzt hast.
 
 agent_wants_human – entscheide nach diesen Regeln:

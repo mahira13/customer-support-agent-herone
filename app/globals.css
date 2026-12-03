@@ -150,3 +150,19 @@ td.wrong { background: var(--team-soft); }
 .avoid td:nth-child(1) { width: 56px; }
 .avoid td:nth-child(2) { width: 30%; }
 .avoid td:nth-child(3) { width: 250px; }
+
+/* Kennzahlen */
+.metrics h2 { font-size: 17px; margin: 0 0 10px; }
+.metrics .big { font-size: 22px; font-weight: 650; letter-spacing: -.01em; margin-bottom: 6px; }
+.metrics .chip { margin-left: 4px; }
+.cost-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px 16px; margin: 12px 0; }
+.cost-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; }
+.cost-grid input { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; max-width: 180px; }
+.cost-table { margin: 10px 0; }
+.cost-table td { padding: 4px 16px 4px 0; }
+.correction { margin-top: 6px; }
+.messy { margin-top: 16px; }
+.messy h2 { font-size: 17px; margin: 0 0 8px; }
+.messy table { width: 100%; }
+.messy td { vertical-align: top; padding: 8px 10px 8px 0; }
+.messy pre.mail { white-space: pre-wrap; font: inherit; font-size: 13px; background: var(--bg, #f7f7f5); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin: 6px 0; }

@@ -8,6 +8,7 @@ import type { RouteDecision } from "@/lib/routing";
 import type { Avoidance, Lever, TestRun } from "@/app/api/inbox/route";
 import { ISSUE_LABELS } from "@/lib/types";
 import { removedParts } from "@/lib/removed";
+import { serviceCost, type CostInputs, type Metrics, type Source } from "@/lib/metrics";
 
 // ---------- data from /api/inbox ----------
 
@@ -17,14 +18,16 @@ type InboxData = {
   live_error: boolean;
   examples: { ticket: Ticket; result: AgentResult | null }[];
   test_runs: TestRun[];
+  messy: { runs: TestRun[]; tickets: { ticket: Ticket & { messy_kind: string; topic: string; why_expected: string; expected_route?: string }; result: AgentResult | null }[] };
   avoidance: Avoidance | null;
+  metrics: Metrics;
   inbound_address: string | null;
   model: string;
   live_enabled: boolean;
   max_body_chars: number;
 };
 
-type Tab = "try" | "examples" | "results" | "avoid";
+type Tab = "try" | "examples" | "results" | "avoid" | "metrics";
 const ROUTES = ["Automatisierung", "Service-Partner", "Team"] as const;
 const LEVER_LABEL: Record<Lever, string> = {
   tracking: "Tracking-Link in der Versandmail",
@@ -407,7 +410,7 @@ function TryTab({ data, onSent }: { data: InboxData; onSent: () => void }) {
   );
 }
 
-function ResultsTab({ runs }: { runs: TestRun[] }) {
+function ResultsTab({ runs, messy }: { runs: TestRun[]; messy: InboxData["messy"] }) {
   const slots = runs.length ? runs : [undefined];
   const ids = [...new Set(runs.flatMap((run) => run.rows.map((r) => r.id)))].sort((a, b) => a.localeCompare(b, "de", { numeric: true }));
   return (
@@ -420,8 +423,9 @@ function ResultsTab({ runs }: { runs: TestRun[] }) {
               <>
                 <div className="big">{Math.round(run.summary.accuracy * 100)} %</div>
                 <div>{run.summary.correct} von {run.summary.tickets} richtig geroutet</div>
-                <div>Sendefertig ohne Mensch: <strong>{run.summary.ready_to_send_automation} von {run.summary.automation_tickets}</strong> <span className="muted">Automatisierungs-Tickets</span></div>
+                <div>Sendefertig ohne Mensch: <strong>{run.summary.ready_to_send_automation} von {run.summary.automation_tickets}</strong> <span className="muted">Automatisierungs-Tickets</span>{run.summary.reported_ready_to_send_automation !== undefined && <span className="muted small"> (korrigiert, der Lauf meldete {run.summary.reported_ready_to_send_automation})</span>}</div>
                 <div className="muted">Median {run.summary.median_seconds.toFixed(1)} s · Ø {run.summary.avg_seconds.toFixed(1)} s · langsamstes {run.summary.slowest_id} {run.summary.max_seconds.toFixed(1)} s</div>
+                {run.summary.corrections.map((c) => <div key={c.id} className="muted small correction">Korrektur {c.id}: {c.note}</div>)}
               </>
             ) : (
               <p className="muted">Noch nicht gelaufen.</p>
@@ -447,7 +451,7 @@ function ResultsTab({ runs }: { runs: TestRun[] }) {
                     <td><RouteChip route={a?.expected} small /></td>
                     {cells.map((r, i) => (
                       <td key={i} className={r && !r.ok ? "wrong" : ""}>
-                        {r ? <><RouteChip route={r.actual} small /> {r.ok ? "✓" : "✗"} <span className="muted small">{r.secs.toFixed(0)} s{r.ready ? " · sendefertig" : ""}{r.fraud ? " · Betrugsflag" : ""}{r.claims_removed ? " · Wirkaussage entfernt" : ""}</span></> : <span className="muted">offen</span>}
+                        {r ? <><RouteChip route={r.actual} small /> {r.ok ? "✓" : "✗"} <span className="muted small">{r.secs.toFixed(0)} s{r.ready ? " · sendefertig" : ""}{r.correction ? <span title={r.correction}> · korrigiert (siehe Lauf-Karte)</span> : ""}{r.fraud ? " · Betrugsflag" : ""}{r.claims_removed ? " · Wirkaussage entfernt" : ""}</span></> : <span className="muted">offen</span>}
                       </td>
                     ))}
                   </tr>
@@ -457,7 +461,61 @@ function ResultsTab({ runs }: { runs: TestRun[] }) {
           </table>
         </div>
       )}
+      {messy.tickets.length > 0 && <MessySection messy={messy} />}
       <p><Link href="/fixes">Was wir gefunden und behoben haben (FIXES.md) →</Link></p>
+    </div>
+  );
+}
+
+/** The messy test set, shown apart from the main runs: real-world noise (HTML, forwarded threads, English, "???"). */
+function MessySection({ messy }: { messy: InboxData["messy"] }) {
+  const run = messy.runs.at(-1);
+  return (
+    <div className="card messy">
+      <h2>Unordentliche Tickets (separat)</h2>
+      <p className="muted small">
+        {messy.tickets.length} zusätzliche Test-Tickets, wie sie im echten Postfach ankommen: zwei Anliegen in einer Mail, weitergeleitete
+        Threads, Englisch, Tippfehler, Wut, Signatur mit Adresse, nur „???“, HTML-Reste. Sie zählen nicht in die Läufe oben.
+      </p>
+      {run ? (
+        <p>
+          <strong>{run.name.replace("run", "Lauf ").replace("-messy", "")}:</strong> {run.summary.correct} von {run.summary.tickets} richtig geroutet ·
+          sendefertig {run.summary.ready_to_send_automation} von {run.summary.automation_tickets} Automatisierungs-Tickets · Median {run.summary.median_seconds.toFixed(1)} s ·
+          langsamstes {run.summary.slowest_id} {run.summary.max_seconds.toFixed(1)} s
+        </p>
+      ) : <p className="muted">Noch nicht gelaufen.</p>}
+      <table>
+        <thead><tr><th>Ticket</th><th>Art</th><th>Erwartet</th><th>Ergebnis</th><th>Antwort-Prüfung</th></tr></thead>
+        <tbody>
+          {messy.tickets.map(({ ticket, result }) => {
+            const row = run?.rows.find((r) => r.id === ticket.id);
+            return (
+              <tr key={ticket.id}>
+                <td className="nowrap">{ticket.id}</td>
+                <td>
+                  <strong>{ticket.messy_kind}</strong>: {ticket.topic}
+                  <details>
+                    <summary className="muted small">Ticket und Antwort</summary>
+                    <div className="small"><span className="muted">Erwartung:</span> {ticket.why_expected}</div>
+                    <pre className="mail">{ticket.body}</pre>
+                    {result ? (
+                      <>
+                        <div className="muted small">{result.routing.reason}</div>
+                        <pre className="mail">{result.compliance.final_reply_de || "(keine Antwort)"}</pre>
+                      </>
+                    ) : <div className="muted small">Kein gespeichertes Ergebnis.</div>}
+                  </details>
+                </td>
+                <td><RouteChip route={ticket.expected_route} small /></td>
+                <td className={row && !row.ok ? "wrong" : ""}>
+                  {row ? <><RouteChip route={row.actual} small /> {row.ok ? "✓" : "✗"} <span className="muted small">{row.secs.toFixed(0)} s{row.ready ? " · sendefertig" : ""}</span></> : <span className="muted">offen</span>}
+                </td>
+                <td className="small">{row?.reply_check ? `${row.reply_check.label}: ${row.reply_check.ok ? "ja" : `nein (${row.reply_check.why.join("; ")})`}` : "–"}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
     </div>
   );
 }
@@ -496,6 +554,129 @@ function AvoidTab({ a }: { a: Avoidance }) {
           </table>
         </div>
       ))}
+    </div>
+  );
+}
+
+// ---------- Kennzahlen ----------
+
+function Tag({ s }: { s: Source }) {
+  return <span className={`chip ${s === "gemessen" ? "ok" : "warn"}`}>{s}</span>;
+}
+
+const eur = (n: number) => n.toLocaleString("de-DE", { style: "currency", currency: "EUR", minimumFractionDigits: 2, maximumFractionDigits: n !== 0 && Math.abs(n) < 0.1 ? 4 : 2 });
+const pct = (a: number, b: number) => (b ? `${Math.round((100 * a) / b)} %` : "–");
+
+// Example values for the calculator: Annahmen, not HER ONE numbers.
+const COST_DEFAULTS: CostInputs = {
+  orders_per_month: 10000,
+  tickets_per_month: 1000,
+  minutes_per_ticket: 6,
+  minutes_review: 2,
+  hourly_rate_eur: 35,
+  price_input_eur_per_mtok: 0.25,
+  price_output_eur_per_mtok: 2,
+};
+const COST_FIELDS: { key: keyof CostInputs; label: string; step: number }[] = [
+  { key: "orders_per_month", label: "Bestellungen pro Monat", step: 100 },
+  { key: "tickets_per_month", label: "Tickets pro Monat", step: 10 },
+  { key: "minutes_per_ticket", label: "Minuten pro Ticket, ein Mensch antwortet allein", step: 0.5 },
+  { key: "minutes_review", label: "Minuten, um einen KI-Entwurf zu prüfen und zu senden", step: 0.5 },
+  { key: "hourly_rate_eur", label: "Kosten pro Stunde Service (€, inkl. Nebenkosten)", step: 1 },
+  { key: "price_input_eur_per_mtok", label: "KI-Preis Input (€ pro 1 Mio. Tokens)", step: 0.05 },
+  { key: "price_output_eur_per_mtok", label: "KI-Preis Output (€ pro 1 Mio. Tokens)", step: 0.1 },
+];
+
+function MetricsTab({ m }: { m: Metrics }) {
+  const [inputs, setInputs] = useState<CostInputs>(COST_DEFAULTS);
+  const r = m.resolution;
+  const readyShare = r && r.tickets ? r.ready / r.tickets : 0;
+  const cost = m.tokens ? serviceCost(inputs, { ready_share: readyShare, avg_input_tokens: m.tokens.avg_input, avg_output_tokens: m.tokens.avg_output }) : null;
+  const runLabel = m.run ? `Lauf ${m.run.name.replace("run", "")}, ${m.run.tickets} Test-Tickets, ${m.run.model}` : "";
+
+  return (
+    <div className="metrics">
+      <p className="muted small">
+        Jede Zahl ist markiert: <Tag s="gemessen" /> kommt aus dem letzten Testlauf ({runLabel || "noch keiner"}), <Tag s="Annahme" /> ist
+        eingetragen oder eine Einschätzung. Die Test-Tickets sind ausgedacht, ihre Mischung ist nicht die echte Mischung bei HER ONE.
+      </p>
+
+      <div className="card">
+        <h2>1. Antwortzeit</h2>
+        {m.response ? (
+          <>
+            <div className="big">{m.response.median_s.toFixed(1)} s <span className="muted small">Median pro Ticket</span> <Tag s="gemessen" /></div>
+            <p>Durchschnitt {m.response.avg_s.toFixed(1)} s · langsamstes Ticket {m.response.slowest_id} mit {m.response.max_s.toFixed(1)} s <Tag s="gemessen" /></p>
+            <p className="muted small">
+              Gemessen wird die Zeit, bis der Agent fertig ist (Einordnung, Entwurf, Prüfung). Die Zeit bis die Kundin die Antwort hat, hängt
+              bei „Prüfen“-Tickets davon ab, wann ein Mensch drauf schaut. Das misst die Demo nicht.
+            </p>
+          </>
+        ) : <p className="muted">Noch kein Testlauf.</p>}
+      </div>
+
+      <div className="card">
+        <h2>2. Lösungsquote</h2>
+        {r ? (
+          <>
+            <div className="big">{r.ready} von {r.tickets} <span className="muted small">({pct(r.ready, r.tickets)}) sendefertig ohne Mensch</span> <Tag s="gemessen" /></div>
+            <p>Von den Tickets, die automatisiert werden sollen: {r.ready_auto} von {r.auto_tickets} ({pct(r.ready_auto, r.auto_tickets)}) <Tag s="gemessen" /></p>
+            <div className="chips">{r.routes.map((x) => <span key={x.route} className="chip neutral">{x.route}: {x.count}</span>)} <Tag s="gemessen" /></div>
+            {m.avoidance && (
+              <p>
+                Mit Self-Service vermeidbar: {m.avoidance.avoidable} von {m.avoidance.total} Test-Tickets <Tag s="Annahme" />
+                <br /><span className="muted small">Pro Ticket eingeschätzt (Tab „Vermeidbare Tickets“), nicht gemessen.</span>
+              </p>
+            )}
+            <p className="muted small">„Sendefertig“ heißt: Route Automatisierung und alle Prüfungen bestanden. Ob die Antwort das Problem der Kundin wirklich löst, zeigt erst eine Antwort von ihr.</p>
+          </>
+        ) : <p className="muted">Noch kein Testlauf.</p>}
+      </div>
+
+      <div className="card">
+        <h2>3. Service-Kosten pro Bestellung</h2>
+        <p className="muted small">Rechner. Die Felder sind Beispielwerte, keine HER ONE-Zahlen: eigene Zahlen eintragen.</p>
+        <div className="cost-grid">
+          {COST_FIELDS.map((f) => (
+            <label key={f.key}>
+              <span>{f.label} <Tag s="Annahme" /></span>
+              <input type="number" min={0} step={f.step} value={inputs[f.key]}
+                onChange={(e) => setInputs({ ...inputs, [f.key]: e.target.value === "" ? 0 : Number(e.target.value) })} />
+            </label>
+          ))}
+        </div>
+        {m.tokens ? (
+          <p className="small">
+            Anteil sendefertig: {pct(r?.ready ?? 0, r?.tickets ?? 0)} <Tag s="gemessen" /> · Tokens pro Ticket: Ø {m.tokens.avg_input.toLocaleString("de-DE")} Input,
+            Ø {m.tokens.avg_output.toLocaleString("de-DE")} Output ({m.tokens.tickets} gespeicherte Ergebnisse) <Tag s="gemessen" />
+          </p>
+        ) : <p className="muted">Keine gespeicherten Token-Zahlen.</p>}
+        {cost && (
+          <table className="cost-table">
+            <tbody>
+              <tr><td>KI-Kosten pro Ticket</td><td>{eur(cost.ai_cost_per_ticket)}</td></tr>
+              <tr><td>Ohne Agent, pro Bestellung</td><td>{eur(cost.without_agent.per_order)} <span className="muted small">({eur(cost.without_agent.per_month)} im Monat)</span></td></tr>
+              <tr><td>Mit Agent, pro Bestellung</td><td>{eur(cost.with_agent.per_order)} <span className="muted small">({eur(cost.with_agent.per_month)} im Monat, {Math.round(cost.with_agent.human_tickets)} Tickets mit Mensch)</span></td></tr>
+              <tr><td><strong>Differenz pro Bestellung</strong></td><td><strong>{eur(cost.saving_per_order)}</strong></td></tr>
+            </tbody>
+          </table>
+        )}
+        <p className="muted small">
+          Formel. Ohne Agent: Tickets × Minuten pro Ticket ÷ 60 × Stundensatz. Mit Agent: Tickets × KI-Kosten pro Ticket + Tickets × (1 − Anteil
+          sendefertig) × Prüfminuten ÷ 60 × Stundensatz. KI-Kosten pro Ticket: Input-Tokens ÷ 1 Mio. × Input-Preis + Output-Tokens ÷ 1 Mio. ×
+          Output-Preis. Beides geteilt durch Bestellungen pro Monat. Nicht drin: Kosten für Entwicklung, Hosting und Ticketsystem.
+          Auch die Preis-Felder sind nur Beispielwerte: den aktuellen Preis des Modells beim Anbieter nachsehen.
+        </p>
+      </div>
+
+      <div className="card">
+        <h2>4. Zufriedenheit</h2>
+        <div className="big">In der Demo nicht messbar.</div>
+        <p className="muted small">
+          Die Demo schickt keine Antwort an echte Kundinnen, also gibt es keine Bewertung und keine Rückfrage, an der man Zufriedenheit
+          ablesen könnte. Im Betrieb: kurze Umfrage nach dem Ticket (CSAT) und der Anteil der Tickets, auf die die Kundin noch einmal schreiben muss.
+        </p>
+      </div>
     </div>
   );
 }
@@ -545,12 +726,14 @@ export default function Page() {
         <button role="tab" aria-selected={tab === "examples"} onClick={() => setTab("examples")}>Beispiele ({exampleCount})</button>
         <button role="tab" aria-selected={tab === "results"} onClick={() => setTab("results")}>Testergebnisse</button>
         {data.avoidance && <button role="tab" aria-selected={tab === "avoid"} onClick={() => setTab("avoid")}>Vermeidbare Tickets</button>}
+        <button role="tab" aria-selected={tab === "metrics"} onClick={() => setTab("metrics")}>Kennzahlen</button>
       </nav>
 
       {tab === "try" && <TryTab data={data} onSent={load} />}
       {tab === "examples" && <ExamplesTab data={data} />}
-      {tab === "results" && <ResultsTab runs={data.test_runs} />}
+      {tab === "results" && <ResultsTab runs={data.test_runs} messy={data.messy} />}
       {tab === "avoid" && data.avoidance && <AvoidTab a={data.avoidance} />}
+      {tab === "metrics" && <MetricsTab m={data.metrics} />}
     </main>
   );
 }

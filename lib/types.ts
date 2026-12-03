@@ -163,7 +163,7 @@ export type ComplianceResult = {
 
 export type FinalStatus = "ready_to_send" | "needs_review" | "blocked";
 
-export type StepMeta = { ms: number; input_tokens?: number; output_tokens?: number };
+export type StepMeta = { ms: number; input_tokens?: number; output_tokens?: number; /** Set when the first attempt timed out or failed on the network. */ attempts?: number };
 
 export type AgentResult = {
   ticket: Ticket;

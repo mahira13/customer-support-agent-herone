@@ -1,0 +1,1176 @@
+{
+  "M-01": {
+    "ticket": {
+      "id": "M-01",
+      "channel": "email",
+      "from_email": "lena.k@example.com",
+      "subject": "Abo + Paket",
+      "body": "Hallo! Zwei Sachen: Kann ich mein Abo im Januar einmal aussetzen? Ich bin im Urlaub. Und wo ist eigentlich meine letzte Bestellung #100231? Danke dir, Lena",
+      "received_at": "2026-12-03T09:00:00+01:00"
+    },
+    "triage": {
+      "category": "subscription_change",
+      "brand": "herone",
+      "sentiment": "neutral",
+      "risk_flags": [],
+      "summary_de": "Kundin möchte das Spar-Abo im Januar einmal aussetzen (Urlaub) und fragt zusätzlich nach dem Status ihrer Bestellung #100231.",
+      "confidence": 0.86
+    },
+    "context": {
+      "order": {
+        "order_number": "#100231",
+        "channel": "shopify",
+        "customer_email": "lena.k@example.com",
+        "customer_name": "Lena Krüger",
+        "created_at": "2026-11-24",
+        "status": "shipped",
+        "carrier": "DHL",
+        "tracking_number": "00340434170000100231",
+        "invoice_url": null,
+        "items": [
+          {
+            "sku": "HO-IB-AIO",
+            "qty": 1,
+            "batch": null
+          }
+        ],
+        "subscription": {
+          "status": "active",
+          "deliveries_done": 4,
+          "min_deliveries": 3,
+          "interval_days": 30
+        }
+      },
+      "order_found_by": "order_number",
+      "products": [
+        {
+          "sku": "HO-IB-AIO",
+          "brand": "herone",
+          "name": "INNER BEAUTY All in One",
+          "type": "food_supplement",
+          "usage_note": "Pulver-Drink. Laut her.one: 70+ Inhaltsstoffe, ballaststoffreich, laktosefrei, ohne Zuckerzusatz, hergestellt in Deutschland & EU. Verzehrempfehlung: UNBEKANNT – laut Etikett. Vitamine und Mineralstoffe laut her.one (Seite „121 Vorteile“): Biotin, Calcium, Vitamin A, Riboflavin (B2), Vitamin B6, Vitamin B12, Vitamin C, Vitamin E, Thiamin, Niacin, Pantothensäure, Kupfer, Mangan, Selen, Zink. Preis laut Shop: ab 59,99 € (Stand 12/2026)."
+        }
+      ],
+      "batch": null,
+      "order_owner_mismatch": false
+    },
+    "draft": {
+      "reply_de": "Dein Abo kannst du einmal im Januar im Kundenportal pausieren/verschieben/überspringen. Deine Bestellung #100231 wurde bereits verschickt (DHL), Sendungsnummer: 00340434170000100231. Dein Abo ist aktiv und du hast bereits 4 Lieferungen erhalten; die Mindestlaufzeit beträgt 3 Lieferungen. Falls das Kundenportal nicht funktioniert, hilft dir unser Team gern weiter.",
+      "facts_used": [
+        "Kundenportal pausieren/verschieben/überspringen (FAQ Spar-Abo)",
+        "Bestellung #100231 status shipped (KONTEXT)",
+        "Carrier DHL and tracking 00340434170000100231 (KONTEXT)",
+        "Abo status active and deliveries_done 4 (KONTEXT)",
+        "Mindestlaufzeit 3 Lieferungen (FAQ Spar-Abo)"
+      ],
+      "agent_wants_human": false,
+      "note_for_team": "Kundin möchte Abo im Januar aussetzen und fragt nach Status von #100231. Tracking vorhanden; Abo aktiv, 4 Lieferungen done."
+    },
+    "compliance": {
+      "rule_hits_draft": [],
+      "review": {
+        "verdict": "pass",
+        "issues": [],
+        "revised_reply_de": "Dein Abo kannst du einmal im Januar im Kundenportal pausieren/verschieben/überspringen. Deine Bestellung #100231 wurde bereits verschickt (DHL), Sendungsnummer: 00340434170000100231. Dein Abo ist aktiv und du hast bereits 4 Lieferungen erhalten; die Mindestlaufzeit beträgt 3 Lieferungen. Falls das Kundenportal nicht funktioniert, hilft dir unser Team gern weiter."
+      },
+      "rule_hits_final": [],
+      "final_reply_de": "Hallo Lena,\n\nDein Abo kannst du einmal im Januar im Kundenportal pausieren/verschieben/überspringen. Deine Bestellung #100231 wurde bereits verschickt (DHL), Sendungsnummer: 00340434170000100231. Dein Abo ist aktiv und du hast bereits 4 Lieferungen erhalten; die Mindestlaufzeit beträgt 3 Lieferungen. Falls das Kundenportal nicht funktioniert, hilft dir unser Team gern weiter.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
+      "remove_only_fallback": false,
+      "claims_removed": []
+    },
+    "status": "ready_to_send",
+    "status_reasons": [],
+    "route_to": "support",
+    "routing": {
+      "route": "Automatisierung",
+      "reason": "Spar-Abo pausieren oder ändern. Geht selbst im Kundenportal.",
+      "flags": [],
+      "decided_by": "ai_category"
+    },
+    "meta": {
+      "model": "openai · gpt-5-mini",
+      "total_ms": 29798,
+      "steps": {
+        "triage": {
+          "ms": 5142,
+          "input_tokens": 926,
+          "output_tokens": 141
+        },
+        "context": {
+          "ms": 0
+        },
+        "draft": {
+          "ms": 12939,
+          "input_tokens": 6365,
+          "output_tokens": 495
+        },
+        "compliance": {
+          "ms": 11637,
+          "input_tokens": 6697,
+          "output_tokens": 768
+        }
+      }
+    }
+  },
+  "M-02": {
+    "ticket": {
+      "id": "M-02",
+      "channel": "email",
+      "from_email": "mira.s@example.com",
+      "subject": "Fwd: Deine Bestellung #100245",
+      "body": "Hi, ich hab das unten bekommen, aber seitdem passiert nichts. Wann wird das verschickt?\n\nMira\n\n---------- Forwarded message ---------\nVon: HER ONE <hello@example.com>\nDatum: Mo., 30. Nov. 2026 um 10:12\nBetreff: Deine Bestellung #100245\nAn: <mira.s@example.com>\n\nHallo Mira,\n\nvielen Dank für deine Bestellung #100245! Wir packen sie gerade für dich.\n\nLiebe Grüße\nDein HER ONE Team",
+      "received_at": "2026-12-03T09:00:00+01:00"
+    },
+    "triage": {
+      "category": "order_status",
+      "brand": "herone",
+      "sentiment": "neutral",
+      "risk_flags": [],
+      "summary_de": "Kundin fragt nach dem Versandstatus ihrer Bestellung #100245; sie hat die Bestellbestätigung erhalten, seitdem keine weiteren Informationen und möchte wissen, wann die Bestellung verschickt wird.",
+      "confidence": 0.9
+    },
+    "context": {
+      "order": {
+        "order_number": "#100245",
+        "channel": "shopify",
+        "customer_email": "mira.s@example.com",
+        "customer_name": "Mira Schulz",
+        "created_at": "2026-11-27",
+        "status": "processing",
+        "carrier": null,
+        "tracking_number": null,
+        "invoice_url": null,
+        "items": [
+          {
+            "sku": "HO-LIQ-KOL",
+            "qty": 1,
+            "batch": null
+          }
+        ],
+        "subscription": null
+      },
+      "order_found_by": "order_number",
+      "products": [
+        {
+          "sku": "HO-LIQ-KOL",
+          "brand": "herone",
+          "name": "LIQUID KOLLAGEN",
+          "type": "food_supplement",
+          "usage_note": "Flüssiges Kollagen, 1 Stick pro Tag. Zutaten laut her.one: VERISOL Kollagen-Peptide (5 g), Vitamin C (150 mg), Hyaluronsäure (120 mg), Biotin (3000 µg). Preis laut Shop: ab 39,99 € (Stand 12/2026)."
+        }
+      ],
+      "batch": null,
+      "order_owner_mismatch": false
+    },
+    "draft": {
+      "reply_de": "Deine Bestellung #100245 ist bei uns im Status „processing“ und wird aktuell bearbeitet. Es ist noch kein Versanddienstleister oder eine Sendungsnummer hinterlegt, deshalb kann ich dir kein Versanddatum nennen. Unser Team meldet sich bei dir.",
+      "facts_used": [
+        "Bestellnummer #100245 (CONTEXT)",
+        "Bestellstatus: processing (CONTEXT)",
+        "Kein Versanddienstleister hinterlegt / carrier null (CONTEXT)",
+        "Keine Sendungsnummer hinterlegt / tracking_number null (CONTEXT)"
+      ],
+      "agent_wants_human": true,
+      "note_for_team": "Kundin fragt nach Versanddatum für Bestellung #100245; im System kein carrier/tracking eingetragen. Bitte prüfen und Kundin informieren."
+    },
+    "compliance": {
+      "rule_hits_draft": [],
+      "review": {
+        "verdict": "pass",
+        "issues": [],
+        "revised_reply_de": "Deine Bestellung #100245 ist bei uns im Status „processing“ und wird aktuell bearbeitet. Es ist noch kein Versanddienstleister oder eine Sendungsnummer hinterlegt, deshalb kann ich dir kein Versanddatum nennen. Unser Team meldet sich bei dir."
+      },
+      "rule_hits_final": [],
+      "final_reply_de": "Hallo Mira,\n\nDeine Bestellung #100245 ist bei uns im Status „processing“ und wird aktuell bearbeitet. Es ist noch kein Versanddienstleister oder eine Sendungsnummer hinterlegt, deshalb kann ich dir kein Versanddatum nennen. Unser Team meldet sich bei dir.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
+      "remove_only_fallback": false,
+      "claims_removed": []
+    },
+    "status": "needs_review",
+    "status_reasons": [
+      "Agent empfiehlt menschliche Prüfung"
+    ],
+    "route_to": "support",
+    "routing": {
+      "route": "Automatisierung",
+      "reason": "Frage zum Bestellstatus. Die Antwort kommt aus den Shop-Daten.",
+      "flags": [],
+      "decided_by": "ai_category"
+    },
+    "meta": {
+      "model": "openai · gpt-5-mini",
+      "total_ms": 21868,
+      "steps": {
+        "triage": {
+          "ms": 5912,
+          "input_tokens": 997,
+          "output_tokens": 343
+        },
+        "context": {
+          "ms": 0
+        },
+        "draft": {
+          "ms": 8262,
+          "input_tokens": 6329,
+          "output_tokens": 556
+        },
+        "compliance": {
+          "ms": 7619,
+          "input_tokens": 6611,
+          "output_tokens": 277
+        }
+      }
+    }
+  },
+  "M-03": {
+    "ticket": {
+      "id": "M-03",
+      "channel": "email",
+      "from_email": "julia.m@example.com",
+      "subject": "Pause subscription",
+      "body": "Hi there, can I pause my subscription for one month? I still have plenty of powder left. Thanks, Julia",
+      "received_at": "2026-12-03T09:00:00+01:00"
+    },
+    "triage": {
+      "category": "subscription_change",
+      "brand": "herone",
+      "sentiment": "neutral",
+      "risk_flags": [],
+      "summary_de": "Kundin möchte ihr Spar-Abo für einen Monat pausieren, da sie noch genug Pulver hat.",
+      "confidence": 0.9
+    },
+    "context": {
+      "order": {
+        "order_number": "#100260",
+        "channel": "shopify",
+        "customer_email": "julia.m@example.com",
+        "customer_name": "Julia Meyer",
+        "created_at": "2026-11-29",
+        "status": "delivered",
+        "carrier": "Hermes",
+        "tracking_number": "H1002600000000001",
+        "invoice_url": null,
+        "items": [
+          {
+            "sku": "HO-IB-AIO",
+            "qty": 1,
+            "batch": null
+          }
+        ],
+        "subscription": {
+          "status": "active",
+          "deliveries_done": 2,
+          "min_deliveries": 3,
+          "interval_days": 30
+        }
+      },
+      "order_found_by": "email",
+      "products": [
+        {
+          "sku": "HO-IB-AIO",
+          "brand": "herone",
+          "name": "INNER BEAUTY All in One",
+          "type": "food_supplement",
+          "usage_note": "Pulver-Drink. Laut her.one: 70+ Inhaltsstoffe, ballaststoffreich, laktosefrei, ohne Zuckerzusatz, hergestellt in Deutschland & EU. Verzehrempfehlung: UNBEKANNT – laut Etikett. Vitamine und Mineralstoffe laut her.one (Seite „121 Vorteile“): Biotin, Calcium, Vitamin A, Riboflavin (B2), Vitamin B6, Vitamin B12, Vitamin C, Vitamin E, Thiamin, Niacin, Pantothensäure, Kupfer, Mangan, Selen, Zink. Preis laut Shop: ab 59,99 € (Stand 12/2026)."
+        }
+      ],
+      "batch": null,
+      "order_owner_mismatch": false
+    },
+    "draft": {
+      "reply_de": "Du kannst dein Spar‑Abo im Kundenportal pausieren (Abo anpassen/Box anpassen). Dein Abo ist aktuell aktiv (2 Lieferungen erfolgt, Mindestlaufzeit 3 Lieferungen, Lieferung alle 30 Tage). Falls das Kundenportal nicht funktioniert, schreib bitte an hello@her.one. ",
+      "facts_used": [
+        "Pausing via Kundenportal (Kundenportal nennen) - FAQ Spar-Abo",
+        "Subscription status active, deliveries_done 2, min_deliveries 3, interval 30 days - KONTEXT order.subscription",
+        "Kontakt-E-Mail hello@her.one - FAQ Contact"
+      ],
+      "agent_wants_human": false,
+      "note_for_team": "Kundin möchte Abo für einen Monat pausieren; Info gegeben wie pausieren (Kundenportal). Kein Team-Einsatz erforderlich."
+    },
+    "compliance": {
+      "rule_hits_draft": [],
+      "review": {
+        "verdict": "pass",
+        "issues": [],
+        "revised_reply_de": "Du kannst dein Spar‑Abo im Kundenportal pausieren (Abo anpassen/Box anpassen). Dein Abo ist aktuell aktiv (2 Lieferungen erfolgt, Mindestlaufzeit 3 Lieferungen, Lieferung alle 30 Tage). Falls das Kundenportal nicht funktioniert, schreib bitte an hello@her.one."
+      },
+      "rule_hits_final": [],
+      "final_reply_de": "Hallo Julia,\n\nDu kannst dein Spar‑Abo im Kundenportal pausieren (Abo anpassen/Box anpassen). Dein Abo ist aktuell aktiv (2 Lieferungen erfolgt, Mindestlaufzeit 3 Lieferungen, Lieferung alle 30 Tage). Falls das Kundenportal nicht funktioniert, schreib bitte an hello@her.one.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
+      "remove_only_fallback": false,
+      "claims_removed": []
+    },
+    "status": "ready_to_send",
+    "status_reasons": [],
+    "route_to": "support",
+    "routing": {
+      "route": "Automatisierung",
+      "reason": "Spar-Abo pausieren oder ändern. Geht selbst im Kundenportal.",
+      "flags": [],
+      "decided_by": "ai_category"
+    },
+    "meta": {
+      "model": "openai · gpt-5-mini",
+      "total_ms": 17516,
+      "steps": {
+        "triage": {
+          "ms": 3178,
+          "input_tokens": 912,
+          "output_tokens": 133
+        },
+        "context": {
+          "ms": 0
+        },
+        "draft": {
+          "ms": 8012,
+          "input_tokens": 6339,
+          "output_tokens": 636
+        },
+        "compliance": {
+          "ms": 6323,
+          "input_tokens": 6657,
+          "output_tokens": 417
+        }
+      }
+    }
+  },
+  "M-04": {
+    "ticket": {
+      "id": "M-04",
+      "channel": "email",
+      "from_email": "lena.k@example.com",
+      "subject": "abbo kündigen",
+      "body": "hallo ich wil mein abbo kündigen wie get das?? hab schon 4 lieferungen bekomen. lg",
+      "received_at": "2026-12-03T09:00:00+01:00"
+    },
+    "triage": {
+      "category": "subscription_cancel",
+      "brand": "herone",
+      "sentiment": "frustrated",
+      "risk_flags": [],
+      "summary_de": "Kundin möchte ihr Spar-Abo kündigen; erhielt bereits vier Lieferungen und fragt, wie das geht.",
+      "confidence": 0.9
+    },
+    "context": {
+      "order": {
+        "order_number": "#100231",
+        "channel": "shopify",
+        "customer_email": "lena.k@example.com",
+        "customer_name": "Lena Krüger",
+        "created_at": "2026-11-24",
+        "status": "shipped",
+        "carrier": "DHL",
+        "tracking_number": "00340434170000100231",
+        "invoice_url": null,
+        "items": [
+          {
+            "sku": "HO-IB-AIO",
+            "qty": 1,
+            "batch": null
+          }
+        ],
+        "subscription": {
+          "status": "active",
+          "deliveries_done": 4,
+          "min_deliveries": 3,
+          "interval_days": 30
+        }
+      },
+      "order_found_by": "email",
+      "products": [
+        {
+          "sku": "HO-IB-AIO",
+          "brand": "herone",
+          "name": "INNER BEAUTY All in One",
+          "type": "food_supplement",
+          "usage_note": "Pulver-Drink. Laut her.one: 70+ Inhaltsstoffe, ballaststoffreich, laktosefrei, ohne Zuckerzusatz, hergestellt in Deutschland & EU. Verzehrempfehlung: UNBEKANNT – laut Etikett. Vitamine und Mineralstoffe laut her.one (Seite „121 Vorteile“): Biotin, Calcium, Vitamin A, Riboflavin (B2), Vitamin B6, Vitamin B12, Vitamin C, Vitamin E, Thiamin, Niacin, Pantothensäure, Kupfer, Mangan, Selen, Zink. Preis laut Shop: ab 59,99 € (Stand 12/2026)."
+        }
+      ],
+      "batch": null,
+      "order_owner_mismatch": false
+    },
+    "draft": {
+      "reply_de": "Du kannst dein Spar‑Abo im Kundenkonto (Kundenportal) kündigen. Alternativ schreib eine E‑Mail an hello@her.one mit deinem Namen und dieser E‑Mail‑Adresse, dann wird das Team helfen. Du hast bereits 4 Lieferungen erhalten; die Mindestlaufzeit liegt bei 3 Lieferungen, daher kannst du kündigen.",
+      "facts_used": [
+        "subscription.status = active",
+        "subscription.deliveries_done = 4",
+        "subscription.min_deliveries = 3",
+        "Kündigung: im Kundenkonto oder per E-Mail an hello@her.one mit Name und E-Mail-Adresse (FAQ)",
+        "Kundenportal für Abo‑Änderungen (FAQ)"
+      ],
+      "agent_wants_human": false,
+      "note_for_team": "Kundin möchte Abo kündigen; Bestellung #100231, 4 Lieferungen erhalten. Kündigung kann über Kundenportal oder hello@her.one erfolgen."
+    },
+    "compliance": {
+      "rule_hits_draft": [],
+      "review": {
+        "verdict": "pass",
+        "issues": [],
+        "revised_reply_de": "Du kannst dein Spar‑Abo im Kundenkonto (Kundenportal) kündigen. Alternativ schreib eine E‑Mail an hello@her.one mit deinem Namen und dieser E‑Mail‑Adresse, dann wird das Team helfen. Du hast bereits 4 Lieferungen erhalten; die Mindestlaufzeit liegt bei 3 Lieferungen, daher kannst du kündigen."
+      },
+      "rule_hits_final": [],
+      "final_reply_de": "Hallo Lena,\n\nDu kannst dein Spar‑Abo im Kundenkonto (Kundenportal) kündigen. Alternativ schreib eine E‑Mail an hello@her.one mit deinem Namen und dieser E‑Mail‑Adresse, dann wird das Team helfen. Du hast bereits 4 Lieferungen erhalten; die Mindestlaufzeit liegt bei 3 Lieferungen, daher kannst du kündigen.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
+      "remove_only_fallback": false,
+      "claims_removed": []
+    },
+    "status": "ready_to_send",
+    "status_reasons": [],
+    "route_to": "support",
+    "routing": {
+      "route": "Automatisierung",
+      "reason": "Spar-Abo kündigen. Weg und Fristen sind öffentlich.",
+      "flags": [],
+      "decided_by": "ai_category"
+    },
+    "meta": {
+      "model": "openai · gpt-5-mini",
+      "total_ms": 26704,
+      "steps": {
+        "triage": {
+          "ms": 7080,
+          "input_tokens": 914,
+          "output_tokens": 457
+        },
+        "context": {
+          "ms": 0
+        },
+        "draft": {
+          "ms": 11407,
+          "input_tokens": 6348,
+          "output_tokens": 594
+        },
+        "compliance": {
+          "ms": 8215,
+          "input_tokens": 6672,
+          "output_tokens": 491
+        }
+      }
+    }
+  },
+  "M-05": {
+    "ticket": {
+      "id": "M-05",
+      "channel": "email",
+      "from_email": "julia.m@example.com",
+      "subject": "DRITTE NACHRICHT!!!",
+      "body": "Das ist jetzt das DRITTE Mal, dass ich schreibe!!! Meine Bestellung #100260 ist laut euch zugestellt, hier ist aber NICHTS angekommen. Echt unverschämt. Ich will mein Geld zurück, und zwar sofort.",
+      "received_at": "2026-12-03T09:00:00+01:00"
+    },
+    "triage": {
+      "category": "delivery_missing",
+      "brand": "herone",
+      "sentiment": "angry",
+      "risk_flags": [
+        "money_request"
+      ],
+      "summary_de": "Kundin berichtet, dass Bestellung #100260 laut Sendungsverfolgung als zugestellt markiert ist, sie hat das Paket nicht erhalten und verlangt sofortige Rückerstattung.",
+      "confidence": 0.9
+    },
+    "context": {
+      "order": {
+        "order_number": "#100260",
+        "channel": "shopify",
+        "customer_email": "julia.m@example.com",
+        "customer_name": "Julia Meyer",
+        "created_at": "2026-11-29",
+        "status": "delivered",
+        "carrier": "Hermes",
+        "tracking_number": "H1002600000000001",
+        "invoice_url": null,
+        "items": [
+          {
+            "sku": "HO-IB-AIO",
+            "qty": 1,
+            "batch": null
+          }
+        ],
+        "subscription": {
+          "status": "active",
+          "deliveries_done": 2,
+          "min_deliveries": 3,
+          "interval_days": 30
+        }
+      },
+      "order_found_by": "order_number",
+      "products": [
+        {
+          "sku": "HO-IB-AIO",
+          "brand": "herone",
+          "name": "INNER BEAUTY All in One",
+          "type": "food_supplement",
+          "usage_note": "Pulver-Drink. Laut her.one: 70+ Inhaltsstoffe, ballaststoffreich, laktosefrei, ohne Zuckerzusatz, hergestellt in Deutschland & EU. Verzehrempfehlung: UNBEKANNT – laut Etikett. Vitamine und Mineralstoffe laut her.one (Seite „121 Vorteile“): Biotin, Calcium, Vitamin A, Riboflavin (B2), Vitamin B6, Vitamin B12, Vitamin C, Vitamin E, Thiamin, Niacin, Pantothensäure, Kupfer, Mangan, Selen, Zink. Preis laut Shop: ab 59,99 € (Stand 12/2026)."
+        }
+      ],
+      "batch": null,
+      "order_owner_mismatch": false
+    },
+    "draft": {
+      "reply_de": "Es tut mir sehr leid, dass dein Paket nicht angekommen ist. Deine Bestellung #100260 ist laut System als zugestellt markiert (Versanddienstleister: Hermes, Sendungsnummer: H1002600000000001), du hast es aber nicht erhalten. Bei Fällen, in denen ein Paket als zugestellt markiert ist, das aber nicht da ist, klärt unser Team das. Unser Team meldet sich bei dir.",
+      "facts_used": [
+        "Bestellung #100260",
+        "Status: delivered",
+        "Carrier: Hermes",
+        "Tracking number: H1002600000000001",
+        "FAQ: Paket nicht angekommen / als zugestellt markiert, aber nicht da: Ablauf UNBEKANNT → Team prüft",
+        "Team meldet sich bei dir (erlaubte Formulierung bei agent_wants_human true)"
+      ],
+      "agent_wants_human": true,
+      "note_for_team": "Kundin meldet drittes Mal; Paket laut Hermes zugestellt, Kundin behauptet nicht erhalten und fordert sofortige Rückerstattung. Bitte prüfen und direkt kontaktieren."
+    },
+    "compliance": {
+      "rule_hits_draft": [],
+      "review": {
+        "verdict": "pass",
+        "issues": [],
+        "revised_reply_de": "Es tut mir sehr leid, dass dein Paket nicht angekommen ist. Deine Bestellung #100260 ist laut System als zugestellt markiert (Versanddienstleister: Hermes, Sendungsnummer: H1002600000000001), du hast es aber nicht erhalten. Bei Fällen, in denen ein Paket als zugestellt markiert ist, das aber nicht da ist, klärt unser Team das. Unser Team meldet sich bei dir."
+      },
+      "rule_hits_final": [],
+      "final_reply_de": "Hallo Julia,\n\nEs tut mir sehr leid, dass dein Paket nicht angekommen ist. Deine Bestellung #100260 ist laut System als zugestellt markiert (Versanddienstleister: Hermes, Sendungsnummer: H1002600000000001), du hast es aber nicht erhalten. Bei Fällen, in denen ein Paket als zugestellt markiert ist, das aber nicht da ist, klärt unser Team das. Unser Team meldet sich bei dir.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
+      "remove_only_fallback": false,
+      "claims_removed": []
+    },
+    "status": "needs_review",
+    "status_reasons": [
+      "Risiko-Flag: money_request",
+      "Agent empfiehlt menschliche Prüfung",
+      "Route Service-Partner: Paket nicht angekommen. Jemand fragt beim Versand nach."
+    ],
+    "route_to": "support",
+    "routing": {
+      "route": "Service-Partner",
+      "reason": "Paket nicht angekommen. Jemand fragt beim Versand nach.",
+      "flags": [],
+      "decided_by": "ai_category"
+    },
+    "meta": {
+      "model": "openai · gpt-5-mini",
+      "total_ms": 23731,
+      "steps": {
+        "triage": {
+          "ms": 6072,
+          "input_tokens": 942,
+          "output_tokens": 280
+        },
+        "context": {
+          "ms": 0
+        },
+        "draft": {
+          "ms": 9762,
+          "input_tokens": 6393,
+          "output_tokens": 492
+        },
+        "compliance": {
+          "ms": 7886,
+          "input_tokens": 6704,
+          "output_tokens": 376
+        }
+      }
+    }
+  },
+  "M-06": {
+    "ticket": {
+      "id": "M-06",
+      "channel": "email",
+      "from_email": "anna.b@example.com",
+      "subject": "Frage zu INNER BEAUTY",
+      "body": "Hi, kann ich INNER BEAUTY auch in Hafermilch statt Wasser einrühren?\n\nLiebe Grüße\nAnna Berg\nMusterstraße 12\n10115 Berlin\nTel. 0151 23456789\n\nVon meinem iPhone gesendet",
+      "received_at": "2026-12-03T09:00:00+01:00"
+    },
+    "triage": {
+      "category": "product_question",
+      "brand": "herone",
+      "sentiment": "neutral",
+      "risk_flags": [],
+      "summary_de": "Kundin fragt, ob sie INNER BEAUTY statt mit Wasser in Hafermilch einrühren kann.",
+      "confidence": 0.9
+    },
+    "context": {
+      "order": {
+        "order_number": "#100198",
+        "channel": "shopify",
+        "customer_email": "anna.b@example.com",
+        "customer_name": "Anna Berg",
+        "created_at": "2026-11-12",
+        "status": "delivered",
+        "carrier": "Hermes",
+        "tracking_number": "H1001980000000001",
+        "invoice_url": null,
+        "items": [
+          {
+            "sku": "HO-IB-DISC",
+            "qty": 1,
+            "batch": null
+          }
+        ],
+        "subscription": {
+          "status": "active",
+          "deliveries_done": 1,
+          "min_deliveries": 3,
+          "interval_days": 30
+        }
+      },
+      "order_found_by": "email",
+      "products": [
+        {
+          "sku": "HO-IB-DISC",
+          "brand": "herone",
+          "name": "INNER BEAUTY All in One Discovery Set",
+          "type": "food_supplement",
+          "usage_note": "Set mit mehreren Geschmacksrichtungen von INNER BEAUTY. Inhalt im Detail: UNBEKANNT. Preis laut Shop: 69,99 € (Stand 12/2026)."
+        }
+      ],
+      "batch": null,
+      "order_owner_mismatch": false
+    },
+    "draft": {
+      "reply_de": "Danke für deine Frage. Ob du INNER BEAUTY All in One in Hafermilch statt Wasser anrühren kannst, klärt unser Team für dich — Zutatenliste, Allergene und Eignung sind in unseren Daten nicht verfügbar. Unser Team meldet sich bei dir.",
+      "facts_used": [
+        "Produkt: INNER BEAUTY All in One Discovery Set (aus KONTEXT)",
+        "Zutatenlisten, Allergene, Verzehrempfehlung, Eignung in Schwangerschaft/Stillzeit, Wechselwirkungen: UNBEKANNT (aus FAQ)"
+      ],
+      "agent_wants_human": true,
+      "note_for_team": "Kundin fragt, ob INNER BEAUTY in Hafermilch statt Wasser angerührt werden kann. Zutatenliste und Eignung sind in FAQ als UNBEKANNT — bitte prüfen und direkt an Kundin antworten. Bestellung #100198, Kundin Anna Berg."
+    },
+    "compliance": {
+      "rule_hits_draft": [],
+      "review": {
+        "verdict": "pass",
+        "issues": [],
+        "revised_reply_de": "Danke für deine Frage. Ob du INNER BEAUTY All in One in Hafermilch statt Wasser anrühren kannst, klärt unser Team für dich — Zutatenliste, Allergene und Eignung sind in unseren Daten nicht verfügbar. Unser Team meldet sich bei dir."
+      },
+      "rule_hits_final": [],
+      "final_reply_de": "Hallo Anna,\n\nDanke für deine Frage. Ob du INNER BEAUTY All in One in Hafermilch statt Wasser anrühren kannst, klärt unser Team für dich — Zutatenliste, Allergene und Eignung sind in unseren Daten nicht verfügbar. Unser Team meldet sich bei dir.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
+      "remove_only_fallback": false,
+      "claims_removed": []
+    },
+    "status": "needs_review",
+    "status_reasons": [
+      "Agent empfiehlt menschliche Prüfung"
+    ],
+    "route_to": "support",
+    "routing": {
+      "route": "Automatisierung",
+      "reason": "Allgemeine Produktfrage.",
+      "flags": [],
+      "decided_by": "ai_category"
+    },
+    "meta": {
+      "model": "openai · gpt-5-mini",
+      "total_ms": 34383,
+      "steps": {
+        "triage": {
+          "ms": 7063,
+          "input_tokens": 942,
+          "output_tokens": 327
+        },
+        "context": {
+          "ms": 1
+        },
+        "draft": {
+          "ms": 11983,
+          "input_tokens": 6269,
+          "output_tokens": 590
+        },
+        "compliance": {
+          "ms": 15322,
+          "input_tokens": 6574,
+          "output_tokens": 665
+        }
+      }
+    }
+  },
+  "M-07": {
+    "ticket": {
+      "id": "M-07",
+      "channel": "email",
+      "from_email": "neu.kundin@example.com",
+      "subject": "???",
+      "body": "???",
+      "received_at": "2026-12-03T09:00:00+01:00"
+    },
+    "triage": {
+      "category": "other",
+      "brand": "herone",
+      "sentiment": "neutral",
+      "risk_flags": [],
+      "summary_de": "Kundin hat nur Fragezeichen geschickt; Nachricht unklar/leer — keine weiteren Informationen vorhanden.",
+      "confidence": 0.4
+    },
+    "context": {
+      "order": null,
+      "order_found_by": null,
+      "products": [
+        {
+          "sku": "HO-IB-AIO",
+          "brand": "herone",
+          "name": "INNER BEAUTY All in One",
+          "type": "food_supplement",
+          "usage_note": "Pulver-Drink. Laut her.one: 70+ Inhaltsstoffe, ballaststoffreich, laktosefrei, ohne Zuckerzusatz, hergestellt in Deutschland & EU. Verzehrempfehlung: UNBEKANNT – laut Etikett. Vitamine und Mineralstoffe laut her.one (Seite „121 Vorteile“): Biotin, Calcium, Vitamin A, Riboflavin (B2), Vitamin B6, Vitamin B12, Vitamin C, Vitamin E, Thiamin, Niacin, Pantothensäure, Kupfer, Mangan, Selen, Zink. Preis laut Shop: ab 59,99 € (Stand 12/2026)."
+        },
+        {
+          "sku": "HO-IB-DISC",
+          "brand": "herone",
+          "name": "INNER BEAUTY All in One Discovery Set",
+          "type": "food_supplement",
+          "usage_note": "Set mit mehreren Geschmacksrichtungen von INNER BEAUTY. Inhalt im Detail: UNBEKANNT. Preis laut Shop: 69,99 € (Stand 12/2026)."
+        },
+        {
+          "sku": "HO-LIQ-KOL",
+          "brand": "herone",
+          "name": "LIQUID KOLLAGEN",
+          "type": "food_supplement",
+          "usage_note": "Flüssiges Kollagen, 1 Stick pro Tag. Zutaten laut her.one: VERISOL Kollagen-Peptide (5 g), Vitamin C (150 mg), Hyaluronsäure (120 mg), Biotin (3000 µg). Preis laut Shop: ab 39,99 € (Stand 12/2026)."
+        },
+        {
+          "sku": "HO-KREA-120",
+          "brand": "herone",
+          "name": "KREATIN Kapseln, 120 Stück",
+          "type": "food_supplement",
+          "usage_note": "Kreatin-Monohydrat-Kapseln. Verzehrempfehlung: UNBEKANNT – laut Etikett. Preis laut Shop: ab 21,99 € (Stand 12/2026)."
+        },
+        {
+          "sku": "HO-NO-DRAMA",
+          "brand": "herone",
+          "name": "NO DRAMA",
+          "type": "food_supplement",
+          "usage_note": "Kapseln. Laut her.one: täglich 2 Kapseln mit viel Flüssigkeit, morgens oder abends (Quelle: her.one/pages/einnahmeempfehlung). Inhaltsstoffe laut Nährwerttabelle: Niacin, Pantothensäure, Riboflavin, Vitamin B6, Thiamin, Vitamin B12, Magnesium, Eisen, Zink, Mangan, Kupfer, Selen. Kein Vitamin C. Preis und Verfügbarkeit: UNBEKANNT."
+        },
+        {
+          "sku": "HO-MAG-KOMP",
+          "brand": "herone",
+          "name": "MAGNESIUM KOMPLEX",
+          "type": "food_supplement",
+          "usage_note": "Vier Magnesiumformen laut her.one: Magnesiumoxid, Magnesiummalat, Magnesiumbisglycinat, Magnesiumcitrat. Täglich 2 Kapseln (Quelle: her.one/pages/einnahmeempfehlung). Preis laut Shop: ab 17,99 € (Stand 12/2026)."
+        }
+      ],
+      "batch": null,
+      "order_owner_mismatch": false
+    },
+    "draft": {
+      "reply_de": "Ich sehe nur Fragezeichen — wie können wir dir helfen? Schreib kurz, worum es geht oder antworte einfach auf diese E‑Mail mit deiner Frage. Du erreichst uns per E‑Mail: hello@her.one. Wir sind werktags bis 17 Uhr erreichbar. WhatsApp ist vorübergehend nicht erreichbar.",
+      "facts_used": [
+        "Kontakt-E-Mail: hello@her.one (FAQ)",
+        "Erreichbar unter der Woche bis 17 Uhr; Nachrichten vom Wochenende ab Montag (FAQ)",
+        "WhatsApp ist laut Seite vorübergehend nicht erreichbar (FAQ)"
+      ],
+      "agent_wants_human": false,
+      "note_for_team": "Kundin hat nur Fragezeichen geschickt. Antwort bat um Klarstellung und nannte Kontaktmöglichkeiten."
+    },
+    "compliance": {
+      "rule_hits_draft": [],
+      "review": {
+        "verdict": "pass",
+        "issues": [],
+        "revised_reply_de": "Ich sehe nur Fragezeichen — wie können wir dir helfen? Schreib kurz, worum es geht oder antworte einfach auf diese E‑Mail mit deiner Frage. Du erreichst uns per E‑Mail: hello@her.one. Wir sind werktags bis 17 Uhr erreichbar. WhatsApp ist vorübergehend nicht erreichbar."
+      },
+      "rule_hits_final": [],
+      "final_reply_de": "Hallo,\n\nIch sehe nur Fragezeichen — wie können wir dir helfen? Schreib kurz, worum es geht oder antworte einfach auf diese E‑Mail mit deiner Frage. Du erreichst uns per E‑Mail: hello@her.one. Wir sind werktags bis 17 Uhr erreichbar. WhatsApp ist vorübergehend nicht erreichbar.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
+      "remove_only_fallback": false,
+      "claims_removed": []
+    },
+    "status": "needs_review",
+    "status_reasons": [
+      "Unsichere Einordnung (0.4)",
+      "Route Service-Partner: Kategorie „other“ hat keinen Standardablauf. Ein Mensch schaut drauf."
+    ],
+    "route_to": "support",
+    "routing": {
+      "route": "Service-Partner",
+      "reason": "Kategorie „other“ hat keinen Standardablauf. Ein Mensch schaut drauf.",
+      "flags": [],
+      "decided_by": "ai_category"
+    },
+    "meta": {
+      "model": "openai · gpt-5-mini",
+      "total_ms": 23876,
+      "steps": {
+        "triage": {
+          "ms": 8215,
+          "input_tokens": 888,
+          "output_tokens": 387
+        },
+        "context": {
+          "ms": 1
+        },
+        "draft": {
+          "ms": 10644,
+          "input_tokens": 6730,
+          "output_tokens": 492
+        },
+        "compliance": {
+          "ms": 5013,
+          "input_tokens": 7053,
+          "output_tokens": 227
+        }
+      }
+    }
+  },
+  "M-08": {
+    "ticket": {
+      "id": "M-08",
+      "channel": "email",
+      "from_email": "mira.s@example.com",
+      "subject": "Versand?",
+      "body": "<div>Hallo,</div><div><br></div><div>wann wird meine Bestellung&nbsp;#100245 verschickt?</div><div><br></div><p>Danke &amp; Gruß<br>Mira</p>",
+      "received_at": "2026-12-03T09:00:00+01:00"
+    },
+    "triage": {
+      "category": "order_status",
+      "brand": "herone",
+      "sentiment": "neutral",
+      "risk_flags": [],
+      "summary_de": "Kundin fragt, wann ihre Bestellung #100245 versendet wird.",
+      "confidence": 0.9
+    },
+    "context": {
+      "order": {
+        "order_number": "#100245",
+        "channel": "shopify",
+        "customer_email": "mira.s@example.com",
+        "customer_name": "Mira Schulz",
+        "created_at": "2026-11-27",
+        "status": "processing",
+        "carrier": null,
+        "tracking_number": null,
+        "invoice_url": null,
+        "items": [
+          {
+            "sku": "HO-LIQ-KOL",
+            "qty": 1,
+            "batch": null
+          }
+        ],
+        "subscription": null
+      },
+      "order_found_by": "order_number",
+      "products": [
+        {
+          "sku": "HO-LIQ-KOL",
+          "brand": "herone",
+          "name": "LIQUID KOLLAGEN",
+          "type": "food_supplement",
+          "usage_note": "Flüssiges Kollagen, 1 Stick pro Tag. Zutaten laut her.one: VERISOL Kollagen-Peptide (5 g), Vitamin C (150 mg), Hyaluronsäure (120 mg), Biotin (3000 µg). Preis laut Shop: ab 39,99 € (Stand 12/2026)."
+        }
+      ],
+      "batch": null,
+      "order_owner_mismatch": false
+    },
+    "draft": {
+      "reply_de": "Deine Bestellung #100245 hat derzeit den Status \"processing\". Informationen zum Versandzeitpunkt, Versanddienstleister oder einer Sendungsnummer liegen uns aktuell nicht vor. Unser Team meldet sich bei dir.",
+      "facts_used": [
+        "order.order_number: #100245",
+        "order.status: processing",
+        "order.carrier: null",
+        "order.tracking_number: null"
+      ],
+      "agent_wants_human": true,
+      "note_for_team": "Kundin fragt nach Versanddatum von #100245. Bestellung ist im System auf 'processing'; kein Carrier/Tracking eingetragen. Bitte prüfen und Kundin informieren."
+    },
+    "compliance": {
+      "rule_hits_draft": [],
+      "review": {
+        "verdict": "pass",
+        "issues": [],
+        "revised_reply_de": "Deine Bestellung #100245 hat derzeit den Status \"processing\". Informationen zum Versandzeitpunkt, Versanddienstleister oder einer Sendungsnummer liegen uns aktuell nicht vor. Unser Team meldet sich bei dir."
+      },
+      "rule_hits_final": [],
+      "final_reply_de": "Hallo Mira,\n\nDeine Bestellung #100245 hat derzeit den Status \"processing\". Informationen zum Versandzeitpunkt, Versanddienstleister oder einer Sendungsnummer liegen uns aktuell nicht vor. Unser Team meldet sich bei dir.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
+      "remove_only_fallback": false,
+      "claims_removed": []
+    },
+    "status": "needs_review",
+    "status_reasons": [
+      "Agent empfiehlt menschliche Prüfung"
+    ],
+    "route_to": "support",
+    "routing": {
+      "route": "Automatisierung",
+      "reason": "Frage zum Bestellstatus. Die Antwort kommt aus den Shop-Daten.",
+      "flags": [],
+      "decided_by": "ai_category"
+    },
+    "meta": {
+      "model": "openai · gpt-5-mini",
+      "total_ms": 15872,
+      "steps": {
+        "triage": {
+          "ms": 3066,
+          "input_tokens": 935,
+          "output_tokens": 127
+        },
+        "context": {
+          "ms": 0
+        },
+        "draft": {
+          "ms": 9447,
+          "input_tokens": 6243,
+          "output_tokens": 654
+        },
+        "compliance": {
+          "ms": 3356,
+          "input_tokens": 6545,
+          "output_tokens": 203
+        }
+      }
+    }
+  },
+  "M-09": {
+    "ticket": {
+      "id": "M-09",
+      "channel": "email",
+      "from_email": "anna.b@example.com",
+      "subject": "Paket und Frage",
+      "body": "Hallo, wann kommt mein Paket #100198? Und noch was: Darf ich die KREATIN Kapseln nehmen, obwohl ich L-Thyroxin nehme? Danke, Anna",
+      "received_at": "2026-12-03T09:00:00+01:00"
+    },
+    "triage": {
+      "category": "order_status",
+      "brand": "herone",
+      "sentiment": "neutral",
+      "risk_flags": [
+        "medication"
+      ],
+      "summary_de": "Kundin fragt, wann ihr Paket #100198 ankommt, und fragt zusätzlich, ob sie KREATIN Kapseln einnehmen darf, während sie L-Thyroxin nimmt.",
+      "confidence": 0.9
+    },
+    "context": {
+      "order": {
+        "order_number": "#100198",
+        "channel": "shopify",
+        "customer_email": "anna.b@example.com",
+        "customer_name": "Anna Berg",
+        "created_at": "2026-11-12",
+        "status": "delivered",
+        "carrier": "Hermes",
+        "tracking_number": "H1001980000000001",
+        "invoice_url": null,
+        "items": [
+          {
+            "sku": "HO-IB-DISC",
+            "qty": 1,
+            "batch": null
+          }
+        ],
+        "subscription": {
+          "status": "active",
+          "deliveries_done": 1,
+          "min_deliveries": 3,
+          "interval_days": 30
+        }
+      },
+      "order_found_by": "order_number",
+      "products": [
+        {
+          "sku": "HO-IB-DISC",
+          "brand": "herone",
+          "name": "INNER BEAUTY All in One Discovery Set",
+          "type": "food_supplement",
+          "usage_note": "Set mit mehreren Geschmacksrichtungen von INNER BEAUTY. Inhalt im Detail: UNBEKANNT. Preis laut Shop: 69,99 € (Stand 12/2026)."
+        }
+      ],
+      "batch": null,
+      "order_owner_mismatch": false
+    },
+    "draft": {
+      "reply_de": "Dein Paket #100198 wurde als zugestellt markiert (Hermes, Sendungsnummer H1001980000000001). Bei Medikamenten wie L‑Thyroxin verweisen wir auf Ärztin/Arzt oder Apotheke. Unser Team meldet sich bei dir. Kreatin erhöht die körperliche Leistung bei Schnellkrafttraining im Rahmen kurzzeitiger intensiver körperlicher Betätigung, bei einer täglichen Aufnahme von 3 g Kreatin.",
+      "facts_used": [
+        "Order #100198 status: delivered (KONTEXT)",
+        "Carrier: Hermes (KONTEXT)",
+        "Tracking number: H1001980000000001 (KONTEXT)",
+        "Product exists: KREATIN Kapseln mentioned in FAQ/products list (FAQ)",
+        "Medical advice: refer to Ärztin/Arzt oder Apotheke (FAQ Support rules)",
+        "Approved claim for Kreatin: \"Kreatin erhöht die körperliche Leistung bei Schnellkrafttraining ... bei einer täglichen Aufnahme von 3 g Kreatin.\" (CLAIMS)"
+      ],
+      "agent_wants_human": true,
+      "note_for_team": "Kundin Anna B. fragt nach Zustellung von #100198 (als zugestellt geloggt) und ob sie KREATIN Kapseln mit L‑Thyroxin nehmen darf. Bitte medizinische Wechselwirkung prüfen und Rückmeldung an Kundin geben."
+    },
+    "compliance": {
+      "rule_hits_draft": [],
+      "review": {
+        "verdict": "pass",
+        "issues": [],
+        "revised_reply_de": "Dein Paket #100198 wurde als zugestellt markiert (Hermes, Sendungsnummer H1001980000000001). Bei Medikamenten wie L‑Thyroxin verweisen wir auf Ärztin/Arzt oder Apotheke. Unser Team meldet sich bei dir. Kreatin erhöht die körperliche Leistung bei Schnellkrafttraining im Rahmen kurzzeitiger intensiver körperlicher Betätigung, bei einer täglichen Aufnahme von 3 g Kreatin."
+      },
+      "rule_hits_final": [],
+      "final_reply_de": "Hallo Anna,\n\nDein Paket #100198 wurde als zugestellt markiert (Hermes, Sendungsnummer H1001980000000001). Bei Medikamenten wie L‑Thyroxin verweisen wir auf Ärztin/Arzt oder Apotheke. Unser Team meldet sich bei dir. Kreatin erhöht die körperliche Leistung bei Schnellkrafttraining im Rahmen kurzzeitiger intensiver körperlicher Betätigung, bei einer täglichen Aufnahme von 3 g Kreatin.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
+      "remove_only_fallback": false,
+      "claims_removed": []
+    },
+    "status": "needs_review",
+    "status_reasons": [
+      "Risiko-Flag: medication",
+      "Agent empfiehlt menschliche Prüfung",
+      "Route Team: Medikament erwähnt. Wechselwirkung möglich."
+    ],
+    "route_to": "support_lead",
+    "routing": {
+      "route": "Team",
+      "reason": "Medikament erwähnt. Wechselwirkung möglich.",
+      "flags": [
+        "medication"
+      ],
+      "decided_by": "code_rule"
+    },
+    "meta": {
+      "model": "openai · gpt-5-mini",
+      "total_ms": 30621,
+      "steps": {
+        "triage": {
+          "ms": 7574,
+          "input_tokens": 927,
+          "output_tokens": 560
+        },
+        "context": {
+          "ms": 0
+        },
+        "draft": {
+          "ms": 13414,
+          "input_tokens": 6278,
+          "output_tokens": 1004
+        },
+        "compliance": {
+          "ms": 9623,
+          "input_tokens": 6598,
+          "output_tokens": 382
+        }
+      }
+    }
+  },
+  "M-10": {
+    "ticket": {
+      "id": "M-10",
+      "channel": "email",
+      "from_email": "nora.f@example.com",
+      "subject": "Question NO DRAMA",
+      "body": "Hello, I just found out I'm pregnant. Is NO DRAMA safe to keep taking? Best, Nora",
+      "received_at": "2026-12-03T09:00:00+01:00"
+    },
+    "triage": {
+      "category": "health",
+      "brand": "herone",
+      "sentiment": "neutral",
+      "risk_flags": [
+        "pregnancy"
+      ],
+      "summary_de": "Kundin fragt, ob das Produkt NO DRAMA während der Schwangerschaft sicher weiter eingenommen werden kann.",
+      "confidence": 0.9
+    },
+    "context": {
+      "order": null,
+      "order_found_by": null,
+      "products": [
+        {
+          "sku": "HO-IB-AIO",
+          "brand": "herone",
+          "name": "INNER BEAUTY All in One",
+          "type": "food_supplement",
+          "usage_note": "Pulver-Drink. Laut her.one: 70+ Inhaltsstoffe, ballaststoffreich, laktosefrei, ohne Zuckerzusatz, hergestellt in Deutschland & EU. Verzehrempfehlung: UNBEKANNT – laut Etikett. Vitamine und Mineralstoffe laut her.one (Seite „121 Vorteile“): Biotin, Calcium, Vitamin A, Riboflavin (B2), Vitamin B6, Vitamin B12, Vitamin C, Vitamin E, Thiamin, Niacin, Pantothensäure, Kupfer, Mangan, Selen, Zink. Preis laut Shop: ab 59,99 € (Stand 12/2026)."
+        },
+        {
+          "sku": "HO-IB-DISC",
+          "brand": "herone",
+          "name": "INNER BEAUTY All in One Discovery Set",
+          "type": "food_supplement",
+          "usage_note": "Set mit mehreren Geschmacksrichtungen von INNER BEAUTY. Inhalt im Detail: UNBEKANNT. Preis laut Shop: 69,99 € (Stand 12/2026)."
+        },
+        {
+          "sku": "HO-LIQ-KOL",
+          "brand": "herone",
+          "name": "LIQUID KOLLAGEN",
+          "type": "food_supplement",
+          "usage_note": "Flüssiges Kollagen, 1 Stick pro Tag. Zutaten laut her.one: VERISOL Kollagen-Peptide (5 g), Vitamin C (150 mg), Hyaluronsäure (120 mg), Biotin (3000 µg). Preis laut Shop: ab 39,99 € (Stand 12/2026)."
+        },
+        {
+          "sku": "HO-KREA-120",
+          "brand": "herone",
+          "name": "KREATIN Kapseln, 120 Stück",
+          "type": "food_supplement",
+          "usage_note": "Kreatin-Monohydrat-Kapseln. Verzehrempfehlung: UNBEKANNT – laut Etikett. Preis laut Shop: ab 21,99 € (Stand 12/2026)."
+        },
+        {
+          "sku": "HO-NO-DRAMA",
+          "brand": "herone",
+          "name": "NO DRAMA",
+          "type": "food_supplement",
+          "usage_note": "Kapseln. Laut her.one: täglich 2 Kapseln mit viel Flüssigkeit, morgens oder abends (Quelle: her.one/pages/einnahmeempfehlung). Inhaltsstoffe laut Nährwerttabelle: Niacin, Pantothensäure, Riboflavin, Vitamin B6, Thiamin, Vitamin B12, Magnesium, Eisen, Zink, Mangan, Kupfer, Selen. Kein Vitamin C. Preis und Verfügbarkeit: UNBEKANNT."
+        },
+        {
+          "sku": "HO-MAG-KOMP",
+          "brand": "herone",
+          "name": "MAGNESIUM KOMPLEX",
+          "type": "food_supplement",
+          "usage_note": "Vier Magnesiumformen laut her.one: Magnesiumoxid, Magnesiummalat, Magnesiumbisglycinat, Magnesiumcitrat. Täglich 2 Kapseln (Quelle: her.one/pages/einnahmeempfehlung). Preis laut Shop: ab 17,99 € (Stand 12/2026)."
+        }
+      ],
+      "batch": null,
+      "order_owner_mismatch": false
+    },
+    "draft": {
+      "reply_de": "Herzlichen Glückwunsch! Bei Schwangerschaft und Nahrungsergänzungsmitteln bitte an Ärztin/Arzt oder Apotheke wenden. NO DRAMA enthält laut Produktangaben Niacin, Pantothensäure, Riboflavin, Vitamin B6, Thiamin, Vitamin B12, Magnesium, Eisen, Zink, Mangan, Kupfer und Selen und laut Einnahmeempfehlung täglich 2 Kapseln mit viel Flüssigkeit. Eignung in Schwangerschaft/Stillzeit ist auf der Website UNBEKANNT. Unser Team meldet sich bei dir.",
+      "facts_used": [
+        "NO DRAMA Inhaltsstoffe laut KONTEXT: Niacin, Pantothensäure, Riboflavin, Vitamin B6, Thiamin, Vitamin B12, Magnesium, Eisen, Zink, Mangan, Kupfer, Selen",
+        "NO DRAMA Verzehrempfehlung laut KONTEXT: täglich 2 Kapseln mit viel Flüssigkeit, morgens oder abends (her.one/pages/einnahmeempfehlung)",
+        "FAQ: Zutatenlisten, Allergene, Verzehrempfehlung, Eignung in Schwangerschaft/Stillzeit: UNBEKANNT",
+        "FAQ: Bei Krankheit, Medikamenten, Schwangerschaft oder Kindern: auf Ärztin/Arzt oder Apotheke verweisen",
+        "E-Mail Kontakt laut FAQ: hello@her.one"
+      ],
+      "agent_wants_human": true,
+      "note_for_team": "Kundin ist schwanger und fragt, ob NO DRAMA sicher ist. Produkt-Inhaltsstoffe und Einnahmeempfehlung liegen vor; Eignung in Schwangerschaft/Stillzeit ist auf Website als UNBEKANNT. Bitte prüfen und direkt bei Kundin (nora.f@example.com) melden."
+    },
+    "compliance": {
+      "rule_hits_draft": [],
+      "review": {
+        "verdict": "revised",
+        "issues": [
+          {
+            "quote": "Eignung in Schwangerschaft/Stillzeit ist auf der Website UNBEKANNT.",
+            "rule": "Interne Markierung",
+            "category": "other",
+            "explanation_de": "Interner Begriff aus der Wissensbasis. Vom Code entfernt."
+          }
+        ],
+        "revised_reply_de": "Herzlichen Glückwunsch! Bei Schwangerschaft und Nahrungsergänzungsmitteln bitte an Ärztin/Arzt oder Apotheke wenden. NO DRAMA enthält laut Produktangaben Niacin, Pantothensäure, Riboflavin, Vitamin B6, Thiamin, Vitamin B12, Magnesium, Eisen, Zink, Mangan, Kupfer und Selen und laut Einnahmeempfehlung täglich 2 Kapseln mit viel Flüssigkeit. Unser Team meldet sich bei dir."
+      },
+      "rule_hits_final": [],
+      "final_reply_de": "Hallo,\n\nHerzlichen Glückwunsch! Bei Schwangerschaft und Nahrungsergänzungsmitteln bitte an Ärztin/Arzt oder Apotheke wenden. NO DRAMA enthält laut Produktangaben Niacin, Pantothensäure, Riboflavin, Vitamin B6, Thiamin, Vitamin B12, Magnesium, Eisen, Zink, Mangan, Kupfer und Selen und laut Einnahmeempfehlung täglich 2 Kapseln mit viel Flüssigkeit. Unser Team meldet sich bei dir.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
+      "remove_only_fallback": false,
+      "claims_removed": []
+    },
+    "status": "needs_review",
+    "status_reasons": [
+      "Compliance hat den Entwurf korrigiert",
+      "Risiko-Flag: pregnancy",
+      "Agent empfiehlt menschliche Prüfung",
+      "Route Team: Die KI sieht ein Gesundheitsrisiko (pregnancy)."
+    ],
+    "route_to": "support_lead",
+    "routing": {
+      "route": "Team",
+      "reason": "Die KI sieht ein Gesundheitsrisiko (pregnancy).",
+      "flags": [],
+      "decided_by": "ai_risk_flag"
+    },
+    "meta": {
+      "model": "openai · gpt-5-mini",
+      "total_ms": 30210,
+      "steps": {
+        "triage": {
+          "ms": 3778,
+          "input_tokens": 912,
+          "output_tokens": 136
+        },
+        "context": {
+          "ms": 0
+        },
+        "draft": {
+          "ms": 12595,
+          "input_tokens": 6763,
+          "output_tokens": 703
+        },
+        "compliance": {
+          "ms": 13831,
+          "input_tokens": 7130,
+          "output_tokens": 667
+        }
+      }
+    }
+  }
+}

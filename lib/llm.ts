@@ -13,6 +13,14 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { z } from "zod";
 import type { StepMeta } from "./types";
+import { AiNetworkError, AiUnavailableError } from "./ai-errors";
+
+export { AiUnavailableError } from "./ai-errors";
+
+/** Time limit per AI call (one attempt). Default 90 s, well under Vercel's 300 s for a whole ticket. */
+export const aiTimeoutMs = () => Number(process.env.AI_TIMEOUT_MS || 90_000);
+/** One retry, and only for a timeout or a network error. */
+const MAX_ATTEMPTS = 2;
 
 type Provider = "anthropic" | "gemini" | "ollama" | "openai";
 
@@ -53,16 +61,63 @@ type CallOpts<T> = {
 
 type Raw = { json: unknown; input_tokens?: number; output_tokens?: number };
 
+/** Timeout or network error: worth one more try. HTTP errors (401, 429, 500) and bad content are not. */
+function isTransient(err: unknown, signal: AbortSignal): boolean {
+  if (signal.aborted) return true; // our own time limit ran out (also while reading the body)
+  if (err instanceof AiNetworkError) return true;
+  if (err instanceof Anthropic.APIConnectionError) return true; // includes APIConnectionTimeoutError
+  const name = (err as Error)?.name;
+  return name === "AbortError" || name === "TimeoutError";
+}
+
+function callProvider<T>(opts: CallOpts<T>, signal: AbortSignal): Promise<Raw> {
+  return PROVIDER === "anthropic"
+    ? callAnthropic(opts, signal)
+    : PROVIDER === "openai"
+      ? callOpenAI(opts, signal)
+      : PROVIDER === "gemini"
+        ? callGemini(opts, signal)
+        : callOllama(opts, signal);
+}
+
+/** Short error text: an HTML error page (e.g. Cloudflare 520) becomes its title, not 300 characters of markup. */
+export function errorText(body: string): string {
+  if (/^\s*<(!doctype|html)/i.test(body)) {
+    const title = body.match(/<title>([^<]*)<\/title>/i)?.[1]?.trim();
+    return `HTML-Fehlerseite${title ? `: ${title}` : ""}`;
+  }
+  return body.slice(0, 300);
+}
+
+/** fetch with our time limit. A failed connection becomes AiNetworkError (retried once). */
+async function post(url: string, init: RequestInit, signal: AbortSignal): Promise<Response> {
+  try {
+    return await fetch(url, { ...init, signal });
+  } catch (err) {
+    if (signal.aborted) throw err;
+    throw new AiNetworkError(err instanceof Error ? `${err.name}: ${err.message}` : String(err));
+  }
+}
+
 export async function callStructured<T>(opts: CallOpts<T>): Promise<{ data: T; meta: StepMeta }> {
   const started = Date.now();
-  const raw =
-    PROVIDER === "anthropic"
-      ? await callAnthropic(opts)
-      : PROVIDER === "openai"
-        ? await callOpenAI(opts)
-        : PROVIDER === "gemini"
-          ? await callGemini(opts)
-          : await callOllama(opts);
+  let raw: Raw | undefined;
+  let attempts = 0;
+  let last = "";
+  while (!raw && attempts < MAX_ATTEMPTS) {
+    attempts++;
+    const signal = AbortSignal.timeout(aiTimeoutMs());
+    try {
+      raw = await callProvider(opts, signal);
+    } catch (err) {
+      if (!isTransient(err, signal)) throw err; // HTTP error or bad content: no retry
+      last = signal.aborted ? `Zeitlimit ${aiTimeoutMs() / 1000} s überschritten` : err instanceof Error ? err.message : String(err);
+      console.warn(`[llm] ${opts.toolName}: Versuch ${attempts} fehlgeschlagen (${last})`);
+    }
+  }
+  if (!raw) throw new AiUnavailableError(opts.toolName, attempts, last);
+
+  // Checked once, after the call: invalid content is never retried.
 
   const parsed = opts.validator.safeParse(raw.json);
   if (!parsed.success) {
@@ -70,16 +125,16 @@ export async function callStructured<T>(opts: CallOpts<T>): Promise<{ data: T; m
   }
   return {
     data: parsed.data,
-    meta: { ms: Date.now() - started, input_tokens: raw.input_tokens, output_tokens: raw.output_tokens },
+    meta: { ms: Date.now() - started, input_tokens: raw.input_tokens, output_tokens: raw.output_tokens, ...(attempts > 1 ? { attempts } : {}) },
   };
 }
 
 // ---------------- Claude (paid) ----------------
 
 let anthropic: Anthropic | null = null;
-async function callAnthropic<T>(opts: CallOpts<T>): Promise<Raw> {
+async function callAnthropic<T>(opts: CallOpts<T>, signal: AbortSignal): Promise<Raw> {
   if (!process.env.ANTHROPIC_API_KEY) throw new Error("ANTHROPIC_API_KEY fehlt (.env.local).");
-  anthropic ??= new Anthropic();
+  anthropic ??= new Anthropic({ maxRetries: 0 });
   const res = await anthropic.messages.create({
     model: MODELS.anthropic,
     max_tokens: opts.maxTokens ?? 1500,
@@ -87,7 +142,7 @@ async function callAnthropic<T>(opts: CallOpts<T>): Promise<Raw> {
     messages: [{ role: "user", content: opts.user }],
     tools: [{ name: opts.toolName, description: opts.toolDescription, input_schema: opts.inputSchema as Anthropic.Tool.InputSchema }],
     tool_choice: { type: "tool", name: opts.toolName },
-  });
+  }, { signal, maxRetries: 0 }); // our own retry (callStructured), only on timeout/network
   const block = res.content.find((b) => b.type === "tool_use");
   if (!block || block.type !== "tool_use") throw new Error(`Kein strukturiertes Ergebnis für ${opts.toolName}.`);
   return { json: block.input, input_tokens: res.usage.input_tokens, output_tokens: res.usage.output_tokens };
@@ -95,7 +150,7 @@ async function callAnthropic<T>(opts: CallOpts<T>): Promise<Raw> {
 
 // ---------------- OpenAI (paid, prepaid credit) ----------------
 
-async function callOpenAI<T>(opts: CallOpts<T>): Promise<Raw> {
+async function callOpenAI<T>(opts: CallOpts<T>, signal: AbortSignal): Promise<Raw> {
   const key = process.env.OPENAI_API_KEY;
   if (!key) throw new Error("OPENAI_API_KEY fehlt (.env.local).");
   const base = process.env.OPENAI_BASE_URL || "https://api.openai.com/v1";
@@ -104,7 +159,7 @@ async function callOpenAI<T>(opts: CallOpts<T>): Promise<Raw> {
   const reasoning = /^(gpt-5|o)/i.test(MODELS.openai)
     ? { reasoning_effort: process.env.OPENAI_REASONING_EFFORT || "low" }
     : {};
-  const res = await fetch(`${base}/chat/completions`, {
+  const res = await post(`${base}/chat/completions`, {
     method: "POST",
     headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
     body: JSON.stringify({
@@ -124,9 +179,9 @@ async function callOpenAI<T>(opts: CallOpts<T>): Promise<Raw> {
       ],
       tool_choice: { type: "function", function: { name: opts.toolName } },
     }),
-  });
+  }, signal);
   if (res.status === 429) throw new Error("OpenAI: Limit oder Guthaben erreicht (429).");
-  if (!res.ok) throw new Error(`OpenAI Fehler ${res.status}: ${(await res.text()).slice(0, 300)}`);
+  if (!res.ok) throw new Error(`OpenAI Fehler ${res.status}: ${errorText(await res.text())}`);
   const data = await res.json();
   const args = data?.choices?.[0]?.message?.tool_calls?.[0]?.function?.arguments;
   if (!args) throw new Error(`OpenAI hat kein strukturiertes Ergebnis für ${opts.toolName} geliefert.`);
@@ -156,11 +211,11 @@ function toGeminiSchema(s: unknown): unknown {
   return out;
 }
 
-async function callGemini<T>(opts: CallOpts<T>): Promise<Raw> {
+async function callGemini<T>(opts: CallOpts<T>, signal: AbortSignal): Promise<Raw> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new Error("GEMINI_API_KEY fehlt (.env.local). Kostenlos unter aistudio.google.com.");
   const base = process.env.GEMINI_BASE_URL || "https://generativelanguage.googleapis.com";
-  const res = await fetch(`${base}/v1beta/models/${MODELS.gemini}:generateContent`, {
+  const res = await post(`${base}/v1beta/models/${MODELS.gemini}:generateContent`, {
     method: "POST",
     headers: { "content-type": "application/json", "x-goog-api-key": key },
     body: JSON.stringify({
@@ -176,9 +231,9 @@ async function callGemini<T>(opts: CallOpts<T>): Promise<Raw> {
       toolConfig: { functionCallingConfig: { mode: "ANY", allowedFunctionNames: [opts.toolName] } },
       generationConfig: { maxOutputTokens: opts.maxTokens ?? 1500, temperature: 0.2 },
     }),
-  });
+  }, signal);
   if (res.status === 429) throw new Error("Gemini: kostenloses Limit erreicht. Kurz warten und noch einmal versuchen.");
-  if (!res.ok) throw new Error(`Gemini Fehler ${res.status}: ${(await res.text()).slice(0, 300)}`);
+  if (!res.ok) throw new Error(`Gemini Fehler ${res.status}: ${errorText(await res.text())}`);
   const data = await res.json();
   const parts: { functionCall?: { name: string; args: unknown } }[] = data?.candidates?.[0]?.content?.parts ?? [];
   const call = parts.find((p) => p.functionCall)?.functionCall;
@@ -192,9 +247,9 @@ async function callGemini<T>(opts: CallOpts<T>): Promise<Raw> {
 
 // ---------------- Ollama (local, free, offline) ----------------
 
-async function callOllama<T>(opts: CallOpts<T>): Promise<Raw> {
+async function callOllama<T>(opts: CallOpts<T>, signal: AbortSignal): Promise<Raw> {
   const base = process.env.OLLAMA_URL || "http://localhost:11434";
-  const res = await fetch(`${base}/api/chat`, {
+  const res = await post(`${base}/api/chat`, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
@@ -207,8 +262,9 @@ async function callOllama<T>(opts: CallOpts<T>): Promise<Raw> {
         { role: "user", content: opts.user },
       ],
     }),
-  }).catch(() => {
-    throw new Error(`Ollama nicht erreichbar unter ${base}. Läuft "ollama serve"?`);
+  }, signal).catch((err) => {
+    if (err instanceof AiNetworkError) throw new AiNetworkError(`Ollama nicht erreichbar unter ${base}. Läuft "ollama serve"?`);
+    throw err;
   });
   if (!res.ok) throw new Error(`Ollama Fehler ${res.status}: ${(await res.text()).slice(0, 300)}`);
   const data = await res.json();

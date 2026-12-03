@@ -9,6 +9,7 @@ import ticketsJson from "@/data/tickets.json";
 import heroneOrdersJson from "@/data/herone/orders.json";
 import heroneProductsJson from "@/data/herone/products.json";
 import heroneTicketsJson from "@/tests/herone_tickets.json";
+import heroneMessyJson from "@/tests/herone_messy.json";
 import { brandId } from "./brand";
 import type { Batch, Context, Order, Product, Ticket } from "./types";
 
@@ -35,6 +36,12 @@ const d = () => DATA[brandId()];
 
 export function listTickets(): Ticket[] {
   return d().tickets;
+}
+
+/** The messy test set (forwarded threads, HTML, English, …). Kept apart from the examples. HER ONE only. */
+export type MessyTicket = Ticket & { messy_kind: string; topic: string; why_expected: string };
+export function listMessyTickets(): MessyTicket[] {
+  return brandId() === "herone" ? (heroneMessyJson as MessyTicket[]) : [];
 }
 
 export function getTicket(id: string): Ticket | undefined {

@@ -53,7 +53,7 @@ describe("Pipeline: Team-Satz und Kontext für die Prüfung (Fake-KI)", () => {
     const r = await runAgent(getTicket("H-01")!);
     expect(r.status).toBe("needs_review");
     expect(r.compliance.team_follow_up_restored).toBe(true);
-    expect(r.compliance.final_reply_de).toBe(`Hallo Lena,\n\ndein Abo ist aktuell aktiv.\n\n${S}\n\n${SIG}`);
+    expect(r.compliance.final_reply_de).toBe(`Hallo Lena,\n\ndein Abo ist aktuell aktiv.\n\n${S}\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)`);
     expect(r.compliance.rule_hits_final).toEqual([]);
   });
 

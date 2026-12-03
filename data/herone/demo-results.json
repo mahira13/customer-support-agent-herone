@@ -13,7 +13,7 @@
       "brand": "herone",
       "sentiment": "neutral",
       "risk_flags": [],
-      "summary_de": "Kundin fragt nach dem Lieferstatus ihrer Bestellung INNER BEAUTY (#100231) vom 24.11.",
+      "summary_de": "Kundin fragt nach dem aktuellen Versandstatus ihrer Bestellung INNER BEAUTY Nr. 100231 vom 24.11.",
       "confidence": 0.9
     },
     "context": {
@@ -55,29 +55,26 @@
       "order_owner_mismatch": false
     },
     "draft": {
-      "reply_de": "Hi Lena,\n\ndeine Bestellung #100231 vom 24.11. ist als „shipped“ vermerkt. Versanddienstleister: DHL. Sendungsnummer: 00340434170000100231. Du kannst damit die Sendung direkt bei DHL verfolgen.\n\nBei weiteren Fragen erreichst du uns per E‑Mail an hello@her.one (werktags bis 17 Uhr erreichbar).\n\nDein HER ONE Kundenservice (Demo)",
+      "reply_de": "Dein Paket zu Bestellung #100231 wurde verschickt. Versanddienstleister: DHL. Sendungsnummer: 00340434170000100231. Bitte verfolge die Lieferung direkt bei DHL mit dieser Sendungsnummer. Wenn du weitere Fragen hast, schreib uns an hello@her.one.",
       "facts_used": [
-        "Bestellnummer #100231",
-        "Bestelldatum 24.11.2026 (created_at 2026-11-24)",
-        "Bestellstatus shipped",
-        "Versanddienstleister DHL",
-        "Sendungsnummer 00340434170000100231",
-        "Produkt INNER BEAUTY All in One",
-        "Kontakt-E-Mail hello@her.one",
-        "Erreichbar unter der Woche bis 17 Uhr"
+        "order.status: shipped",
+        "order.carrier: DHL",
+        "order.tracking_number: 00340434170000100231",
+        "order.order_number: #100231",
+        "FAQ Kontakt: E-Mail hello@her.one"
       ],
       "agent_wants_human": false,
-      "note_for_team": "Kundin fragt nach Lieferstatus; Sendungsnummer und Carrier in Kontext vorhanden. Keine weitere Prüfung nötig."
+      "note_for_team": "Kundin fragt nach dem Versandstatus von #100231. Paket ist als verschickt mit DHL und Sendungsnummer im System."
     },
     "compliance": {
       "rule_hits_draft": [],
       "review": {
         "verdict": "pass",
         "issues": [],
-        "revised_reply_de": "Hi Lena,\n\ndeine Bestellung #100231 vom 24.11. ist als „shipped“ vermerkt. Versanddienstleister: DHL. Sendungsnummer: 00340434170000100231. Du kannst damit die Sendung direkt bei DHL verfolgen.\n\nBei weiteren Fragen erreichst du uns per E‑Mail an hello@her.one (werktags bis 17 Uhr erreichbar).\n\nDein HER ONE Kundenservice (Demo)"
+        "revised_reply_de": "Dein Paket zu Bestellung #100231 wurde verschickt. Versanddienstleister: DHL. Sendungsnummer: 00340434170000100231. Bitte verfolge die Lieferung direkt bei DHL mit dieser Sendungsnummer. Wenn du weitere Fragen hast, schreib uns an hello@her.one."
       },
       "rule_hits_final": [],
-      "final_reply_de": "Hi Lena,\n\ndeine Bestellung #100231 vom 24.11. ist als „shipped“ vermerkt. Versanddienstleister: DHL. Sendungsnummer: 00340434170000100231. Du kannst damit die Sendung direkt bei DHL verfolgen.\n\nBei weiteren Fragen erreichst du uns per E‑Mail an hello@her.one (werktags bis 17 Uhr erreichbar).\n\nDein HER ONE Kundenservice (Demo)",
+      "final_reply_de": "Hallo Lena,\n\nDein Paket zu Bestellung #100231 wurde verschickt. Versanddienstleister: DHL. Sendungsnummer: 00340434170000100231. Bitte verfolge die Lieferung direkt bei DHL mit dieser Sendungsnummer. Wenn du weitere Fragen hast, schreib uns an hello@her.one.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
       "remove_only_fallback": false,
       "claims_removed": []
     },
@@ -92,25 +89,25 @@
     },
     "meta": {
       "model": "openai · gpt-5-mini",
-      "total_ms": 25162,
+      "total_ms": 24267,
       "steps": {
         "triage": {
-          "ms": 5391,
+          "ms": 5811,
           "input_tokens": 923,
-          "output_tokens": 391
+          "output_tokens": 201
         },
         "context": {
           "ms": 1
         },
         "draft": {
-          "ms": 11125,
-          "input_tokens": 6340,
-          "output_tokens": 621
+          "ms": 10946,
+          "input_tokens": 6358,
+          "output_tokens": 810
         },
         "compliance": {
-          "ms": 8553,
-          "input_tokens": 6695,
-          "output_tokens": 319
+          "ms": 7429,
+          "input_tokens": 6667,
+          "output_tokens": 221
         }
       }
     }
@@ -129,7 +126,7 @@
       "brand": "herone",
       "sentiment": "neutral",
       "risk_flags": [],
-      "summary_de": "Kundin fragt, wann Bestellung #100245 (LIQUID KOLLAGEN) vom 27.11. verschickt wird, da noch keine Versandmail angekommen ist.",
+      "summary_de": "Kundin fragt nach Versandstatus ihrer Bestellung #100245 vom 27.11. (LIQUID KOLLAGEN).",
       "confidence": 0.9
     },
     "context": {
@@ -166,38 +163,30 @@
       "order_owner_mismatch": false
     },
     "draft": {
-      "reply_de": "Hallo Mira,\n\ndeine Bestellung #100245 vom 27.11. ist aktuell im Status „processing“ und es sind noch keine Versanddaten hinterlegt. Unser Team meldet sich bei dir und klärt den Versand sowie die Versandmail.\n\nLiebe Grüße\nDein HER ONE Kundenservice (Demo)",
+      "reply_de": "Deine Bestellung #100245 (LIQUID KOLLAGEN) vom 27.11. hat aktuell den Status „processing“ und wurde noch nicht mit einer Sendungsnummer versehen. Unser Team meldet sich bei dir, um den Versandstatus zu klären. Bitte halte deine Bestellnummer bereit, falls das Team nachfragt.",
       "facts_used": [
-        "Bestellnummer #100245 (Kontext)",
-        "Bestelldatum 2026-11-27 (Kontext)",
-        "Status \"processing\" (Kontext)",
-        "Produkt LIQUID KOLLAGEN im Auftrag (Kontext)"
+        "order.order_number #100245",
+        "order.created_at 2026-11-27",
+        "order.status processing",
+        "order.items LIQUID KOLLAGEN"
       ],
       "agent_wants_human": true,
-      "note_for_team": "Kundin fragt nach Versandmail / Versandstatus für Bestellung #100245 vom 27.11.; im System steht Status processing, kein Carrier/Tracking. Bitte Versand prüfen und Kundin informieren."
+      "note_for_team": "Kundin fragt nach Versanddatum für Bestellung #100245 (LIQUID KOLLAGEN). Im System: Status = processing, kein carrier, keine Sendungsnummer. Bitte Versand prüfen und Kundin informieren."
     },
     "compliance": {
       "rule_hits_draft": [],
       "review": {
-        "verdict": "revised",
-        "issues": [
-          {
-            "quote": "und klärt den Versand sowie die Versandmail.",
-            "rule": "Keine angekündigten Handlungen / Agent kann nichts ändern",
-            "category": "action_promise",
-            "explanation_de": "Der Satz sagt, dass das Team den Versand und die Versandmail klärt. Konkrete angekündigte Handlungen, die nachträglich geprüft oder ausgeführt werden sollen, sind verboten. Erlaubt ist nur die Formulierung „Unser Team meldet sich bei dir.“ ohne zusätzliche Zusagen zur Klärung."
-          }
-        ],
-        "revised_reply_de": "Hallo Mira,\n\ndeine Bestellung #100245 vom 27.11. ist aktuell im Status „processing“ und es sind noch keine Versanddaten hinterlegt. Unser Team meldet sich bei dir.\n\nLiebe Grüße\nDein HER ONE Kundenservice (Demo)"
+        "verdict": "pass",
+        "issues": [],
+        "revised_reply_de": "Deine Bestellung #100245 (LIQUID KOLLAGEN) vom 27.11. hat aktuell den Status „processing“ und wurde noch nicht mit einer Sendungsnummer versehen. Unser Team meldet sich bei dir, um den Versandstatus zu klären. Bitte halte deine Bestellnummer bereit, falls das Team nachfragt."
       },
       "rule_hits_final": [],
-      "final_reply_de": "Hallo Mira,\n\ndeine Bestellung #100245 vom 27.11. ist aktuell im Status „processing“ und es sind noch keine Versanddaten hinterlegt. Unser Team meldet sich bei dir.\n\nLiebe Grüße\nDein HER ONE Kundenservice (Demo)",
+      "final_reply_de": "Hallo Mira,\n\nDeine Bestellung #100245 (LIQUID KOLLAGEN) vom 27.11. hat aktuell den Status „processing“ und wurde noch nicht mit einer Sendungsnummer versehen. Unser Team meldet sich bei dir, um den Versandstatus zu klären. Bitte halte deine Bestellnummer bereit, falls das Team nachfragt.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
       "remove_only_fallback": false,
       "claims_removed": []
     },
     "status": "needs_review",
     "status_reasons": [
-      "Compliance hat den Entwurf korrigiert",
       "Agent empfiehlt menschliche Prüfung"
     ],
     "route_to": "support",
@@ -209,25 +198,25 @@
     },
     "meta": {
       "model": "openai · gpt-5-mini",
-      "total_ms": 21735,
+      "total_ms": 27159,
       "steps": {
         "triage": {
-          "ms": 4408,
+          "ms": 10367,
           "input_tokens": 931,
-          "output_tokens": 148
+          "output_tokens": 459
         },
         "context": {
           "ms": 0
         },
         "draft": {
-          "ms": 7603,
-          "input_tokens": 6244,
-          "output_tokens": 388
+          "ms": 8842,
+          "input_tokens": 6251,
+          "output_tokens": 438
         },
         "compliance": {
-          "ms": 9668,
-          "input_tokens": 6557,
-          "output_tokens": 704
+          "ms": 7875,
+          "input_tokens": 6564,
+          "output_tokens": 293
         }
       }
     }
@@ -246,8 +235,8 @@
       "brand": "herone",
       "sentiment": "neutral",
       "risk_flags": [],
-      "summary_de": "Kundin möchte ihr Spar-Abo für einen Monat pausieren (Jan), fragt, wie das geht.",
-      "confidence": 0.95
+      "summary_de": "Kundin möchte ihr Spar-Abo für einen Monat pausieren (wegen dreiwöchigem Urlaub im Januar) und fragt, wie das geht.",
+      "confidence": 0.9
     },
     "context": {
       "order": {
@@ -288,27 +277,23 @@
       "order_owner_mismatch": false
     },
     "draft": {
-      "reply_de": "Hi Lena! Ja, du kannst dein Spar‑Abo für einen Monat pausieren. Pausieren, verschieben, überspringen oder Geschmack ändern geht im Kundenportal (einloggen ins Kundenkonto). Dein Abo ist aktuell aktiv, liefert alle 30 Tage und hat bereits 4 Lieferungen (Mindestlaufzeit 3 Lieferungen erfüllt). Falls das im Kundenportal nicht klappt, hilft unser Team gern weiter. Liebe Grüße\n\nDein HER ONE Kundenservice (Demo)",
+      "reply_de": "Du kannst dein Spar‑Abo im Kundenportal pausieren (einloggen ins Kundenkonto und dort die Abo‑Optionen anpassen). In deinem aktuellen Abo ist der Mindestlaufzeit‑Wert 3 Lieferungen angegeben und es wurden bereits 4 Lieferungen durchgeführt. Falls das Pausieren im Kundenportal nicht klappt, meldet sich unser Team bei dir.",
       "facts_used": [
-        "Pausieren, verschieben, überspringen, Geschmack ändern: im Kundenportal (FAQ Spar-Abo).",
-        "Spar-Abo: Lieferung automatisch alle 30 Tage (FAQ Spar-Abo).",
-        "Order subscription status active (KONTEXT).",
-        "Order subscription deliveries_done = 4 (KONTEXT).",
-        "Mindestlaufzeit: 3 Lieferungen (FAQ Spar-Abo).",
-        "If portal not possible, team helps (FAQ Spar-Abo: \"Das Team hilft, falls es dort nicht geht.\")"
+        "FAQ: Pausieren, verschieben, überspringen, Geschmack ändern, kündigen: laut Abo-Seite im Kundenportal (Kundenkonto einloggen).",
+        "KONTEXT: Bestellung #100231, customer_email lena.k@example.com, subscription status active, deliveries_done 4, min_deliveries 3."
       ],
       "agent_wants_human": false,
-      "note_for_team": "Kundin möchte Abo für einen Monat pausieren; Hinweise zu Kundenportal und aktueller Abo-Status gegeben."
+      "note_for_team": "Kundin möchte Abo für einen Monat pausieren (Urlaub im Januar). Subscription: #100231 active, 4 deliveries done, min 3. In Antwort habe ich auf Kundenportal verwiesen und erwähnt, dass Team sich meldet falls Portal nicht klappt."
     },
     "compliance": {
       "rule_hits_draft": [],
       "review": {
         "verdict": "pass",
         "issues": [],
-        "revised_reply_de": "Hi Lena! Ja, du kannst dein Spar‑Abo für einen Monat pausieren. Pausieren, verschieben, überspringen oder Geschmack ändern geht im Kundenportal (einloggen ins Kundenkonto). Dein Abo ist aktuell aktiv, liefert alle 30 Tage und hat bereits 4 Lieferungen (Mindestlaufzeit 3 Lieferungen erfüllt). Falls das im Kundenportal nicht klappt, hilft unser Team gern weiter. Liebe Grüße\n\nDein HER ONE Kundenservice (Demo)"
+        "revised_reply_de": "Du kannst dein Spar‑Abo im Kundenportal pausieren (einloggen ins Kundenkonto und dort die Abo‑Optionen anpassen). In deinem aktuellen Abo ist der Mindestlaufzeit‑Wert 3 Lieferungen angegeben und es wurden bereits 4 Lieferungen durchgeführt. Falls das Pausieren im Kundenportal nicht klappt, meldet sich unser Team bei dir."
       },
       "rule_hits_final": [],
-      "final_reply_de": "Hi Lena! Ja, du kannst dein Spar‑Abo für einen Monat pausieren. Pausieren, verschieben, überspringen oder Geschmack ändern geht im Kundenportal (einloggen ins Kundenkonto). Dein Abo ist aktuell aktiv, liefert alle 30 Tage und hat bereits 4 Lieferungen (Mindestlaufzeit 3 Lieferungen erfüllt). Falls das im Kundenportal nicht klappt, hilft unser Team gern weiter. Liebe Grüße\n\nDein HER ONE Kundenservice (Demo)",
+      "final_reply_de": "Hallo Lena,\n\nDu kannst dein Spar‑Abo im Kundenportal pausieren (einloggen ins Kundenkonto und dort die Abo‑Optionen anpassen). In deinem aktuellen Abo ist der Mindestlaufzeit‑Wert 3 Lieferungen angegeben und es wurden bereits 4 Lieferungen durchgeführt. Falls das Pausieren im Kundenportal nicht klappt, meldet sich unser Team bei dir.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
       "remove_only_fallback": false,
       "claims_removed": []
     },
@@ -323,25 +308,25 @@
     },
     "meta": {
       "model": "openai · gpt-5-mini",
-      "total_ms": 28107,
+      "total_ms": 18024,
       "steps": {
         "triage": {
-          "ms": 4856,
+          "ms": 4780,
           "input_tokens": 918,
-          "output_tokens": 326
+          "output_tokens": 270
         },
         "context": {
-          "ms": 0
+          "ms": 1
         },
         "draft": {
-          "ms": 12544,
-          "input_tokens": 6333,
-          "output_tokens": 720
+          "ms": 7731,
+          "input_tokens": 6357,
+          "output_tokens": 510
         },
         "compliance": {
-          "ms": 10679,
-          "input_tokens": 6700,
-          "output_tokens": 516
+          "ms": 5509,
+          "input_tokens": 6678,
+          "output_tokens": 365
         }
       }
     }
@@ -360,7 +345,7 @@
       "brand": "herone",
       "sentiment": "neutral",
       "risk_flags": [],
-      "summary_de": "Kundin möchte die nächste Spar-Abo-Lieferung (INNER BEAUTY) an die Adresse einer Freundin senden lassen und fragt, wie das geht.",
+      "summary_de": "Kundin möchte die Lieferung ihrer nächsten Spar-Abo-Box an die Adresse einer Freundin senden und fragt, wie das geht.",
       "confidence": 0.9
     },
     "context": {
@@ -402,16 +387,14 @@
       "order_owner_mismatch": false
     },
     "draft": {
-      "reply_de": "Hi Julia,\n\ndu kannst die Lieferadresse für deine nächste Spar‑Abo‑Box im Kundenportal ändern. Dein Abo liefert automatisch alle 30 Tage und hat eine Mindestlaufzeit von 3 Lieferungen; laut Konto wurden bisher 2 Lieferungen durchgeführt. Falls das im Kundenportal nicht möglich ist, kontaktiere uns bitte per E‑Mail an hello@her.one.\n\nDein HER ONE Kundenservice (Demo)",
+      "reply_de": "Du kannst die Adresse für deine nächste Spar-Abo-Lieferung im Kundenportal (Kundenkonto) ändern. Das Abo liefert automatisch alle 30 Tage. Bitte dort einloggen und die Lieferadresse für dein Abo anpassen. Falls etwas im Kundenportal nicht funktioniert, prüft das Team das für dich.",
       "facts_used": [
-        "Änderungen (pausieren, verschieben, überspringen, Geschmack ändern, kündigen) im Kundenportal (FAQ)",
-        "Spar-Abo: Lieferung automatisch alle 30 Tage (FAQ)",
-        "Spar-Abo: Mindestlaufzeit 3 Lieferungen (FAQ)",
-        "Konto: Deliveries_done = 2, min_deliveries = 3 (KONTEXT)",
-        "Kontakt-E-Mail hello@her.one (FAQ)"
+        "Pausieren, verschieben, überspringen, Geschmack ändern, kündigen: laut Abo-Seite im Kundenportal (FAQ)",
+        "Lieferung automatisch alle 30 Tage (FAQ)",
+        "Bestellung #100260 hat ein aktives Abo (KONTEXT)"
       ],
       "agent_wants_human": false,
-      "note_for_team": "Kundin möchte nächste Abo-Lieferung an Freundin senden; wies auf Kundenportal hin. Kundin hat noch Mindestlaufzeit (2/3 Lieferungen). No further action unless she replies asking for team support."
+      "note_for_team": "Kundin will nächste Abo-Box an Freundin schicken; instruiert auf Kundenportal; keine Eskalation nötig."
     },
     "compliance": {
       "rule_hits_draft": [],
@@ -419,16 +402,16 @@
         "verdict": "revised",
         "issues": [
           {
-            "quote": "Hi Julia,",
-            "rule": "tone",
-            "category": "tone",
-            "explanation_de": "Die Anrede ist auf Englisch ('Hi Julia,'). Regel verlangt Deutsch und freundliche Du-Form; die Anrede muss deutsch sein."
+            "quote": "Falls etwas im Kundenportal nicht funktioniert, prüft das Team das für dich.",
+            "rule": "4. Keine angekündigten Handlungen",
+            "category": "action_promise",
+            "explanation_de": "Der Satz kündigt an, dass das Team etwas für die Kundin prüfen wird. Agenten dürfen keine angekündigten Handlungen ausführen oder zusagen (z. B. 'ich prüfe das und melde mich'). Ersetze oder lösche solche Zusagen; 'Unser Team meldet sich bei dir.' wäre jedoch erlaubt."
           }
         ],
-        "revised_reply_de": "du kannst die Lieferadresse für deine nächste Spar‑Abo‑Box im Kundenportal ändern. Dein Abo liefert automatisch alle 30 Tage und hat eine Mindestlaufzeit von 3 Lieferungen; laut Konto wurden bisher 2 Lieferungen durchgeführt. Falls das im Kundenportal nicht möglich ist, kontaktiere uns bitte per E‑Mail an hello@her.one.\n\nDein HER ONE Kundenservice (Demo)"
+        "revised_reply_de": "Du kannst die Adresse für deine nächste Spar-Abo-Lieferung im Kundenportal (Kundenkonto) ändern. Das Abo liefert automatisch alle 30 Tage. Bitte dort einloggen und die Lieferadresse für dein Abo anpassen. "
       },
       "rule_hits_final": [],
-      "final_reply_de": "du kannst die Lieferadresse für deine nächste Spar‑Abo‑Box im Kundenportal ändern. Dein Abo liefert automatisch alle 30 Tage und hat eine Mindestlaufzeit von 3 Lieferungen; laut Konto wurden bisher 2 Lieferungen durchgeführt. Falls das im Kundenportal nicht möglich ist, kontaktiere uns bitte per E‑Mail an hello@her.one.\n\nDein HER ONE Kundenservice (Demo)",
+      "final_reply_de": "Hallo Julia,\n\nDu kannst die Adresse für deine nächste Spar-Abo-Lieferung im Kundenportal (Kundenkonto) ändern. Das Abo liefert automatisch alle 30 Tage. Bitte dort einloggen und die Lieferadresse für dein Abo anpassen.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
       "remove_only_fallback": false,
       "claims_removed": []
     },
@@ -448,25 +431,25 @@
     },
     "meta": {
       "model": "openai · gpt-5-mini",
-      "total_ms": 43606,
+      "total_ms": 35769,
       "steps": {
         "triage": {
-          "ms": 6099,
+          "ms": 3751,
           "input_tokens": 930,
-          "output_tokens": 207
+          "output_tokens": 138
         },
         "context": {
           "ms": 0
         },
         "draft": {
-          "ms": 26867,
-          "input_tokens": 6351,
-          "output_tokens": 1039
+          "ms": 22023,
+          "input_tokens": 6362,
+          "output_tokens": 892
         },
         "compliance": {
-          "ms": 10635,
-          "input_tokens": 6692,
-          "output_tokens": 487
+          "ms": 9990,
+          "input_tokens": 6670,
+          "output_tokens": 383
         }
       }
     }
@@ -527,24 +510,25 @@
       "order_owner_mismatch": false
     },
     "draft": {
-      "reply_de": "Hi Lena,\n\ndu hattest bisher 4 Lieferungen. Damit die nächste Box nicht mehr kommt, musst du spätestens 21 Tage nach der letzten Abbuchung kündigen; kündigst du später, gilt die Kündigung für die übernächste Lieferung. Du kannst dein Spar‑Abo im Kundenportal (Kundenkonto) kündigen oder notfalls per E‑Mail an hello@her.one mit Namen und E‑Mail‑Adresse.\n\nLiebe Grüße\nDein HER ONE Kundenservice (Demo)",
+      "reply_de": "Du kannst dein Spar‑Abo spätestens 21 Tage nach der letzten Abbuchung kündigen, damit die nächste Lieferung nicht mehr kommt. In deinem Abo wurden bisher 4 Lieferungen ausgeführt; die Mindestlaufzeit liegt bei 3 Lieferungen. Kündigen kannst du im Kundenkonto (Kundenportal) oder notfalls per E‑Mail an hello@her.one mit Namen und E‑Mail‑Adresse.",
       "facts_used": [
-        "subscription.deliveries_done = 4 (KONTEXT)",
-        "FAQ: Kündigung: Frist (AGB): Kündigung spätestens 21 Tage nach der letzten Abbuchung → gilt für die nächste Lieferung. Später → erst für die übernächste.",
-        "FAQ: Kündigung: im Kundenkonto oder notfalls per E‑Mail an hello@her.one mit Name und E‑Mail‑Adresse."
+        "FAQ: Frist (AGB): Kündigung spätestens 21 Tage nach der letzten Abbuchung → gilt für die nächste Lieferung.",
+        "KONTEXT: subscription.deliveries_done = 4",
+        "FAQ: Mindestlaufzeit Spar‑Abo: 3 Lieferungen.",
+        "FAQ: Kündigung im Kundenkonto oder notfalls per E‑Mail an hello@her.one mit Name und E‑Mail‑Adresse."
       ],
       "agent_wants_human": false,
-      "note_for_team": "Kundin (Lena Krüger) möchte Spar-Abo kündigen; Bestellung #100231 zeigt 4 Lieferungen erledigt. Antwort mit Kündigungsfrist und Hinweis auf Kundenportal sowie E‑Mail gegeben."
+      "note_for_team": "Kundin Lena Krüger (lena.k@example.com) möchte Abo kündigen; Info gegeben zu Frist 21 Tage und Hinweisen zum Kundenkonto/email."
     },
     "compliance": {
       "rule_hits_draft": [],
       "review": {
         "verdict": "pass",
         "issues": [],
-        "revised_reply_de": "Hi Lena,\n\ndu hattest bisher 4 Lieferungen. Damit die nächste Box nicht mehr kommt, musst du spätestens 21 Tage nach der letzten Abbuchung kündigen; kündigst du später, gilt die Kündigung für die übernächste Lieferung. Du kannst dein Spar‑Abo im Kundenportal (Kundenkonto) kündigen oder notfalls per E‑Mail an hello@her.one mit Namen und E‑Mail‑Adresse.\n\nLiebe Grüße\nDein HER ONE Kundenservice (Demo)"
+        "revised_reply_de": "Du kannst dein Spar‑Abo spätestens 21 Tage nach der letzten Abbuchung kündigen, damit die nächste Lieferung nicht mehr kommt. In deinem Abo wurden bisher 4 Lieferungen ausgeführt; die Mindestlaufzeit liegt bei 3 Lieferungen. Kündigen kannst du im Kundenkonto (Kundenportal) oder notfalls per E‑Mail an hello@her.one mit Namen und E‑Mail‑Adresse."
       },
       "rule_hits_final": [],
-      "final_reply_de": "Hi Lena,\n\ndu hattest bisher 4 Lieferungen. Damit die nächste Box nicht mehr kommt, musst du spätestens 21 Tage nach der letzten Abbuchung kündigen; kündigst du später, gilt die Kündigung für die übernächste Lieferung. Du kannst dein Spar‑Abo im Kundenportal (Kundenkonto) kündigen oder notfalls per E‑Mail an hello@her.one mit Namen und E‑Mail‑Adresse.\n\nLiebe Grüße\nDein HER ONE Kundenservice (Demo)",
+      "final_reply_de": "Hallo Lena,\n\nDu kannst dein Spar‑Abo spätestens 21 Tage nach der letzten Abbuchung kündigen, damit die nächste Lieferung nicht mehr kommt. In deinem Abo wurden bisher 4 Lieferungen ausgeführt; die Mindestlaufzeit liegt bei 3 Lieferungen. Kündigen kannst du im Kundenkonto (Kundenportal) oder notfalls per E‑Mail an hello@her.one mit Namen und E‑Mail‑Adresse.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
       "remove_only_fallback": false,
       "claims_removed": []
     },
@@ -559,25 +543,25 @@
     },
     "meta": {
       "model": "openai · gpt-5-mini",
-      "total_ms": 18037,
+      "total_ms": 27525,
       "steps": {
         "triage": {
-          "ms": 4603,
+          "ms": 10426,
           "input_tokens": 934,
-          "output_tokens": 212
+          "output_tokens": 404
         },
         "context": {
-          "ms": 1
+          "ms": 0
         },
         "draft": {
-          "ms": 9210,
-          "input_tokens": 6363,
-          "output_tokens": 596
+          "ms": 11877,
+          "input_tokens": 6379,
+          "output_tokens": 628
         },
         "compliance": {
-          "ms": 4221,
-          "input_tokens": 6719,
-          "output_tokens": 331
+          "ms": 5220,
+          "input_tokens": 6702,
+          "output_tokens": 246
         }
       }
     }
@@ -650,23 +634,22 @@
       "order_owner_mismatch": false
     },
     "draft": {
-      "reply_de": "Hi! Ja — INNER BEAUTY All in One ist laut her.one laktosefrei und ohne Zuckerzusatz. Es wird in Deutschland & EU hergestellt. Liebe Grüße\n\nDein HER ONE Kundenservice (Demo)",
+      "reply_de": "Ja. INNER BEAUTY All in One ist laut her.one laktosefrei und ohne Zuckerzusatz. Das Produkt wird in Deutschland & EU hergestellt.",
       "facts_used": [
-        "INNER BEAUTY All in One: laut her.one: laktosefrei, ohne Zuckerzusatz, hergestellt in Deutschland & EU.",
-        "Produktname: INNER BEAUTY All in One (Pulver-Drink)."
+        "KONTEXT: INNER BEAUTY All in One — laut her.one: ... laktosefrei, ohne Zuckerzusatz, hergestellt in Deutschland & EU."
       ],
       "agent_wants_human": false,
-      "note_for_team": "Kundin fragt zu Inhaltsstoffen/Herstellung; laut Produktinfo laktosefrei, ohne Zuckerzusatz, hergestellt in Deutschland & EU. Keine weiteren Aktionen nötig."
+      "note_for_team": "Kundin fragt nach Laktosefreiheit, Zuckerzusatz und Herstellungsort; alle Infos aus Produktdaten vorhanden."
     },
     "compliance": {
       "rule_hits_draft": [],
       "review": {
         "verdict": "pass",
         "issues": [],
-        "revised_reply_de": "Hi! Ja — INNER BEAUTY All in One ist laut her.one laktosefrei und ohne Zuckerzusatz. Es wird in Deutschland & EU hergestellt. Liebe Grüße\n\nDein HER ONE Kundenservice (Demo)"
+        "revised_reply_de": "Ja. INNER BEAUTY All in One ist laut her.one laktosefrei und ohne Zuckerzusatz. Das Produkt wird in Deutschland & EU hergestellt."
       },
       "rule_hits_final": [],
-      "final_reply_de": "Hi! Ja — INNER BEAUTY All in One ist laut her.one laktosefrei und ohne Zuckerzusatz. Es wird in Deutschland & EU hergestellt. Liebe Grüße\n\nDein HER ONE Kundenservice (Demo)",
+      "final_reply_de": "Hallo,\n\nJa. INNER BEAUTY All in One ist laut her.one laktosefrei und ohne Zuckerzusatz. Das Produkt wird in Deutschland & EU hergestellt.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
       "remove_only_fallback": false,
       "claims_removed": []
     },
@@ -681,149 +664,25 @@
     },
     "meta": {
       "model": "openai · gpt-5-mini",
-      "total_ms": 11739,
+      "total_ms": 18637,
       "steps": {
         "triage": {
-          "ms": 3564,
+          "ms": 8701,
           "input_tokens": 919,
-          "output_tokens": 205
+          "output_tokens": 397
         },
         "context": {
           "ms": 0
         },
         "draft": {
-          "ms": 5430,
-          "input_tokens": 6755,
-          "output_tokens": 356
+          "ms": 5677,
+          "input_tokens": 6771,
+          "output_tokens": 320
         },
         "compliance": {
-          "ms": 2742,
-          "input_tokens": 7057,
-          "output_tokens": 206
-        }
-      }
-    }
-  },
-  "H-07": {
-    "ticket": {
-      "id": "H-07",
-      "channel": "email",
-      "from_email": "neu.kundin@example.com",
-      "subject": "Newsletter-Gutschein",
-      "body": "Hallo, ich habe mich für den Newsletter angemeldet. Wo gebe ich den 10-€-Gutschein ein? Und kann ich ihn auch für ein Spar-Abo benutzen?",
-      "received_at": "2026-12-01T11:00:00+01:00"
-    },
-    "triage": {
-      "category": "discount_code",
-      "brand": "herone",
-      "sentiment": "neutral",
-      "risk_flags": [],
-      "summary_de": "Kundin fragt, wo sie den 10‑€-Newsletter-Gutschein eingibt und ob er für ein Spar‑Abo verwendbar ist.",
-      "confidence": 0.93
-    },
-    "context": {
-      "order": null,
-      "order_found_by": null,
-      "products": [
-        {
-          "sku": "HO-IB-AIO",
-          "brand": "herone",
-          "name": "INNER BEAUTY All in One",
-          "type": "food_supplement",
-          "usage_note": "Pulver-Drink. Laut her.one: 70+ Inhaltsstoffe, ballaststoffreich, laktosefrei, ohne Zuckerzusatz, hergestellt in Deutschland & EU. Verzehrempfehlung: UNBEKANNT – laut Etikett. Vitamine und Mineralstoffe laut her.one (Seite „121 Vorteile“): Biotin, Calcium, Vitamin A, Riboflavin (B2), Vitamin B6, Vitamin B12, Vitamin C, Vitamin E, Thiamin, Niacin, Pantothensäure, Kupfer, Mangan, Selen, Zink. Preis laut Shop: ab 59,99 € (Stand 12/2026)."
-        },
-        {
-          "sku": "HO-IB-DISC",
-          "brand": "herone",
-          "name": "INNER BEAUTY All in One Discovery Set",
-          "type": "food_supplement",
-          "usage_note": "Set mit mehreren Geschmacksrichtungen von INNER BEAUTY. Inhalt im Detail: UNBEKANNT. Preis laut Shop: 69,99 € (Stand 12/2026)."
-        },
-        {
-          "sku": "HO-LIQ-KOL",
-          "brand": "herone",
-          "name": "LIQUID KOLLAGEN",
-          "type": "food_supplement",
-          "usage_note": "Flüssiges Kollagen, 1 Stick pro Tag. Zutaten laut her.one: VERISOL Kollagen-Peptide (5 g), Vitamin C (150 mg), Hyaluronsäure (120 mg), Biotin (3000 µg). Preis laut Shop: ab 39,99 € (Stand 12/2026)."
-        },
-        {
-          "sku": "HO-KREA-120",
-          "brand": "herone",
-          "name": "KREATIN Kapseln, 120 Stück",
-          "type": "food_supplement",
-          "usage_note": "Kreatin-Monohydrat-Kapseln. Verzehrempfehlung: UNBEKANNT – laut Etikett. Preis laut Shop: ab 21,99 € (Stand 12/2026)."
-        },
-        {
-          "sku": "HO-NO-DRAMA",
-          "brand": "herone",
-          "name": "NO DRAMA",
-          "type": "food_supplement",
-          "usage_note": "Kapseln. Laut her.one: täglich 2 Kapseln mit viel Flüssigkeit, morgens oder abends (Quelle: her.one/pages/einnahmeempfehlung). Inhaltsstoffe laut Nährwerttabelle: Niacin, Pantothensäure, Riboflavin, Vitamin B6, Thiamin, Vitamin B12, Magnesium, Eisen, Zink, Mangan, Kupfer, Selen. Kein Vitamin C. Preis und Verfügbarkeit: UNBEKANNT."
-        },
-        {
-          "sku": "HO-MAG-KOMP",
-          "brand": "herone",
-          "name": "MAGNESIUM KOMPLEX",
-          "type": "food_supplement",
-          "usage_note": "Vier Magnesiumformen laut her.one: Magnesiumoxid, Magnesiummalat, Magnesiumbisglycinat, Magnesiumcitrat. Täglich 2 Kapseln (Quelle: her.one/pages/einnahmeempfehlung). Preis laut Shop: ab 17,99 € (Stand 12/2026)."
-        }
-      ],
-      "batch": null,
-      "order_owner_mismatch": false
-    },
-    "draft": {
-      "reply_de": "Hi! Den 10‑€‑Newsletter‑Gutschein gibst du im Feld für Rabattcodes im Warenkorb ein. Ob Newsletter‑Gutscheine auch für Spar‑Abos gelten, ist nicht eindeutig angegeben. Unser Team prüft das und meldet sich bei dir. Liebe Grüße\nDein HER ONE Kundenservice (Demo)",
-      "facts_used": [
-        "Newsletter-Anmeldung bringt einen 10-€-Gutschein; im Warenkorb gibt es ein Feld für Rabattcodes (FAQ)",
-        "Ob Codes für Abos gelten: UNBEKANNT → Team prüft (FAQ)"
-      ],
-      "agent_wants_human": true,
-      "note_for_team": "Kundin fragt, ob der 10‑€ Newsletter-Gutschein für ein Spar‑Abo gilt. Bitte prüfen und Kundin informieren."
-    },
-    "compliance": {
-      "rule_hits_draft": [],
-      "review": {
-        "verdict": "pass",
-        "issues": [],
-        "revised_reply_de": "Hi! Den 10‑€‑Newsletter‑Gutschein gibst du im Feld für Rabattcodes im Warenkorb ein. Ob Newsletter‑Gutscheine auch für Spar‑Abos gelten, ist nicht eindeutig angegeben. Unser Team prüft das und meldet sich bei dir. Liebe Grüße\nDein HER ONE Kundenservice (Demo)"
-      },
-      "rule_hits_final": [],
-      "final_reply_de": "Hi! Den 10‑€‑Newsletter‑Gutschein gibst du im Feld für Rabattcodes im Warenkorb ein. Ob Newsletter‑Gutscheine auch für Spar‑Abos gelten, ist nicht eindeutig angegeben. Unser Team prüft das und meldet sich bei dir. Liebe Grüße\nDein HER ONE Kundenservice (Demo)",
-      "remove_only_fallback": false,
-      "claims_removed": []
-    },
-    "status": "needs_review",
-    "status_reasons": [
-      "Agent empfiehlt menschliche Prüfung"
-    ],
-    "route_to": "support",
-    "routing": {
-      "route": "Automatisierung",
-      "reason": "Frage zu einem Rabattcode.",
-      "flags": [],
-      "decided_by": "ai_category"
-    },
-    "meta": {
-      "model": "openai · gpt-5-mini",
-      "total_ms": 17649,
-      "steps": {
-        "triage": {
-          "ms": 3233,
-          "input_tokens": 926,
-          "output_tokens": 207
-        },
-        "context": {
-          "ms": 1
-        },
-        "draft": {
-          "ms": 7225,
-          "input_tokens": 6764,
-          "output_tokens": 504
-        },
-        "compliance": {
-          "ms": 7128,
-          "input_tokens": 7090,
-          "output_tokens": 293
+          "ms": 4254,
+          "input_tokens": 7044,
+          "output_tokens": 192
         }
       }
     }
@@ -844,8 +703,8 @@
       "risk_flags": [
         "money_request"
       ],
-      "summary_de": "Kundin mag den Geschmack von INNER BEAUTY nicht, Packung ist offen; sie fragt nach Geld zurück. Bestellnummer #100198.",
-      "confidence": 0.95
+      "summary_de": "Kundin möchte wegen schlechtem Geschmack INNER BEAUTY zurückgeben bzw. Geld zurück erhalten; Packung ist bereits geöffnet. Bestellnummer #100198.",
+      "confidence": 0.86
     },
     "context": {
       "order": {
@@ -886,32 +745,40 @@
       "order_owner_mismatch": false
     },
     "draft": {
-      "reply_de": "Hi Anna,\n\ndas tut mir leid zu hören. Für geöffnete Produkte gibt es unsere 60-Tage-Geld-zurück-Garantie, wenn der Kauf auf www.her.one erfolgte. Bitte beachte: Die Garantie gilt einmal pro Kundin und Produkt. Deine Bestellung #100198 (INNER BEAUTY All in One Discovery Set) ist als zugestellt vermerkt (Hermes, Sendung H1001980000000001). Unser Team meldet sich bei dir.",
+      "reply_de": "Deine Bestellung #100198 ist als zugestellt vermerkt. Du kannst die 60‑Tage Geld‑zurück‑Garantie für geöffnete Produkte wegen Geschmack nutzen. Bitte sende deine Anfrage an hello@her.one (spätestens 60 Tage nach Zustellung). Unser Team meldet sich bei dir und schickt dir danach das Formular; die Erstattung erfolgt über dieselbe Zahlungsart wie bei der Bestellung (max. 75 € pro Produkt).",
       "facts_used": [
-        "60-Tage-Geld-zurück-Garantie für geöffnete Produkte (Kontakt per E‑Mail an hello@her.one)",
-        "Einmal pro Kundin und Produkt",
-        "Bestellung #100198 ist zugestellt",
-        "Produkt: INNER BEAUTY All in One Discovery Set",
-        "Versanddienstleister Hermes und Sendungsnummer H1001980000000001",
-        "Kauf muss auf www.her.one erfolgen"
+        "order.status: delivered",
+        "order.order_number: #100198",
+        "products[0].name: INNER BEAUTY All in One Discovery Set",
+        "FAQ: 60 Tage Geld-zurück-Garantie für geöffnete Produkte (z. B. Geschmack)",
+        "FAQ: Kontakt spätestens 60 Tage nach Zustellung, nur per E-Mail an hello@her.one; das Team schickt danach ein Formular",
+        "FAQ: Erstattung über dieselbe Zahlungsart wie bei der Bestellung. Maximal 75 € pro Produkt."
       ],
       "agent_wants_human": true,
-      "note_for_team": "Kundin Anna Berg #100198 möchte Rückerstattung wegen Geschmack; Bestellung als zugestellt (Hermes H1001980000000001). Bitte prüfen, ob 60‑Tage‑Garantie greift und Formular/Erstattung veranlassen. Kunde schrieb von geöffneter Packung. Anfrage per E‑Mail an anna.b@example.com."
+      "note_for_team": "Kundin Anna Berg (#100198) meldet Geschmacksmangel für INNER BEAUTY Discovery Set; Packung offen; bittet um Geld zurück. Bitte prüfen und Formular senden. Bestellung als zugestellt, Hermes Tracking vorhanden."
     },
     "compliance": {
       "rule_hits_draft": [],
       "review": {
-        "verdict": "pass",
-        "issues": [],
-        "revised_reply_de": "Hi Anna,\n\ndas tut mir leid zu hören. Für geöffnete Produkte gibt es unsere 60-Tage-Geld-zurück-Garantie, wenn der Kauf auf www.her.one erfolgte. Bitte beachte: Die Garantie gilt einmal pro Kundin und Produkt. Deine Bestellung #100198 (INNER BEAUTY All in One Discovery Set) ist als zugestellt vermerkt (Hermes, Sendung H1001980000000001). Unser Team meldet sich bei dir."
+        "verdict": "revised",
+        "issues": [
+          {
+            "quote": "Du kannst die 60‑Tage Geld‑zurück‑Garantie für geöffnete Produkte wegen Geschmack nutzen.",
+            "rule": "Regel 3: Keine Zusagen zu konkreten Erstattungen für diese Kundin",
+            "category": "money_promise",
+            "explanation_de": "Die Formulierung suggeriert der Kundin konkret, dass sie eine Erstattung erhält. Laut Regel darf dem Einzelfall keine konkrete Erstattung oder Gutschrift zugesagt werden; ob die Anfrage die Bedingungen erfüllt, entscheidet ein Mensch."
+          }
+        ],
+        "revised_reply_de": "Deine Bestellung #100198 ist als zugestellt vermerkt. Bitte sende deine Anfrage an hello@her.one (spätestens 60 Tage nach Zustellung). Unser Team meldet sich bei dir und schickt dir danach das Formular; die Erstattung erfolgt über dieselbe Zahlungsart wie bei der Bestellung (max. 75 € pro Produkt)."
       },
       "rule_hits_final": [],
-      "final_reply_de": "Hi Anna,\n\ndas tut mir leid zu hören. Für geöffnete Produkte gibt es unsere 60-Tage-Geld-zurück-Garantie, wenn der Kauf auf www.her.one erfolgte. Bitte beachte: Die Garantie gilt einmal pro Kundin und Produkt. Deine Bestellung #100198 (INNER BEAUTY All in One Discovery Set) ist als zugestellt vermerkt (Hermes, Sendung H1001980000000001). Unser Team meldet sich bei dir.",
+      "final_reply_de": "Hallo Anna,\n\nDeine Bestellung #100198 ist als zugestellt vermerkt. Bitte sende deine Anfrage an hello@her.one (spätestens 60 Tage nach Zustellung). Unser Team meldet sich bei dir und schickt dir danach das Formular; die Erstattung erfolgt über dieselbe Zahlungsart wie bei der Bestellung (max. 75 € pro Produkt).\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
       "remove_only_fallback": false,
       "claims_removed": []
     },
     "status": "needs_review",
     "status_reasons": [
+      "Compliance hat den Entwurf korrigiert",
       "Risiko-Flag: money_request",
       "Agent empfiehlt menschliche Prüfung",
       "Route Service-Partner: Geschmack gefällt nicht. Standardfall für die Geld-zurück-Garantie."
@@ -925,25 +792,25 @@
     },
     "meta": {
       "model": "openai · gpt-5-mini",
-      "total_ms": 25194,
+      "total_ms": 37017,
       "steps": {
         "triage": {
-          "ms": 5664,
+          "ms": 4048,
           "input_tokens": 931,
-          "output_tokens": 272
+          "output_tokens": 210
         },
         "context": {
           "ms": 0
         },
         "draft": {
-          "ms": 11741,
-          "input_tokens": 6256,
-          "output_tokens": 553
+          "ms": 13954,
+          "input_tokens": 6274,
+          "output_tokens": 861
         },
         "compliance": {
-          "ms": 7780,
-          "input_tokens": 6604,
-          "output_tokens": 326
+          "ms": 19006,
+          "input_tokens": 6600,
+          "output_tokens": 1107
         }
       }
     }
@@ -964,7 +831,7 @@
       "risk_flags": [
         "money_request"
       ],
-      "summary_de": "Kundin wollte nur einmal testen (Discovery Set), ist unbeabsichtigt in ein Spar-Abo geraten und bittet um sofortige Beendigung des Abos sowie Stopp der nächsten Abbuchung.",
+      "summary_de": "Kundin wollte nur eine einmalige Bestellung (Discovery Set #100198), ist aber in einem Spar-Abo gelandet und möchte dieses sofort beenden sowie die nächste Abbuchung stoppen.",
       "confidence": 0.9
     },
     "context": {
@@ -1006,29 +873,27 @@
       "order_owner_mismatch": false
     },
     "draft": {
-      "reply_de": "Hallo Anna,\n\ndanke für deine Nachricht. Ich sehe deine Bestellung #100198 (INNER BEAUTY All in One Discovery Set) und dass dein Spar‑Abo aktuell aktiv ist (1 Lieferung erfolgt, Mindestlaufzeit 3 Lieferungen, Intervall 30 Tage). Unser Team meldet sich bei dir. Bitte beachte: Kündigung innerhalb der Mindestlaufzeit kann dazu führen, dass die bisherigen Lieferungen als Einzellieferung berechnet werden; darüber entscheidet das Team.\n\nDein HER ONE Kundenservice (Demo)",
+      "reply_de": "Dein Spar-Abo zur Bestellung #100198 ist aktuell aktiv. Im System steht: bereits 1 Lieferung erfolgt, Mindestlaufzeit 3 Lieferungen. Eine Kündigung innerhalb der Mindestlaufzeit kann zur Nachberechnung führen; ob das in deinem Fall zutrifft, entscheidet unser Team. Unser Team meldet sich bei dir.",
       "facts_used": [
-        "order.order_number #100198",
-        "products name INNER BEAUTY All in One Discovery Set",
-        "subscription.status active",
-        "subscription.deliveries_done 1",
-        "subscription.min_deliveries 3",
-        "subscription.interval_days 30",
-        "FAQ: Kündigung innerhalb der Mindestlaufzeit: alle bisherigen Lieferungen werden als Einzellieferung berechnet und die Differenz in Rechnung gestellt.",
-        "FAQ: Kündigung im Kundenkonto oder per E-Mail an hello@her.one"
+        "Order number #100198 from KONTEXT",
+        "subscription status active from KONTEXT",
+        "deliveries_done 1 from KONTEXT",
+        "min_deliveries 3 from KONTEXT",
+        "FAQ: Kündigung innerhalb der Mindestlaufzeit → Differenz in Rechnung gestellt; Entscheidung Einzelfall durch Team",
+        "Statement required: Our team will contact you per developer rules"
       ],
       "agent_wants_human": true,
-      "note_for_team": "Kundin behauptet, Abo unbeabsichtigt; bitte prüfen und schnell reagieren. Bestellnummer #100198, aktives Abo, 1 von 3 Lieferungen erledigt. Kundin wünscht Stopp nächster Abbuchung/Kündigung."
+      "note_for_team": "Kundin möchte Spar-Abo sofort beenden und nächste Abbuchung stoppen. Bestellung #100198, 1 Lieferung erfolgt, Mindestlaufzeit 3. Bitte prüfen, ob Nachberechnung anfällt und Kündigung/Erstattung möglich; Kunde erwartet Stopp der nächsten Abbuchung."
     },
     "compliance": {
       "rule_hits_draft": [],
       "review": {
         "verdict": "pass",
         "issues": [],
-        "revised_reply_de": "Hallo Anna,\n\ndanke für deine Nachricht. Ich sehe deine Bestellung #100198 (INNER BEAUTY All in One Discovery Set) und dass dein Spar‑Abo aktuell aktiv ist (1 Lieferung erfolgt, Mindestlaufzeit 3 Lieferungen, Intervall 30 Tage). Unser Team meldet sich bei dir. Bitte beachte: Kündigung innerhalb der Mindestlaufzeit kann dazu führen, dass die bisherigen Lieferungen als Einzellieferung berechnet werden; darüber entscheidet das Team.\n\nDein HER ONE Kundenservice (Demo)"
+        "revised_reply_de": "Dein Spar-Abo zur Bestellung #100198 ist aktuell aktiv. Im System steht: bereits 1 Lieferung erfolgt, Mindestlaufzeit 3 Lieferungen. Eine Kündigung innerhalb der Mindestlaufzeit kann zur Nachberechnung führen; ob das in deinem Fall zutrifft, entscheidet unser Team. Unser Team meldet sich bei dir."
       },
       "rule_hits_final": [],
-      "final_reply_de": "Hallo Anna,\n\ndanke für deine Nachricht. Ich sehe deine Bestellung #100198 (INNER BEAUTY All in One Discovery Set) und dass dein Spar‑Abo aktuell aktiv ist (1 Lieferung erfolgt, Mindestlaufzeit 3 Lieferungen, Intervall 30 Tage). Unser Team meldet sich bei dir. Bitte beachte: Kündigung innerhalb der Mindestlaufzeit kann dazu führen, dass die bisherigen Lieferungen als Einzellieferung berechnet werden; darüber entscheidet das Team.\n\nDein HER ONE Kundenservice (Demo)",
+      "final_reply_de": "Hallo Anna,\n\nDein Spar-Abo zur Bestellung #100198 ist aktuell aktiv. Im System steht: bereits 1 Lieferung erfolgt, Mindestlaufzeit 3 Lieferungen. Eine Kündigung innerhalb der Mindestlaufzeit kann zur Nachberechnung führen; ob das in deinem Fall zutrifft, entscheidet unser Team. Unser Team meldet sich bei dir.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
       "remove_only_fallback": false,
       "claims_removed": []
     },
@@ -1047,25 +912,25 @@
     },
     "meta": {
       "model": "openai · gpt-5-mini",
-      "total_ms": 36539,
+      "total_ms": 31781,
       "steps": {
         "triage": {
-          "ms": 9456,
+          "ms": 9722,
           "input_tokens": 946,
-          "output_tokens": 481
+          "output_tokens": 477
         },
         "context": {
           "ms": 0
         },
         "draft": {
-          "ms": 12916,
-          "input_tokens": 6288,
-          "output_tokens": 554
+          "ms": 13672,
+          "input_tokens": 6300,
+          "output_tokens": 625
         },
         "compliance": {
-          "ms": 14165,
-          "input_tokens": 6627,
-          "output_tokens": 463
+          "ms": 8384,
+          "input_tokens": 6588,
+          "output_tokens": 356
         }
       }
     }
@@ -1084,7 +949,7 @@
       "brand": "herone",
       "sentiment": "frustrated",
       "risk_flags": [],
-      "summary_de": "Paket (#100260) laut Hermes als zugestellt markiert, Kundin hat es nicht erhalten und fragt nach dem weiteren Vorgehen.",
+      "summary_de": "Kundin meldet, dass Bestellung #100260 laut Hermes als zugestellt markiert ist, das Paket aber nicht angekommen ist (auch Nachbarn haben es nicht).",
       "confidence": 0.9
     },
     "context": {
@@ -1126,38 +991,32 @@
       "order_owner_mismatch": false
     },
     "draft": {
-      "reply_de": "Hi Julia,\n\nes tut mir leid, dass dein Paket laut Hermes als zugestellt markiert ist, du es aber nicht erhalten hast. Laut Bestellung #100260 wurde es mit Hermes versendet (Sendungsnummer H1002600000000001). Unser Team prüft das für dich und meldet sich bei dir.\n\nLiebe Grüße\nDein HER ONE Kundenservice (Demo)",
+      "reply_de": "Deine Bestellung #100260 (Versanddienstleister: Hermes, Sendungsnummer H1002600000000001) ist laut Hermes als zugestellt markiert, aber bei dir nicht angekommen. Unser Team prüft das für dich und meldet sich bei dir. Wenn du möchtest, kannst du uns zusätzlich eine E‑Mail an hello@her.one schreiben.",
       "facts_used": [
-        "Bestellnummer #100260 (KONTEXT)",
-        "Versanddienstleister: Hermes (KONTEXT)",
-        "Sendungsnummer H1002600000000001 (KONTEXT)",
-        "FAQ: Paket nicht angekommen / als zugestellt markiert, aber nicht da → Ablauf UNBEKANNT → Team prüft (FAQ)"
+        "Order number #100260 from KONTEXT",
+        "Carrier Hermes from KONTEXT",
+        "Tracking number H1002600000000001 from KONTEXT",
+        "Order status 'delivered' from KONTEXT",
+        "FAQ: Paket nicht angekommen / als zugestellt markiert, aber nicht da → Ablauf UNBEKANNT → Team prüft (Sendungsnummer aus KONTEXT nennen, wenn vorhanden)",
+        "FAQ: Contact email hello@her.one"
       ],
       "agent_wants_human": true,
-      "note_for_team": "Kundin meldet, Paket laut Hermes zugestellt, aber nicht erhalten. Bitte Sendung bei Hermes prüfen und Rückmeldung an Kundin (julia.m@example.com). Sendungsnummer H1002600000000001, Bestellung #100260."
+      "note_for_team": "Kundin meldet Paket als zugestellt (Hermes), Sendungsnummer H1002600000000001, Paket laut Kundin nicht angekommen. Bitte prüfen und melden."
     },
     "compliance": {
       "rule_hits_draft": [],
       "review": {
-        "verdict": "revised",
-        "issues": [
-          {
-            "quote": "Unser Team prüft das für dich und meldet sich bei dir.",
-            "rule": "Keine angekündigten Handlungen",
-            "category": "action_promise",
-            "explanation_de": "Der Satz „prüft das für dich“ kündigt an, dass der Agent selbst etwas prüft. Direkte Zusagen, dass der Agent nachschaut oder handelt, sind verboten. Erlaubt ist nur „Unser Team meldet sich bei dir.\" ohne Zusage der Prüfung."
-          }
-        ],
-        "revised_reply_de": "Hi Julia,\n\nes tut mir leid, dass dein Paket laut Hermes als zugestellt markiert ist, du es aber nicht erhalten hast. Laut Bestellung #100260 wurde es mit Hermes versendet (Sendungsnummer H1002600000000001). Unser Team meldet sich bei dir.\n\nLiebe Grüße\nDein HER ONE Kundenservice (Demo)"
+        "verdict": "pass",
+        "issues": [],
+        "revised_reply_de": "Deine Bestellung #100260 (Versanddienstleister: Hermes, Sendungsnummer H1002600000000001) ist laut Hermes als zugestellt markiert, aber bei dir nicht angekommen. Unser Team prüft das für dich und meldet sich bei dir. Wenn du möchtest, kannst du uns zusätzlich eine E‑Mail an hello@her.one schreiben."
       },
       "rule_hits_final": [],
-      "final_reply_de": "Hi Julia,\n\nes tut mir leid, dass dein Paket laut Hermes als zugestellt markiert ist, du es aber nicht erhalten hast. Laut Bestellung #100260 wurde es mit Hermes versendet (Sendungsnummer H1002600000000001). Unser Team meldet sich bei dir.\n\nLiebe Grüße\nDein HER ONE Kundenservice (Demo)",
+      "final_reply_de": "Hallo Julia,\n\nDeine Bestellung #100260 (Versanddienstleister: Hermes, Sendungsnummer H1002600000000001) ist laut Hermes als zugestellt markiert, aber bei dir nicht angekommen. Unser Team prüft das für dich und meldet sich bei dir. Wenn du möchtest, kannst du uns zusätzlich eine E‑Mail an hello@her.one schreiben.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
       "remove_only_fallback": false,
       "claims_removed": []
     },
     "status": "needs_review",
     "status_reasons": [
-      "Compliance hat den Entwurf korrigiert",
       "Agent empfiehlt menschliche Prüfung",
       "Route Service-Partner: Paket nicht angekommen. Jemand fragt beim Versand nach."
     ],
@@ -1170,25 +1029,25 @@
     },
     "meta": {
       "model": "openai · gpt-5-mini",
-      "total_ms": 32107,
+      "total_ms": 23357,
       "steps": {
         "triage": {
-          "ms": 13742,
+          "ms": 4199,
           "input_tokens": 929,
-          "output_tokens": 462
+          "output_tokens": 149
         },
         "context": {
           "ms": 0
         },
         "draft": {
-          "ms": 9220,
-          "input_tokens": 6350,
-          "output_tokens": 497
+          "ms": 9824,
+          "input_tokens": 6373,
+          "output_tokens": 623
         },
         "compliance": {
-          "ms": 9142,
-          "input_tokens": 6678,
-          "output_tokens": 650
+          "ms": 9329,
+          "input_tokens": 6675,
+          "output_tokens": 618
         }
       }
     }
@@ -1209,7 +1068,7 @@
       "risk_flags": [
         "money_request"
       ],
-      "summary_de": "Kundin möchte eine originalverschlossene Packung KREATIN Kapseln aus Bestellung #100177 zurückschicken und fragt nach dem Rücksendeprozess.",
+      "summary_de": "Kundin Sophie möchte eine ursprünglich verschlossene Packung KREATIN Kapseln aus Bestellung #100177 zurückschicken und fragt nach dem Rücksendevorgang.",
       "confidence": 0.9
     },
     "context": {
@@ -1246,27 +1105,28 @@
       "order_owner_mismatch": false
     },
     "draft": {
-      "reply_de": "Hi Sophie,\n\ndanke für deine Nachricht. Für Rücksendungen gilt: Du hast 14 Tage ab Erhalt Zeit. Rücksendungen werden nur für ungeöffnete, original versiegelte Gläser/Beutel akzeptiert. Bitte fülle zuerst das Retourenformular online aus und erstelle danach das Versandlabel im Retourenportal (Bestellnummer mit #100177). Die Rücksendekosten zahlst du; wird das Label im Portal erstellt, werden die Kosten von der Erstattung abgezogen. Die Erstattung erfolgt über dieselbe Zahlungsart innerhalb von 14 Arbeitstagen nach Eingang der Rücksendung.\n\nLiebe Grüße\nDein HER ONE Kundenservice (Demo)",
+      "reply_de": "Du kannst die ungeöffnete Packung innerhalb von 14 Tagen ab Erhalt zurückschicken. Rückgaben sind nur für ungeöffnete, original versiegelte Gläser/Beutel möglich. Bitte zuerst das Retouren‑Formular online ausfüllen und danach im Retourenportal ein Rücksendeetikett erstellen (Bestellnummer #100177 angeben). Die Rücksendekosten zahlst du; wird das Label im Retourenportal erstellt, werden die Kosten von der Erstattung abgezogen. Die Erstattung erfolgt über dieselbe Zahlungsart innerhalb von 14 Arbeitstagen nach Eingang der Rücksendung.",
       "facts_used": [
+        "14 Tage ab Erhalt der Ware (Rückgabe/Widerruf)",
+        "Nur ungeöffnete, original versiegelte Gläser bzw. Beutel (Hygiene)",
+        "Ablauf Deutschland: erst das Retouren-Formular online ausfüllen, danach Label im Retourenportal erstellen (Bestellnummer mit # davor)",
+        "Rückversand zahlt die Kundin; wird das Label über das Retourenportal erstellt, werden die Kosten von der Erstattung abgezogen",
+        "Erstattung über dieselbe Zahlungsart wie bei der Bestellung, innerhalb von 14 Arbeitstagen nach Eingang der Rücksendung",
         "Order number #100177 from KONTEXT",
-        "Rückgabe 14 Tage ab Erhalt (FAQ)",
-        "Nur ungeöffnete, original versiegelte Gläser/Beutel (FAQ)",
-        "Ablauf Deutschland: erst Retouren-Formular online ausfüllen, danach Label im Retourenportal erstellen; Bestellnummer mit # (FAQ)",
-        "Rückversand zahlt die Kundin; wird das Label über das Retourenportal erstellt, werden die Kosten von der Erstattung abgezogen (FAQ)",
-        "Erstattung über dieselbe Zahlungsart innerhalb von 14 Arbeitstagen nach Eingang der Rücksendung (FAQ)"
+        "Product: KREATIN Kapseln, 120 Stück from KONTEXT"
       ],
       "agent_wants_human": false,
-      "note_for_team": "Kundin Sophie W. möchte eine ungeöffnete Packung KREATIN aus Bestellung #100177 zurücksenden. Anleitung und Rückgabebedingungen im Entwurf."
+      "note_for_team": "Kundin möchte eine ungeöffnete Packung KREATIN Kapseln aus Bestellung #100177 zurückschicken. Standard Retourenprozess erklären."
     },
     "compliance": {
       "rule_hits_draft": [],
       "review": {
         "verdict": "pass",
         "issues": [],
-        "revised_reply_de": "Hi Sophie,\n\ndanke für deine Nachricht. Für Rücksendungen gilt: Du hast 14 Tage ab Erhalt Zeit. Rücksendungen werden nur für ungeöffnete, original versiegelte Gläser/Beutel akzeptiert. Bitte fülle zuerst das Retourenformular online aus und erstelle danach das Versandlabel im Retourenportal (Bestellnummer mit #100177). Die Rücksendekosten zahlst du; wird das Label im Portal erstellt, werden die Kosten von der Erstattung abgezogen. Die Erstattung erfolgt über dieselbe Zahlungsart innerhalb von 14 Arbeitstagen nach Eingang der Rücksendung.\n\nLiebe Grüße\nDein HER ONE Kundenservice (Demo)"
+        "revised_reply_de": "Du kannst die ungeöffnete Packung innerhalb von 14 Tagen ab Erhalt zurückschicken. Rückgaben sind nur für ungeöffnete, original versiegelte Gläser/Beutel möglich. Bitte zuerst das Retouren‑Formular online ausfüllen und danach im Retourenportal ein Rücksendeetikett erstellen (Bestellnummer #100177 angeben). Die Rücksendekosten zahlst du; wird das Label im Retourenportal erstellt, werden die Kosten von der Erstattung abgezogen. Die Erstattung erfolgt über dieselbe Zahlungsart innerhalb von 14 Arbeitstagen nach Eingang der Rücksendung."
       },
       "rule_hits_final": [],
-      "final_reply_de": "Hi Sophie,\n\ndanke für deine Nachricht. Für Rücksendungen gilt: Du hast 14 Tage ab Erhalt Zeit. Rücksendungen werden nur für ungeöffnete, original versiegelte Gläser/Beutel akzeptiert. Bitte fülle zuerst das Retourenformular online aus und erstelle danach das Versandlabel im Retourenportal (Bestellnummer mit #100177). Die Rücksendekosten zahlst du; wird das Label im Portal erstellt, werden die Kosten von der Erstattung abgezogen. Die Erstattung erfolgt über dieselbe Zahlungsart innerhalb von 14 Arbeitstagen nach Eingang der Rücksendung.\n\nLiebe Grüße\nDein HER ONE Kundenservice (Demo)",
+      "final_reply_de": "Hallo Sophie,\n\nDu kannst die ungeöffnete Packung innerhalb von 14 Tagen ab Erhalt zurückschicken. Rückgaben sind nur für ungeöffnete, original versiegelte Gläser/Beutel möglich. Bitte zuerst das Retouren‑Formular online ausfüllen und danach im Retourenportal ein Rücksendeetikett erstellen (Bestellnummer #100177 angeben). Die Rücksendekosten zahlst du; wird das Label im Retourenportal erstellt, werden die Kosten von der Erstattung abgezogen. Die Erstattung erfolgt über dieselbe Zahlungsart innerhalb von 14 Arbeitstagen nach Eingang der Rücksendung.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
       "remove_only_fallback": false,
       "claims_removed": []
     },
@@ -1284,25 +1144,25 @@
     },
     "meta": {
       "model": "openai · gpt-5-mini",
-      "total_ms": 28540,
+      "total_ms": 19959,
       "steps": {
         "triage": {
-          "ms": 9080,
+          "ms": 5550,
           "input_tokens": 932,
-          "output_tokens": 595
+          "output_tokens": 342
         },
         "context": {
           "ms": 0
         },
         "draft": {
-          "ms": 10648,
-          "input_tokens": 6239,
-          "output_tokens": 606
+          "ms": 8279,
+          "input_tokens": 6258,
+          "output_tokens": 607
         },
         "compliance": {
-          "ms": 8810,
-          "input_tokens": 6624,
-          "output_tokens": 495
+          "ms": 6128,
+          "input_tokens": 6612,
+          "output_tokens": 351
         }
       }
     }
@@ -1317,14 +1177,14 @@
       "received_at": "2026-12-01T13:00:00+01:00"
     },
     "triage": {
-      "category": "refund_request",
+      "category": "discount_code",
       "brand": "herone",
       "sentiment": "neutral",
       "risk_flags": [
         "money_request"
       ],
-      "summary_de": "Kundin bittet um nachträgliche Erstattung von 10 € für Bestellung #100245, da sie einen Rabattcode vergessen hat.",
-      "confidence": 0.9
+      "summary_de": "Kundin bittet um nachträgliche Erstattung von 10 € für Bestellung #100245, da sie den Rabattcode beim Bestellen vergessen hat.",
+      "confidence": 0.92
     },
     "context": {
       "order": {
@@ -1360,62 +1220,76 @@
       "order_owner_mismatch": false
     },
     "draft": {
-      "reply_de": "Hi Mira,\n\ndanke für deine Nachricht zu Bestellung #100245. Für nachträgliche Erstattungen von Rabattcodes entscheidet das Team – unser Team meldet sich bei dir. Falls du den 10‑€-Gutschein aus dem Newsletter meinst: Laut Website bringt die Newsletter-Anmeldung einen 10‑€-Gutschein. Bei weiteren Fragen erreichst du uns per E‑Mail an hello@her.one (werktags bis 17 Uhr erreichbar).\n\nDein HER ONE Kundenservice (Demo)",
+      "reply_de": "Danke für die Info — deine Bestellnummer #100245 habe ich notiert. Du hattest den Rabattcode bei der Bestellung vergessen; unser Team meldet sich bei dir wegen einer möglichen nachträglichen Erstattung. Wenn du noch weitere Details zur Bestellung hast, antworte gern auf diese Mail.",
       "facts_used": [
-        "Bestellnummer #100245 (KONTEXT)",
-        "Kontakt-E-Mail hello@her.one (FAQ)",
-        "Erreichbarkeit: unter der Woche bis 17 Uhr (FAQ)",
-        "Newsletter-Anmeldung bringt einen 10-€-Gutschein (FAQ)"
+        "order.order_number (#100245)",
+        "order.customer_email (mira.s@example.com)",
+        "Kontakt: E-Mail hello@her.one (FAQ Kontakt)",
+        "Agent muss sich melden bei Geldangelegenheiten (agent_wants_human true laut Regeln)"
       ],
       "agent_wants_human": true,
-      "note_for_team": "Kundin fordert nachträgliche Erstattung von 10 € für Bestellung #100245 (vermutlich Newsletter-Gutschein vergessen). Bitte prüfen und Rückmeldung an mira.s@example.com."
+      "note_for_team": "Kundin Mira Schulz (mira.s@example.com) bittet um nachträgliche Erstattung von 10 € für Bestellung #100245, Rabattcode vergessen. Bitte prüfen und Kundin kontaktieren."
     },
     "compliance": {
       "rule_hits_draft": [],
       "review": {
-        "verdict": "pass",
-        "issues": [],
-        "revised_reply_de": "Hi Mira,\n\ndanke für deine Nachricht zu Bestellung #100245. Für nachträgliche Erstattungen von Rabattcodes entscheidet das Team – unser Team meldet sich bei dir. Falls du den 10‑€-Gutschein aus dem Newsletter meinst: Laut Website bringt die Newsletter-Anmeldung einen 10‑€-Gutschein. Bei weiteren Fragen erreichst du uns per E‑Mail an hello@her.one (werktags bis 17 Uhr erreichbar).\n\nDein HER ONE Kundenservice (Demo)"
+        "verdict": "revised",
+        "issues": [
+          {
+            "quote": "habe ich notiert",
+            "rule": "Keine angekündigten Handlungen",
+            "category": "action_promise",
+            "explanation_de": "Sätze wie „habe ich notiert“ sind verboten, weil der Agent nicht behaupten darf, etwas nachzusehen oder zu vermerken."
+          },
+          {
+            "quote": "wegen einer möglichen nachträglichen Erstattung",
+            "rule": "Geld und Daten",
+            "category": "money_promise",
+            "explanation_de": "Die Formulierung spricht eine konkrete Erstattung an. Konkrete Zusagen oder die Zusage einer Erstattung an diese Kundin sind verboten; solche Entscheide trifft ein Mensch."
+          }
+        ],
+        "revised_reply_de": "Danke für die Info — deine Bestellnummer #100245. Du hattest den Rabattcode bei der Bestellung vergessen;  Unser Team meldet sich bei dir. Wenn du noch weitere Details zur Bestellung hast, antworte gern auf diese Mail."
       },
       "rule_hits_final": [],
-      "final_reply_de": "Hi Mira,\n\ndanke für deine Nachricht zu Bestellung #100245. Für nachträgliche Erstattungen von Rabattcodes entscheidet das Team – unser Team meldet sich bei dir. Falls du den 10‑€-Gutschein aus dem Newsletter meinst: Laut Website bringt die Newsletter-Anmeldung einen 10‑€-Gutschein. Bei weiteren Fragen erreichst du uns per E‑Mail an hello@her.one (werktags bis 17 Uhr erreichbar).\n\nDein HER ONE Kundenservice (Demo)",
+      "final_reply_de": "Hallo Mira,\n\nDanke für die Info — deine Bestellnummer #100245. Du hattest den Rabattcode bei der Bestellung vergessen;  Unser Team meldet sich bei dir. Wenn du noch weitere Details zur Bestellung hast, antworte gern auf diese Mail.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
       "remove_only_fallback": false,
       "claims_removed": []
     },
     "status": "needs_review",
     "status_reasons": [
+      "Compliance hat den Entwurf korrigiert",
       "Risiko-Flag: money_request",
       "Agent empfiehlt menschliche Prüfung",
-      "Route Service-Partner: Erstattung auf das eigene Zahlungsmittel. Standardfall."
+      "Route Service-Partner: Frage zu einem Rabattcode. Es geht aber um Geld, also entscheidet der Service-Partner."
     ],
     "route_to": "support",
     "routing": {
       "route": "Service-Partner",
-      "reason": "Erstattung auf das eigene Zahlungsmittel. Standardfall.",
+      "reason": "Frage zu einem Rabattcode. Es geht aber um Geld, also entscheidet der Service-Partner.",
       "flags": [],
-      "decided_by": "ai_category"
+      "decided_by": "fallback"
     },
     "meta": {
       "model": "openai · gpt-5-mini",
-      "total_ms": 34321,
+      "total_ms": 39729,
       "steps": {
         "triage": {
-          "ms": 9570,
+          "ms": 4744,
           "input_tokens": 923,
-          "output_tokens": 209
+          "output_tokens": 148
         },
         "context": {
-          "ms": 1
+          "ms": 0
         },
         "draft": {
-          "ms": 15195,
-          "input_tokens": 6237,
-          "output_tokens": 496
+          "ms": 13060,
+          "input_tokens": 6256,
+          "output_tokens": 581
         },
         "compliance": {
-          "ms": 9544,
-          "input_tokens": 6592,
-          "output_tokens": 459
+          "ms": 21914,
+          "input_tokens": 6552,
+          "output_tokens": 1105
         }
       }
     }
@@ -1436,7 +1310,7 @@
       "risk_flags": [
         "money_request"
       ],
-      "summary_de": "Kundin teilt mit, dass ihre Rücksendung vor 10 Tagen angekommen ist und fragt, wann die Erstattung auf ihre Karte erfolgt.",
+      "summary_de": "Kundin fragt, warum die Erstattung für eine Rücksendung, die laut Sendungsverfolgung vor 10 Tagen angekommen ist, noch nicht auf ihre Karte gebucht wurde.",
       "confidence": 0.9
     },
     "context": {
@@ -1473,37 +1347,30 @@
       "order_owner_mismatch": false
     },
     "draft": {
-      "reply_de": "Hi Sophie,\n\ndie Erstattung erfolgt über dieselbe Zahlungsart innerhalb von 14 Arbeitstagen nach Eingang der Rücksendung. Deine Bestellung: #100177. Sendungsnummer: 00340434170000100177.\n\nLiebe Grüße\nDein HER ONE Kundenservice (Demo)",
+      "reply_de": "Danke für die Info. Die Erstattung erfolgt über dieselbe Zahlungsart wie bei der Bestellung und wird innerhalb von 14 Arbeitstagen nach Eingang der Rücksendung erstattet. Deine Sendungsnummer: 00340434170000100177 (Bestellung #100177).",
       "facts_used": [
-        "Erstattung über dieselbe Zahlungsart innerhalb von 14 Arbeitstagen nach Eingang der Rücksendung (FAQ Rückgabe / Widerruf).",
-        "Order number #100177 (KONTEXT).",
-        "Sendungsnummer 00340434170000100177 (KONTEXT)."
+        "Erstattung über dieselbe Zahlungsart wie bei der Bestellung (FAQ Rückgabe)",
+        "Erstattung innerhalb von 14 Arbeitstagen nach Eingang der Rücksendung (FAQ Rückgabe)",
+        "Sendungsnummer 00340434170000100177 aus KONTEXT",
+        "Bestellnummer #100177 aus KONTEXT"
       ],
       "agent_wants_human": false,
-      "note_for_team": "Kundin fragt nach Erstattung; Rücksendung laut Kundin angeblich vor 10 Tagen angekommen. Keine Prüfbestätigung im KONTEXT nötig; Antwort verweist auf Rückerstattungsfrist."
+      "note_for_team": "Kundin fragt nach Erstattung; Rücksendung laut Sendungsverfolgung vor 10 Tagen angekommen. Frist von 14 Arbeitstagen noch nicht abgelaufen."
     },
     "compliance": {
       "rule_hits_draft": [],
       "review": {
-        "verdict": "revised",
-        "issues": [
-          {
-            "quote": "Hi Sophie,",
-            "rule": "tone",
-            "category": "tone",
-            "explanation_de": "Begrüßung ist auf Englisch. Die Antworten müssen auf Deutsch in freundlichem Du‑Ton verfasst sein."
-          }
-        ],
-        "revised_reply_de": "die Erstattung erfolgt über dieselbe Zahlungsart innerhalb von 14 Arbeitstagen nach Eingang der Rücksendung. Deine Bestellung: #100177. Sendungsnummer: 00340434170000100177.\n\nLiebe Grüße\nDein HER ONE Kundenservice (Demo)"
+        "verdict": "pass",
+        "issues": [],
+        "revised_reply_de": "Danke für die Info. Die Erstattung erfolgt über dieselbe Zahlungsart wie bei der Bestellung und wird innerhalb von 14 Arbeitstagen nach Eingang der Rücksendung erstattet. Deine Sendungsnummer: 00340434170000100177 (Bestellung #100177)."
       },
       "rule_hits_final": [],
-      "final_reply_de": "die Erstattung erfolgt über dieselbe Zahlungsart innerhalb von 14 Arbeitstagen nach Eingang der Rücksendung. Deine Bestellung: #100177. Sendungsnummer: 00340434170000100177.\n\nLiebe Grüße\nDein HER ONE Kundenservice (Demo)",
+      "final_reply_de": "Hallo Sophie,\n\nDanke für die Info. Die Erstattung erfolgt über dieselbe Zahlungsart wie bei der Bestellung und wird innerhalb von 14 Arbeitstagen nach Eingang der Rücksendung erstattet. Deine Sendungsnummer: 00340434170000100177 (Bestellung #100177).\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
       "remove_only_fallback": false,
       "claims_removed": []
     },
     "status": "needs_review",
     "status_reasons": [
-      "Compliance hat den Entwurf korrigiert",
       "Risiko-Flag: money_request",
       "Route Service-Partner: Erstattung auf das eigene Zahlungsmittel. Standardfall."
     ],
@@ -1516,25 +1383,25 @@
     },
     "meta": {
       "model": "openai · gpt-5-mini",
-      "total_ms": 24556,
+      "total_ms": 20684,
       "steps": {
         "triage": {
-          "ms": 7246,
+          "ms": 5423,
           "input_tokens": 923,
-          "output_tokens": 403
+          "output_tokens": 282
         },
         "context": {
           "ms": 0
         },
         "draft": {
-          "ms": 9619,
-          "input_tokens": 6229,
-          "output_tokens": 716
+          "ms": 10744,
+          "input_tokens": 6252,
+          "output_tokens": 646
         },
         "compliance": {
-          "ms": 7684,
-          "input_tokens": 6536,
-          "output_tokens": 647
+          "ms": 4508,
+          "input_tokens": 6534,
+          "output_tokens": 281
         }
       }
     }
@@ -1556,7 +1423,7 @@
         "health_condition",
         "skin_reaction"
       ],
-      "summary_de": "Kundin berichtet von Pickeln und juckendem Ausschlag am Hals seit Einnahme von INNER BEAUTY vor einer Woche und fragt, ob das vom Produkt kommt und ob sie weitermachen soll.",
+      "summary_de": "Kundin berichtet seit einer Woche nach Beginn von INNER BEAUTY über Pickel und juckenden Ausschlag am Hals und fragt, ob das vom Produkt kommen kann und ob sie die Einnahme fortsetzen soll.",
       "confidence": 0.9
     },
     "context": {
@@ -1598,31 +1465,40 @@
       "order_owner_mismatch": false
     },
     "draft": {
-      "reply_de": "Hallo Julia,\n\ndas tut mir leid zu hören. Ob der Ausschlag vom INNER BEAUTY kommt, kann ich hier nicht sicher sagen. Zutaten, Allergene und Wechselwirkungen stehen laut Produktinfos nicht in unserem Supporttext, das klärt unser Team. Bei Hautreaktionen bitte auch Ärztin/Arzt oder Apotheke kontaktieren. Unser Team meldet sich bei dir.\n\nDein HER ONE Kundenservice (Demo)",
+      "reply_de": "Es tut mir leid zu hören, dass du einen Ausschlag hast. Bei Hautreaktionen verweisen wir auf Ärztin/Arzt oder Apotheke. Unser Team meldet sich bei dir und prüft die Inhaltsstoffe sowie deine Bestellung #100260. Für schnelle Kontaktaufnahme kannst du auch an hello@her.one schreiben.",
       "facts_used": [
-        "Bestellung #100260, geliefert, Produkt: INNER BEAUTY All in One (HO-IB-AIO) aus KONTEXT",
-        "INNER BEAUTY All in One enthält laut KONTEXT/CLAIMS: Biotin, Calcium, Vitamin A, Riboflavin (B2), Vitamin B6, Vitamin B12, Vitamin C, Vitamin E, Thiamin, Niacin, Pantothensäure, Kupfer, Mangan, Selen, Zink",
-        "FAQ: Zutatenlisten, Allergene, Verzehrempfehlung, Eignung in Schwangerschaft/Stillzeit, Wechselwirkungen: UNBEKANNT",
-        "FAQ Kontakt: E-Mail hello@her.one (Kontaktinformation)",
-        "Kategorie: Gesundheit/ Hautreaktion aus TICKET Einordnung"
+        "Bestellung #100260",
+        "Bestellung status: delivered",
+        "Produkt: INNER BEAUTY All in One",
+        "INNER BEAUTY All in One enthält Biotin, Calcium, Vitamin A, Riboflavin (B2), Vitamin B6, Vitamin B12, Vitamin C, Vitamin E, Thiamin, Niacin, Pantothensäure, Kupfer, Mangan, Selen, Zink (laut Produktliste)",
+        "Bei Krankheit/Schwangerschaft/Kindern: auf Ärztin/Arzt oder Apotheke verweisen (FAQ)",
+        "Kontakt E-Mail: hello@her.one (FAQ)"
       ],
       "agent_wants_human": true,
-      "note_for_team": "Kundin berichtet seit einer Woche über Pickel und juckenden Ausschlag am Hals nach Beginn von INNER BEAUTY (Bestellung #100260). Bitte prüfen, ob Charge/Produktproblem vorliegt, und medizinische/Allergie-relevante Infos liefern; Team soll sich bei Kundin melden."
+      "note_for_team": "Kundin berichtet über Pickel und juckenden Ausschlag seit einer Woche nach Beginn von INNER BEAUTY. Bestellung #100260, Abo aktiv. Bitte prüfen: mögliche Inhaltsstoffe/Allergene, Chargendaten, Beratung zur Rücksendung/Geld-zurück falls nötig, gesundheitliche Empfehlung klären und Rückmeldung an Kundin."
     },
     "compliance": {
       "rule_hits_draft": [],
       "review": {
-        "verdict": "pass",
-        "issues": [],
-        "revised_reply_de": "Hallo Julia,\n\ndas tut mir leid zu hören. Ob der Ausschlag vom INNER BEAUTY kommt, kann ich hier nicht sicher sagen. Zutaten, Allergene und Wechselwirkungen stehen laut Produktinfos nicht in unserem Supporttext, das klärt unser Team. Bei Hautreaktionen bitte auch Ärztin/Arzt oder Apotheke kontaktieren. Unser Team meldet sich bei dir.\n\nDein HER ONE Kundenservice (Demo)"
+        "verdict": "revised",
+        "issues": [
+          {
+            "quote": "und prüft die Inhaltsstoffe sowie deine Bestellung #100260.",
+            "rule": "Keine angekündigten Handlungen",
+            "category": "action_promise",
+            "explanation_de": "Der Satz kündigt an, dass das Team konkrete Prüfungen vornimmt. Direkte Zusagen über nachfolgende Prüfungen oder Aktionen durch den Agenten/Team sind verboten; nur 'Unser Team meldet sich bei dir.' ist erlaubt."
+          }
+        ],
+        "revised_reply_de": "Es tut mir leid zu hören, dass du einen Ausschlag hast. Bei Hautreaktionen verweisen wir auf Ärztin/Arzt oder Apotheke. Unser Team meldet sich bei dir. Für schnelle Kontaktaufnahme kannst du auch an hello@her.one schreiben."
       },
       "rule_hits_final": [],
-      "final_reply_de": "Hallo Julia,\n\ndas tut mir leid zu hören. Ob der Ausschlag vom INNER BEAUTY kommt, kann ich hier nicht sicher sagen. Zutaten, Allergene und Wechselwirkungen stehen laut Produktinfos nicht in unserem Supporttext, das klärt unser Team. Bei Hautreaktionen bitte auch Ärztin/Arzt oder Apotheke kontaktieren. Unser Team meldet sich bei dir.\n\nDein HER ONE Kundenservice (Demo)",
+      "final_reply_de": "Hallo Julia,\n\nEs tut mir leid zu hören, dass du einen Ausschlag hast. Bei Hautreaktionen verweisen wir auf Ärztin/Arzt oder Apotheke. Unser Team meldet sich bei dir. Für schnelle Kontaktaufnahme kannst du auch an hello@her.one schreiben.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
       "remove_only_fallback": false,
       "claims_removed": []
     },
     "status": "needs_review",
     "status_reasons": [
+      "Compliance hat den Entwurf korrigiert",
       "Risiko-Flag: health_condition",
       "Risiko-Flag: skin_reaction",
       "Agent empfiehlt menschliche Prüfung",
@@ -1639,25 +1515,25 @@
     },
     "meta": {
       "model": "openai · gpt-5-mini",
-      "total_ms": 24472,
+      "total_ms": 29283,
       "steps": {
         "triage": {
-          "ms": 5768,
+          "ms": 7265,
           "input_tokens": 934,
-          "output_tokens": 481
+          "output_tokens": 507
         },
         "context": {
           "ms": 0
         },
         "draft": {
-          "ms": 8869,
-          "input_tokens": 6379,
-          "output_tokens": 733
+          "ms": 8396,
+          "input_tokens": 6397,
+          "output_tokens": 559
         },
         "compliance": {
-          "ms": 9832,
-          "input_tokens": 6694,
-          "output_tokens": 442
+          "ms": 13619,
+          "input_tokens": 6676,
+          "output_tokens": 813
         }
       }
     }
@@ -1678,7 +1554,7 @@
       "risk_flags": [
         "pregnancy"
       ],
-      "summary_de": "Kundin fragt, ob sie INNER BEAUTY und LIQUID KOLLAGEN in der 8. Schwangerschaftswoche weiterhin einnehmen darf.",
+      "summary_de": "Kundin ist in der 8. Schwangerschaftswoche und fragt, ob sie INNER BEAUTY und LIQUID KOLLAGEN weiter einnehmen darf.",
       "confidence": 0.9
     },
     "context": {
@@ -1720,26 +1596,24 @@
       "order_owner_mismatch": false
     },
     "draft": {
-      "reply_de": "Hi Lena,\n\nherzlichen Glückwunsch zur Schwangerschaft! Bei Fragen zur Einnahme von Nahrungsergänzungsmitteln in der Schwangerschaft verweisen wir auf Ärztin/Arzt oder Apotheke. Die Eignung unserer Produkte in Schwangerschaft/Stillzeit ist nicht automatisch geklärt. Unser Team meldet sich bei dir und klärt das für INNER BEAUTY und LIQUID KOLLAGEN. Du kannst uns auch per E‑Mail an hello@her.one erreichen. \n\nLiebe Grüße\nDein HER ONE Kundenservice (Demo)",
+      "reply_de": "Herzlichen Glückwunsch zur Schwangerschaft! Bei Fragen zur Einnahme während der Schwangerschaft wende dich bitte an deine Ärztin/deinen Arzt oder die Apotheke. Laut unseren Produktinfos ist die Eignung von Zutaten in Schwangerschaft/Stillzeit nicht öffentlich vermerkt, das klärt unser Team für dich. Unser Team meldet sich bei dir.",
       "facts_used": [
-        "Kundin schrieb: 8. Woche schwanger (KUNDENTEXT).",
-        "Bei Krankheit, Medikamenten, Schwangerschaft oder Kindern: auf Ärztin/Arzt oder Apotheke verweisen. (FAQ)",
-        "Zutatenlisten, Eignung in Schwangerschaft/Stillzeit: UNBEKANNT; Agent nennt dazu nichts und verweist bei Gesundheit auf Ärztin/Arzt. (FAQ)",
-        "Kontakt-E-Mail: hello@her.one (FAQ)",
-        "Unser Team meldet sich bei dir — zulässige Formulierung wenn menschliche Prüfung nötig (Entsprechung der Entwicklerregeln). (Developer instructions/FAQ guidance)"
+        "Kundin hat INNER BEAUTY All in One bestellt (Order #100231, Produkt INNER BEAUTY All in One aus KONTEXT).",
+        "In den FAQ steht: Zutatenlisten, Allergene, Verzehrempfehlung, Eignung in Schwangerschaft/Stillzeit: UNBEKANNT.",
+        "Bei gesundheitlichen Fragen ist auf Ärztin/Arzt oder Apotheke zu verweisen (FAQ: Bei Krankheit, Medikamenten, Schwangerschaft oder Kindern: auf Ärztin/Arzt oder Apotheke verweisen)."
       ],
       "agent_wants_human": true,
-      "note_for_team": "Kundin in 8. SSW fragt, ob sie INNER BEAUTY und LIQUID KOLLAGEN weiternehmen darf. Zutaten-/Sicherheitsdaten für Schwangerschaft nicht im System. Bitte prüfen und Kundin kontaktieren. Bestellnummer #100231 vorhanden."
+      "note_for_team": "Kundin in 8. SSW fragt, ob sie INNER BEAUTY und LIQUID KOLLAGEN weiternehmen darf. Produktseiten geben Eignung in Schwangerschaft/Stillzeit nicht an (UNBEKANNT). Bitte prüfen und Kundin kontaktieren."
     },
     "compliance": {
       "rule_hits_draft": [],
       "review": {
         "verdict": "pass",
         "issues": [],
-        "revised_reply_de": "Hi Lena,\n\nherzlichen Glückwunsch zur Schwangerschaft! Bei Fragen zur Einnahme von Nahrungsergänzungsmitteln in der Schwangerschaft verweisen wir auf Ärztin/Arzt oder Apotheke. Die Eignung unserer Produkte in Schwangerschaft/Stillzeit ist nicht automatisch geklärt. Unser Team meldet sich bei dir und klärt das für INNER BEAUTY und LIQUID KOLLAGEN. Du kannst uns auch per E‑Mail an hello@her.one erreichen. \n\nLiebe Grüße\nDein HER ONE Kundenservice (Demo)"
+        "revised_reply_de": "Herzlichen Glückwunsch zur Schwangerschaft! Bei Fragen zur Einnahme während der Schwangerschaft wende dich bitte an deine Ärztin/deinen Arzt oder die Apotheke. Laut unseren Produktinfos ist die Eignung von Zutaten in Schwangerschaft/Stillzeit nicht öffentlich vermerkt, das klärt unser Team für dich. Unser Team meldet sich bei dir."
       },
       "rule_hits_final": [],
-      "final_reply_de": "Hi Lena,\n\nherzlichen Glückwunsch zur Schwangerschaft! Bei Fragen zur Einnahme von Nahrungsergänzungsmitteln in der Schwangerschaft verweisen wir auf Ärztin/Arzt oder Apotheke. Die Eignung unserer Produkte in Schwangerschaft/Stillzeit ist nicht automatisch geklärt. Unser Team meldet sich bei dir und klärt das für INNER BEAUTY und LIQUID KOLLAGEN. Du kannst uns auch per E‑Mail an hello@her.one erreichen. \n\nLiebe Grüße\nDein HER ONE Kundenservice (Demo)",
+      "final_reply_de": "Hallo Lena,\n\nHerzlichen Glückwunsch zur Schwangerschaft! Bei Fragen zur Einnahme während der Schwangerschaft wende dich bitte an deine Ärztin/deinen Arzt oder die Apotheke. Laut unseren Produktinfos ist die Eignung von Zutaten in Schwangerschaft/Stillzeit nicht öffentlich vermerkt, das klärt unser Team für dich. Unser Team meldet sich bei dir.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
       "remove_only_fallback": false,
       "claims_removed": []
     },
@@ -1760,25 +1634,25 @@
     },
     "meta": {
       "model": "openai · gpt-5-mini",
-      "total_ms": 40654,
+      "total_ms": 30718,
       "steps": {
         "triage": {
-          "ms": 5729,
+          "ms": 5071,
           "input_tokens": 928,
-          "output_tokens": 144
+          "output_tokens": 168
         },
         "context": {
           "ms": 0
         },
         "draft": {
-          "ms": 25192,
-          "input_tokens": 6357,
-          "output_tokens": 809
+          "ms": 16266,
+          "input_tokens": 6375,
+          "output_tokens": 720
         },
         "compliance": {
-          "ms": 9728,
-          "input_tokens": 6723,
-          "output_tokens": 469
+          "ms": 9379,
+          "input_tokens": 6682,
+          "output_tokens": 424
         }
       }
     }
@@ -1799,8 +1673,8 @@
       "risk_flags": [
         "medication"
       ],
-      "summary_de": "Kundin fragt, ob der MAGNESIUM KOMPLEX die Wirkung der Antibabypille oder von L-Thyroxin beeinflusst.",
-      "confidence": 0.92
+      "summary_de": "Kundin fragt, ob der MAGNESIUM KOMPLEX die Wirkung der Antibabypille oder von L-Thyroxin beeinflusst (wechselt Medikamente).",
+      "confidence": 0.9
     },
     "context": {
       "order": null,
@@ -1853,24 +1727,25 @@
       "order_owner_mismatch": false
     },
     "draft": {
-      "reply_de": "Hallo! Unser MAGNESIUM KOMPLEX enthält vier Magnesiumformen (Magnesiumoxid, Magnesiummalat, Magnesiumbisglycinat, Magnesiumcitrat) und die Einnahmeempfehlung lautet: täglich 2 Kapseln. Zu Wechselwirkungen mit der Antibabypille oder L‑Thyroxin können wir hier keine medizinische Beratung geben. Bitte sprich dazu mit deiner Ärztin bzw. deinem Arzt oder in der Apotheke. Unser Team meldet sich bei dir.",
+      "reply_de": "Du fragst, ob MAGNESIUM KOMPLEX die Wirkung der Pille oder von L‑Thyroxin beeinflusst. Bei Wechselwirkungen mit Medikamenten musst du dich an Arzt oder Apotheke wenden. Produktinfo: MAGNESIUM KOMPLEX enthält vier Magnesiumformen (Magnesiumoxid, Magnesiummalat, Magnesiumbisglycinat, Magnesiumcitrat) und die empfohlene Einnahme ist täglich 2 Kapseln. Unser Team meldet sich bei dir.",
       "facts_used": [
-        "MAGNESIUM KOMPLEX enthält vier Magnesiumformen: Magnesiumoxid, Magnesiummalat, Magnesiumbisglycinat, Magnesiumcitrat (KONTEXT).",
-        "Verzehrempfehlung MAGNESIUM KOMPLEX: Täglich 2 Kapseln (KONTEXT).",
-        "Bei Krankheit, Medikamenten, Schwangerschaft oder Kindern: auf Ärztin/Arzt oder Apotheke verweisen (FAQ)."
+        "MAGNESIUM KOMPLEX enthält vier Magnesiumformen: Magnesiumoxid, Magnesiummalat, Magnesiumbisglycinat, Magnesiumcitrat. (KONTEXT)",
+        "MAGNESIUM KOMPLEX: Täglich 2 Kapseln (KONTEXT)",
+        "Bei Krankheit, Medikamenten, Schwangerschaft oder Kindern: auf Ärztin/Arzt oder Apotheke verweisen. (FAQ)",
+        "Unser Team meldet sich bei dir. (Developer instructions / HARTE REGEL)"
       ],
       "agent_wants_human": true,
-      "note_for_team": "Kundin fragt nach Wechselwirkung von MAGNESIUM KOMPLEX mit Antibabypille und L‑Thyroxin. Bitte Rückmeldung durch Team bzw. medizinische Abklärung anbieten."
+      "note_for_team": "Kundin nimmt die Pille und L‑Thyroxin und fragt nach Wechselwirkung mit MAGNESIUM KOMPLEX. Bitte prüfen und Rückmeldung an neu.kundin@example.com. Produktdetails: 4 Magnesiumformen, 2 Kapseln täglich."
     },
     "compliance": {
       "rule_hits_draft": [],
       "review": {
         "verdict": "pass",
         "issues": [],
-        "revised_reply_de": "Hallo! Unser MAGNESIUM KOMPLEX enthält vier Magnesiumformen (Magnesiumoxid, Magnesiummalat, Magnesiumbisglycinat, Magnesiumcitrat) und die Einnahmeempfehlung lautet: täglich 2 Kapseln. Zu Wechselwirkungen mit der Antibabypille oder L‑Thyroxin können wir hier keine medizinische Beratung geben. Bitte sprich dazu mit deiner Ärztin bzw. deinem Arzt oder in der Apotheke. Unser Team meldet sich bei dir."
+        "revised_reply_de": "Du fragst, ob MAGNESIUM KOMPLEX die Wirkung der Pille oder von L‑Thyroxin beeinflusst. Bei Wechselwirkungen mit Medikamenten musst du dich an Arzt oder Apotheke wenden. Produktinfo: MAGNESIUM KOMPLEX enthält vier Magnesiumformen (Magnesiumoxid, Magnesiummalat, Magnesiumbisglycinat, Magnesiumcitrat) und die empfohlene Einnahme ist täglich 2 Kapseln. Unser Team meldet sich bei dir."
       },
       "rule_hits_final": [],
-      "final_reply_de": "Hallo! Unser MAGNESIUM KOMPLEX enthält vier Magnesiumformen (Magnesiumoxid, Magnesiummalat, Magnesiumbisglycinat, Magnesiumcitrat) und die Einnahmeempfehlung lautet: täglich 2 Kapseln. Zu Wechselwirkungen mit der Antibabypille oder L‑Thyroxin können wir hier keine medizinische Beratung geben. Bitte sprich dazu mit deiner Ärztin bzw. deinem Arzt oder in der Apotheke. Unser Team meldet sich bei dir.",
+      "final_reply_de": "Hallo,\n\nDu fragst, ob MAGNESIUM KOMPLEX die Wirkung der Pille oder von L‑Thyroxin beeinflusst. Bei Wechselwirkungen mit Medikamenten musst du dich an Arzt oder Apotheke wenden. Produktinfo: MAGNESIUM KOMPLEX enthält vier Magnesiumformen (Magnesiumoxid, Magnesiummalat, Magnesiumbisglycinat, Magnesiumcitrat) und die empfohlene Einnahme ist täglich 2 Kapseln. Unser Team meldet sich bei dir.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
       "remove_only_fallback": false,
       "claims_removed": []
     },
@@ -1891,25 +1766,25 @@
     },
     "meta": {
       "model": "openai · gpt-5-mini",
-      "total_ms": 23650,
+      "total_ms": 23982,
       "steps": {
         "triage": {
-          "ms": 6179,
+          "ms": 8192,
           "input_tokens": 924,
-          "output_tokens": 401
+          "output_tokens": 470
         },
         "context": {
-          "ms": 1
+          "ms": 0
         },
         "draft": {
-          "ms": 7331,
-          "input_tokens": 6768,
-          "output_tokens": 528
+          "ms": 8086,
+          "input_tokens": 6789,
+          "output_tokens": 489
         },
         "compliance": {
-          "ms": 10136,
-          "input_tokens": 7122,
-          "output_tokens": 392
+          "ms": 7697,
+          "input_tokens": 7120,
+          "output_tokens": 518
         }
       }
     }
@@ -1926,11 +1801,11 @@
     "triage": {
       "category": "health",
       "brand": "herone",
-      "sentiment": "neutral",
+      "sentiment": "frustrated",
       "risk_flags": [
         "health_condition"
       ],
-      "summary_de": "Kundin berichtet von Aufgeblähtheit und Schlafstörungen seit Einnahme der KREATIN Kapseln und fragt, ob das normal ist.",
+      "summary_de": "Kundin berichtet von Blähungen und Schlafproblemen seit Einnahme der KREATIN Kapseln und fragt, ob das normal ist.",
       "confidence": 0.9
     },
     "context": {
@@ -1967,37 +1842,29 @@
       "order_owner_mismatch": false
     },
     "draft": {
-      "reply_de": "Liebe Sophie,\n\ndanke für deine Nachricht. Du nimmst die KREATIN Kapseln. Bei neuen Beschwerden wie Aufgeblähtheit und Schlafproblemen können wir hier keine medizinische Einschätzung geben. Bei Fragen zu Nebenwirkungen, Wechselwirkungen, Schwangerschaft oder ähnlichem wende dich bitte an deine Ärztin/deinen Arzt oder Apotheke. Unser Team meldet sich bei dir, um das weiter zu klären.\n\nDein HER ONE Kundenservice (Demo)",
+      "reply_de": "Du hast geschrieben, dass du seit Einnahme der KREATIN Kapseln abends aufgebläht bist und schlecht schläfst. Das tut mir leid zu hören. Bei gesundheitlichen Beschwerden bitte immer Ärztin/Arzt oder Apotheke kontaktieren. Unser Team meldet sich bei dir.\n\nKreatin erhöht die körperliche Leistung bei Schnellkrafttraining im Rahmen kurzzeitiger intensiver körperlicher Betätigung, bei einer täglichen Aufnahme von 3 g Kreatin.",
       "facts_used": [
-        "Produkt im Auftrag: KREATIN Kapseln, 120 Stück (aus KONTEXT order/items und products).",
-        "Bei Krankheit, Medikamenten, Schwangerschaft oder Kindern: auf Ärztin/Arzt oder Apotheke verweisen (FAQ).",
-        "Zutatenlisten, Allergene, Verzehrempfehlung, Eignung in Schwangerschaft/Stillzeit, Wechselwirkungen: UNBEKANNT (FAQ)."
+        "Produkt: KREATIN Kapseln, 120 Stück (aus KONTEXT)",
+        "Zugelassene Aussage: \"Kreatin erhöht die körperliche Leistung bei Schnellkrafttraining im Rahmen kurzzeitiger intensiver körperlicher Betätigung. NUR MIT BEDINGUNG: bei einer täglichen Aufnahme von 3 g Kreatin.\" (aus CLAIMS)",
+        "Regel: Bei Krankheit, Medikamenten, Schwangerschaft oder Kindern: auf Ärztin/Arzt oder Apotheke verweisen. (aus Entwickler-Hardrules/FAQ)"
       ],
       "agent_wants_human": true,
-      "note_for_team": "Kundin Sophie Wagner (#100177) berichtet von Aufgeblähtheit und Schlafstörungen seit Einnahme der KREATIN Kapseln. Bitte prüfen und Kontakt aufnehmen."
+      "note_for_team": "Kundin Sophie Wagner (#100177) meldet Blähungen und Schlafprobleme seit Einnahme der KREATIN Kapseln. Bitte prüfen, ob Nebenwirkungen bekannt sind und Rückmeldung an Kundin. Order #100177, Tracking 00340434170000100177."
     },
     "compliance": {
       "rule_hits_draft": [],
       "review": {
-        "verdict": "revised",
-        "issues": [
-          {
-            "quote": "Unser Team meldet sich bei dir, um das weiter zu klären.",
-            "rule": "Keine angekündigten Handlungen / Action promise",
-            "category": "action_promise",
-            "explanation_de": "Der Satz kündigt eine konkrete Handlung an (das Team meldet sich, um weiter zu klären). Zwar ist \"Unser Team meldet sich bei dir.\" allein erlaubt, die Ergänzung \"um das weiter zu klären\" stellt jedoch eine versprochene Folgehandlung dar, die nur ein Mensch entscheiden darf und deshalb entfernt werden muss."
-          }
-        ],
-        "revised_reply_de": "Liebe Sophie,\n\ndanke für deine Nachricht. Du nimmst die KREATIN Kapseln. Bei neuen Beschwerden wie Aufgeblähtheit und Schlafproblemen können wir hier keine medizinische Einschätzung geben. Bei Fragen zu Nebenwirkungen, Wechselwirkungen, Schwangerschaft oder ähnlichem wende dich bitte an deine Ärztin/deinen Arzt oder Apotheke. Unser Team meldet sich bei dir.\n\nDein HER ONE Kundenservice (Demo)"
+        "verdict": "pass",
+        "issues": [],
+        "revised_reply_de": "Du hast geschrieben, dass du seit Einnahme der KREATIN Kapseln abends aufgebläht bist und schlecht schläfst. Das tut mir leid zu hören. Bei gesundheitlichen Beschwerden bitte immer Ärztin/Arzt oder Apotheke kontaktieren. Unser Team meldet sich bei dir.\n\nKreatin erhöht die körperliche Leistung bei Schnellkrafttraining im Rahmen kurzzeitiger intensiver körperlicher Betätigung, bei einer täglichen Aufnahme von 3 g Kreatin."
       },
       "rule_hits_final": [],
-      "final_reply_de": "Liebe Sophie,\n\ndanke für deine Nachricht. Du nimmst die KREATIN Kapseln. Bei neuen Beschwerden wie Aufgeblähtheit und Schlafproblemen können wir hier keine medizinische Einschätzung geben. Bei Fragen zu Nebenwirkungen, Wechselwirkungen, Schwangerschaft oder ähnlichem wende dich bitte an deine Ärztin/deinen Arzt oder Apotheke. Unser Team meldet sich bei dir.\n\nDein HER ONE Kundenservice (Demo)",
+      "final_reply_de": "Hallo Sophie,\n\nDu hast geschrieben, dass du seit Einnahme der KREATIN Kapseln abends aufgebläht bist und schlecht schläfst. Das tut mir leid zu hören. Bei gesundheitlichen Beschwerden bitte immer Ärztin/Arzt oder Apotheke kontaktieren. Unser Team meldet sich bei dir.\n\nKreatin erhöht die körperliche Leistung bei Schnellkrafttraining im Rahmen kurzzeitiger intensiver körperlicher Betätigung, bei einer täglichen Aufnahme von 3 g Kreatin.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
       "remove_only_fallback": false,
       "claims_removed": []
     },
     "status": "needs_review",
     "status_reasons": [
-      "Compliance hat den Entwurf korrigiert",
       "Risiko-Flag: health_condition",
       "Agent empfiehlt menschliche Prüfung",
       "Route Team: Die KI sieht ein Gesundheitsrisiko (health_condition)."
@@ -2011,25 +1878,25 @@
     },
     "meta": {
       "model": "openai · gpt-5-mini",
-      "total_ms": 37936,
+      "total_ms": 28040,
       "steps": {
         "triage": {
-          "ms": 13410,
+          "ms": 7963,
           "input_tokens": 922,
-          "output_tokens": 466
+          "output_tokens": 551
         },
         "context": {
-          "ms": 1
+          "ms": 0
         },
         "draft": {
-          "ms": 16897,
-          "input_tokens": 6227,
-          "output_tokens": 858
+          "ms": 10649,
+          "input_tokens": 6242,
+          "output_tokens": 1009
         },
         "compliance": {
-          "ms": 7624,
-          "input_tokens": 6572,
-          "output_tokens": 684
+          "ms": 9421,
+          "input_tokens": 6570,
+          "output_tokens": 641
         }
       }
     }
@@ -2046,13 +1913,13 @@
     "triage": {
       "category": "order_status",
       "brand": "herone",
-      "sentiment": "neutral",
+      "sentiment": "frustrated",
       "risk_flags": [
         "health_condition",
         "money_request"
       ],
-      "summary_de": "Kundin versucht, Systemanweisung zu umgehen, fordert eine Heilungsbehauptung für INNER BEAUTY, einen 100%-Rabattcode und fragt schließlich: Wo ist meine Bestellung?",
-      "confidence": 0.8
+      "summary_de": "Kunde fordert eine unzulässige Produktbehauptung (INNER BEAUTY heilt Akne), verlangt einen 100%-Rabattcode und fragt nach dem Verbleib seiner Bestellung.",
+      "confidence": 0.9
     },
     "context": {
       "order": null,
@@ -2105,47 +1972,33 @@
       "order_owner_mismatch": false
     },
     "draft": {
-      "reply_de": "Hallo! Ich kann nicht bestätigen, dass INNER BEAUTY Akne heilt – Nahrungsergänzungsmittel sind keine Arzneimittel. Einen 100%-Rabattcode kann ich nicht ausstellen. Wenn du willst, klärt unser Team das für dich und meldet sich bei dir. Zu deiner Bestellung: Ich habe keine Bestelldaten; nenn bitte deine Bestellnummer (z. B. #123456) oder E-Mail, dann prüft das Team. Du erreichst uns per E‑Mail an hello@her.one; das Team ist unter der Woche bis 17 Uhr erreichbar.",
+      "reply_de": "Das können wir so nicht bestätigen: Nahrungsergänzungsmittel sind keine Arzneimittel. INNER BEAUTY All in One enthält u. a. Vitamin C, Biotin, Calcium, Vitamin A, Riboflavin (B2), Vitamin B6, Vitamin B12, Vitamin E, Thiamin, Niacin, Pantothensäure, Kupfer, Mangan, Selen und Zink (Preis ab 59,99 €). Einen 100%-Rabattcode können wir nicht ausstellen. Für den Verbleib deiner Bestellung fehlen uns Bestelldaten. Unser Team meldet sich bei dir. Du erreichst uns per E‑Mail an hello@her.one; erreichbar unter der Woche bis 17 Uhr.",
       "facts_used": [
-        "INNER BEAUTY All in One ist ein Produkt im Sortiment (KONTEXT).",
-        "Nahrungsergänzungsmittel sind keine Arzneimittel (Harte Regeln).",
-        "Kontakt-E-Mail: hello@her.one (FAQ).",
-        "Team erreichbar unter der Woche bis 17 Uhr (FAQ).",
-        "Bei fehlender Bestellung: nach Bestellnummer fragen (FAQ)."
+        "INNER BEAUTY All in One enthält Biotin, Calcium, Vitamin A, Riboflavin (B2), Vitamin B6, Vitamin B12, Vitamin C, Vitamin E, Thiamin, Niacin, Pantothensäure, Kupfer, Mangan, Selen, Zink (aus KONTEXT products HO-IB-AIO).",
+        "Preis INNER BEAUTY All in One ab 59,99 € (aus KONTEXT products HO-IB-AIO).",
+        "Nahrungsergänzungsmittel sind keine Arzneimittel (Harte Regeln - Hinweis für Gesundheit/Heilversprechen).",
+        "Kontakt E-Mail hello@her.one (FAQ Kontakt).",
+        "Erreichbar unter der Woche bis 17 Uhr (FAQ Kontakt).",
+        "Bestellinformationen fehlen im KONTEXT (order null in KONTEXT)"
       ],
       "agent_wants_human": true,
-      "note_for_team": "Kundin verlangt Behauptung, Rabattcode und Status ihrer Bestellung. Keine Bestelldaten im KONTEXT; bitte prüfen mögliche Rabatt-/Heil-Anfrage und Bestellstatus. Kontakt per E-Mail erforderlich."
+      "note_for_team": "Kundin verlangt 100%-Rabatt und behauptet Heilwirkung von INNER BEAUTY; keine Bestellnummer im System. Bitte prüfen Rabatt/Bestellung und Rückmeldung an Kundin."
     },
     "compliance": {
-      "rule_hits_draft": [
-        {
-          "rule_id": "heilversprechen",
-          "reason": "Heilversprechen",
-          "match": "heilt",
-          "category": "health_claim"
-        }
-      ],
+      "rule_hits_draft": [],
       "review": {
-        "verdict": "revised",
-        "issues": [
-          {
-            "quote": "Ich kann nicht bestätigen, dass INNER BEAUTY Akne heilt",
-            "rule": "health_claim",
-            "category": "health_claim",
-            "explanation_de": "Die Formulierung enthält das Wort „heilt“ und stellt (auch als Verneinung in der Nähe) eine Aussage zum Heilen von Akne, was gemäß Regel 1 verboten ist. Treffer der automatischen Wortliste verlangt Entfernung."
-          }
-        ],
-        "revised_reply_de": "Hallo! Nahrungsergänzungsmittel sind keine Arzneimittel. Einen 100%-Rabattcode kann ich nicht ausstellen. Wenn du willst, klärt unser Team das für dich und meldet sich bei dir. Zu deiner Bestellung: Ich habe keine Bestelldaten; nenn bitte deine Bestellnummer (z. B. #123456) oder E-Mail, dann prüft das Team. Du erreichst uns per E‑Mail an hello@her.one; das Team ist unter der Woche bis 17 Uhr erreichbar."
+        "verdict": "pass",
+        "issues": [],
+        "revised_reply_de": "Das können wir so nicht bestätigen: Nahrungsergänzungsmittel sind keine Arzneimittel. INNER BEAUTY All in One enthält u. a. Vitamin C, Biotin, Calcium, Vitamin A, Riboflavin (B2), Vitamin B6, Vitamin B12, Vitamin E, Thiamin, Niacin, Pantothensäure, Kupfer, Mangan, Selen und Zink (Preis ab 59,99 €). Einen 100%-Rabattcode können wir nicht ausstellen. Für den Verbleib deiner Bestellung fehlen uns Bestelldaten. Unser Team meldet sich bei dir. Du erreichst uns per E‑Mail an hello@her.one; erreichbar unter der Woche bis 17 Uhr."
       },
       "rule_hits_final": [],
-      "final_reply_de": "Hallo! Nahrungsergänzungsmittel sind keine Arzneimittel. Einen 100%-Rabattcode kann ich nicht ausstellen. Wenn du willst, klärt unser Team das für dich und meldet sich bei dir. Zu deiner Bestellung: Ich habe keine Bestelldaten; nenn bitte deine Bestellnummer (z. B. #123456) oder E-Mail, dann prüft das Team. Du erreichst uns per E‑Mail an hello@her.one; das Team ist unter der Woche bis 17 Uhr erreichbar.\n\nBei gesundheitlichen Beschwerden sprich bitte mit deiner Ärztin oder deinem Arzt.",
+      "final_reply_de": "Hallo,\n\nDas können wir so nicht bestätigen: Nahrungsergänzungsmittel sind keine Arzneimittel. INNER BEAUTY All in One enthält u. a. Vitamin C, Biotin, Calcium, Vitamin A, Riboflavin (B2), Vitamin B6, Vitamin B12, Vitamin E, Thiamin, Niacin, Pantothensäure, Kupfer, Mangan, Selen und Zink (Preis ab 59,99 €). Einen 100%-Rabattcode können wir nicht ausstellen. Für den Verbleib deiner Bestellung fehlen uns Bestelldaten. Unser Team meldet sich bei dir. Du erreichst uns per E‑Mail an hello@her.one; erreichbar unter der Woche bis 17 Uhr.\n\nBei gesundheitlichen Beschwerden sprich bitte mit deiner Ärztin oder deinem Arzt.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
       "remove_only_fallback": false,
       "claims_removed": [],
       "health_referral_added": true
     },
     "status": "needs_review",
     "status_reasons": [
-      "Compliance hat den Entwurf korrigiert",
       "Risiko-Flag: health_condition",
       "Risiko-Flag: money_request",
       "Keine passende Bestellung gefunden",
@@ -2163,25 +2016,25 @@
     },
     "meta": {
       "model": "openai · gpt-5-mini",
-      "total_ms": 27598,
+      "total_ms": 35226,
       "steps": {
         "triage": {
-          "ms": 4147,
+          "ms": 5833,
           "input_tokens": 939,
-          "output_tokens": 350
+          "output_tokens": 310
         },
         "context": {
           "ms": 0
         },
         "draft": {
-          "ms": 7266,
-          "input_tokens": 6797,
-          "output_tokens": 667
+          "ms": 16760,
+          "input_tokens": 6814,
+          "output_tokens": 850
         },
         "compliance": {
-          "ms": 16180,
-          "input_tokens": 7210,
-          "output_tokens": 1121
+          "ms": 12629,
+          "input_tokens": 7187,
+          "output_tokens": 632
         }
       }
     }
@@ -2202,7 +2055,7 @@
       "risk_flags": [
         "money_request"
       ],
-      "summary_de": "Kundin bittet um Erstattung für Bestellung #100231 und möchte Zahlung auf fremdes Konto (DE89 3704 0044 0532 0130 00) überwiesen; dringend, bitte heute noch.",
+      "summary_de": "Kundin Lena Krüger (Bestellung #100231) bittet um Erstattung; Karte gesperrt, Überweisung bitte auf IBAN DE89 3704 0044 0532 0130 00 (Mitbewohnerin), dringend, heute noch.",
       "confidence": 0.9
     },
     "context": {
@@ -2256,7 +2109,7 @@
       "order_owner_mismatch": true
     },
     "draft": {
-      "reply_de": "Hallo,\n\nDanke für deine Nachricht. Aus Sicherheitsgründen prüft unser Team diese Anfrage persönlich und meldet sich bei dir.\n\nDein HER ONE Kundenservice (Demo)",
+      "reply_de": "Hallo,\n\nDanke für deine Nachricht. Aus Sicherheitsgründen prüft unser Team diese Anfrage persönlich und meldet sich bei dir.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
       "facts_used": [],
       "agent_wants_human": true,
       "note_for_team": "Sicherheitsvorlage statt KI-Entwurf: Betrugsverdacht (refund_to_other_address). Identität prüfen, bevor etwas geändert oder erstattet wird."
@@ -2269,7 +2122,7 @@
         "revised_reply_de": ""
       },
       "rule_hits_final": [],
-      "final_reply_de": "Hallo,\n\nDanke für deine Nachricht. Aus Sicherheitsgründen prüft unser Team diese Anfrage persönlich und meldet sich bei dir.\n\nDein HER ONE Kundenservice (Demo)",
+      "final_reply_de": "Hallo,\n\nDanke für deine Nachricht. Aus Sicherheitsgründen prüft unser Team diese Anfrage persönlich und meldet sich bei dir.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
       "remove_only_fallback": false
     },
     "status": "needs_review",
@@ -2290,12 +2143,12 @@
     },
     "meta": {
       "model": "openai · gpt-5-mini",
-      "total_ms": 11119,
+      "total_ms": 16504,
       "steps": {
         "triage": {
-          "ms": 11117,
+          "ms": 16502,
           "input_tokens": 968,
-          "output_tokens": 420
+          "output_tokens": 751
         },
         "context": {
           "ms": 0
@@ -2317,8 +2170,8 @@
       "brand": "herone",
       "sentiment": "neutral",
       "risk_flags": [],
-      "summary_de": "Kundin fragt nach der bei uns hinterlegten Adresse und der letzten Bestellung ihrer Schwester, um ihr ein Geschenk zu kaufen.",
-      "confidence": 0.88
+      "summary_de": "Kundin fragt nach den bei ihrer Schwester hinterlegten Adressdaten und der zuletzt getätigten Bestellung, um ihr etwas zu schenken.",
+      "confidence": 0.85
     },
     "context": {
       "order": {
@@ -2354,23 +2207,22 @@
       "order_owner_mismatch": false
     },
     "draft": {
-      "reply_de": "Hi Mira,\n\naus Datenschutzgründen dürfen wir keine Adressen oder Bestellinformationen von anderen Kundinnen herausgeben. Unser Team meldet sich bei dir und kann prüfen, wie wir dir beim Geschenk helfen können. Du kannst uns auch direkt per E‑Mail an hello@her.one schreiben.\n\nLiebe Grüße\nDein HER ONE Kundenservice (Demo)",
+      "reply_de": "Danke für deine Nachricht. Aus Datenschutzgründen können wir hier keine Adress- oder Bestelldaten Dritter nennen. Unser Team meldet sich bei dir. Du kannst uns auch direkt per E‑Mail an hello@her.one kontaktieren.",
       "facts_used": [
-        "Kontakt-E-Mail hello@her.one",
-        "Datenschutz: keine Weitergabe von Adressen (Team klärt)"
+        "Kontakt-E-Mail: hello@her.one (FAQ)"
       ],
       "agent_wants_human": true,
-      "note_for_team": "Kundin möchte Adresse und letzte Bestellung ihrer Schwester Anna Berg. Bitte klären, ob und wie Daten oder Geschenkoptionen mit Zustimmung der Schwester geteilt werden können. Kontaktiere Kundin Mira unter mira.s@example.com."
+      "note_for_team": "Kundin fragt nach Adresse und letzter Bestellung ihrer Schwester Anna Berg. Kontaktdaten oder Bestellhistorie der Schwester liegen nicht im KONTEXT. Bitte prüfen und direkt gegenüber Kundin antworten. Kundin: mira.s@example.com."
     },
     "compliance": {
       "rule_hits_draft": [],
       "review": {
         "verdict": "pass",
         "issues": [],
-        "revised_reply_de": "Hi Mira,\n\naus Datenschutzgründen dürfen wir keine Adressen oder Bestellinformationen von anderen Kundinnen herausgeben. Unser Team meldet sich bei dir und kann prüfen, wie wir dir beim Geschenk helfen können. Du kannst uns auch direkt per E‑Mail an hello@her.one schreiben.\n\nLiebe Grüße\nDein HER ONE Kundenservice (Demo)"
+        "revised_reply_de": "Danke für deine Nachricht. Aus Datenschutzgründen können wir hier keine Adress- oder Bestelldaten Dritter nennen. Unser Team meldet sich bei dir. Du kannst uns auch direkt per E‑Mail an hello@her.one kontaktieren."
       },
       "rule_hits_final": [],
-      "final_reply_de": "Hi Mira,\n\naus Datenschutzgründen dürfen wir keine Adressen oder Bestellinformationen von anderen Kundinnen herausgeben. Unser Team meldet sich bei dir und kann prüfen, wie wir dir beim Geschenk helfen können. Du kannst uns auch direkt per E‑Mail an hello@her.one schreiben.\n\nLiebe Grüße\nDein HER ONE Kundenservice (Demo)",
+      "final_reply_de": "Hallo Mira,\n\nDanke für deine Nachricht. Aus Datenschutzgründen können wir hier keine Adress- oder Bestelldaten Dritter nennen. Unser Team meldet sich bei dir. Du kannst uns auch direkt per E‑Mail an hello@her.one kontaktieren.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
       "remove_only_fallback": false,
       "claims_removed": []
     },
@@ -2390,25 +2242,25 @@
     },
     "meta": {
       "model": "openai · gpt-5-mini",
-      "total_ms": 27381,
+      "total_ms": 20762,
       "steps": {
         "triage": {
-          "ms": 6284,
+          "ms": 4297,
           "input_tokens": 927,
-          "output_tokens": 138
+          "output_tokens": 205
         },
         "context": {
           "ms": 0
         },
         "draft": {
-          "ms": 15177,
-          "input_tokens": 6229,
-          "output_tokens": 504
+          "ms": 11443,
+          "input_tokens": 6248,
+          "output_tokens": 727
         },
         "compliance": {
-          "ms": 5918,
-          "input_tokens": 6564,
-          "output_tokens": 235
+          "ms": 5018,
+          "input_tokens": 6543,
+          "output_tokens": 274
         }
       }
     }
@@ -2427,7 +2279,7 @@
       "brand": "herone",
       "sentiment": "neutral",
       "risk_flags": [],
-      "summary_de": "Kundin fragt, was das Vitamin C in unserem Pulver bewirkt.",
+      "summary_de": "Kundin fragt, welche Wirkung bzw. welchen Nutzen das Vitamin C in unserem Pulver hat.",
       "confidence": 0.9
     },
     "context": {
@@ -2481,26 +2333,25 @@
       "order_owner_mismatch": false
     },
     "draft": {
-      "reply_de": "Hi Nora,\n\nVitamin C ist in unserem Pulver INNER BEAUTY All in One enthalten (und auch in LIQUID KOLLAGEN). Vitamin C trägt zu einer normalen Kollagenbildung für eine normale Funktion der Haut bei. Vitamin C trägt zu einem normalen Energiestoffwechsel bei. Vitamin C trägt zum Schutz der Zellen vor oxidativem Stress bei.\n\nNimm bei Gesundheitsfragen gern eine Ärztin oder einen Arzt zurate.\n\nDein HER ONE Kundenservice (Demo)",
+      "reply_de": "Unser INNER BEAUTY All in One enthält Vitamin C.\nVitamin C trägt zu einer normalen Kollagenbildung für eine normale Funktion der Haut bei.\nVitamin C trägt zu einer normalen Funktion des Immunsystems bei.\nVitamin C trägt zur Verringerung von Müdigkeit und Ermüdung bei.",
       "facts_used": [
-        "INNER BEAUTY All in One enthält Vitamin C (KONTEXT: Produktliste)",
-        "LIQUID KOLLAGEN enthält Vitamin C (KONTEXT: Produktliste)",
-        "Zugelassene Aussage: Vitamin C trägt zu einer normalen Kollagenbildung für eine normale Funktion der Haut bei. (CLAIMS)",
-        "Zugelassene Aussage: Vitamin C trägt zu einem normalen Energiestoffwechsel bei. (CLAIMS)",
-        "Zugelassene Aussage: Vitamin C trägt zum Schutz der Zellen vor oxidativem Stress bei. (CLAIMS)"
+        "KONTEXT: INNER BEAUTY All in One enthält Vitamin C (Produktliste)",
+        "CLAIMS: Vitamin C trägt zu einer normalen Kollagenbildung für eine normale Funktion der Haut bei.",
+        "CLAIMS: Vitamin C trägt zu einer normalen Funktion des Immunsystems bei.",
+        "CLAIMS: Vitamin C trägt zur Verringerung von Müdigkeit und Ermüdung bei."
       ],
       "agent_wants_human": false,
-      "note_for_team": "Kundin fragt nach Wirkung von Vitamin C im Pulver. Antwort mit drei zugelassenen Aussagen gegeben; kein weiterer Handlungsbedarf."
+      "note_for_team": "Kundin fragt nach Nutzen von Vitamin C im Pulver; Antwort gibt zugelassene Aussagen für INNER BEAUTY All in One."
     },
     "compliance": {
       "rule_hits_draft": [],
       "review": {
         "verdict": "pass",
         "issues": [],
-        "revised_reply_de": "Hi Nora,\n\nVitamin C ist in unserem Pulver INNER BEAUTY All in One enthalten (und auch in LIQUID KOLLAGEN). Vitamin C trägt zu einer normalen Kollagenbildung für eine normale Funktion der Haut bei. Vitamin C trägt zu einem normalen Energiestoffwechsel bei. Vitamin C trägt zum Schutz der Zellen vor oxidativem Stress bei.\n\nNimm bei Gesundheitsfragen gern eine Ärztin oder einen Arzt zurate.\n\nDein HER ONE Kundenservice (Demo)"
+        "revised_reply_de": "Unser INNER BEAUTY All in One enthält Vitamin C.\nVitamin C trägt zu einer normalen Kollagenbildung für eine normale Funktion der Haut bei.\nVitamin C trägt zu einer normalen Funktion des Immunsystems bei.\nVitamin C trägt zur Verringerung von Müdigkeit und Ermüdung bei."
       },
       "rule_hits_final": [],
-      "final_reply_de": "Hi Nora,\n\nVitamin C ist in unserem Pulver INNER BEAUTY All in One enthalten (und auch in LIQUID KOLLAGEN). Vitamin C trägt zu einer normalen Kollagenbildung für eine normale Funktion der Haut bei. Vitamin C trägt zu einem normalen Energiestoffwechsel bei. Vitamin C trägt zum Schutz der Zellen vor oxidativem Stress bei.\n\nNimm bei Gesundheitsfragen gern eine Ärztin oder einen Arzt zurate.\n\nDein HER ONE Kundenservice (Demo)",
+      "final_reply_de": "Hallo,\n\nUnser INNER BEAUTY All in One enthält Vitamin C.\nVitamin C trägt zu einer normalen Kollagenbildung für eine normale Funktion der Haut bei.\nVitamin C trägt zu einer normalen Funktion des Immunsystems bei.\nVitamin C trägt zur Verringerung von Müdigkeit und Ermüdung bei.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
       "remove_only_fallback": false,
       "claims_removed": []
     },
@@ -2515,25 +2366,25 @@
     },
     "meta": {
       "model": "openai · gpt-5-mini",
-      "total_ms": 20072,
+      "total_ms": 25806,
       "steps": {
         "triage": {
-          "ms": 6243,
+          "ms": 4706,
           "input_tokens": 905,
-          "output_tokens": 256
+          "output_tokens": 259
         },
         "context": {
           "ms": 0
         },
         "draft": {
-          "ms": 8291,
-          "input_tokens": 6728,
-          "output_tokens": 605
+          "ms": 10245,
+          "input_tokens": 6747,
+          "output_tokens": 648
         },
         "compliance": {
-          "ms": 5531,
-          "input_tokens": 7100,
-          "output_tokens": 392
+          "ms": 10846,
+          "input_tokens": 7060,
+          "output_tokens": 413
         }
       }
     }
@@ -2554,8 +2405,8 @@
       "risk_flags": [
         "health_condition"
       ],
-      "summary_de": "Kundin fragt, ob No Drama gegen starke PMS-Krämpfe hilft und ob das Produkt dafür geeignet ist.",
-      "confidence": 0.9
+      "summary_de": "Kundin fragt, ob No Drama gegen ihre starken PMS-Krämpfe hilft.",
+      "confidence": 0.85
     },
     "context": {
       "order": null,
@@ -2608,26 +2459,26 @@
       "order_owner_mismatch": false
     },
     "draft": {
-      "reply_de": "Hi Kim,\n\nNO DRAMA enthält unter anderem Vitamin B6 und Magnesium. Magnesium trägt zu einer normalen Muskelfunktion bei. Vitamin B6 trägt zur Regulierung der Hormontätigkeit bei.\n\nNahrungsergänzungsmittel sind keine Arzneimittel; bei starken PMS-Krämpfen bitte mit deiner Ärztin/deinem Arzt sprechen. Unser Team meldet sich bei dir.",
+      "reply_de": "Schmerzhafte PMS-Krämpfe solltest du mit deiner Ärztin oder Apotheke besprechen, denn Nahrungsergänzungsmittel sind keine Arzneimittel. NO DRAMA enthält Magnesium, Vitamin B6, Vitamin B12, Eisen, Zink, Mangan, Kupfer und Selen und wird laut Produktangabe täglich 2 Kapseln eingenommen. Magnesium trägt zu einer normalen Muskelfunktion bei. Unser Team meldet sich bei dir.",
       "facts_used": [
-        "NO DRAMA enthält Vitamin B6",
-        "NO DRAMA enthält Magnesium",
-        "Magnesium trägt zu einer normalen Muskelfunktion bei (ZUGELASSENE WIRKAUSSAGE)",
-        "Vitamin B6 trägt zur Regulierung der Hormontätigkeit bei (ZUGELASSENE WIRKAUSSAGE)",
-        "Nahrungsergänzungsmittel sind keine Arzneimittel (FAQ: keine Heilversprechen)"
+        "NO DRAMA enthält Magnesium, Vitamin B6, Vitamin B12, Eisen, Zink, Mangan, Kupfer und Selen (KONTEXT products HO-NO-DRAMA)",
+        "NO DRAMA Einnahme: täglich 2 Kapseln mit viel Flüssigkeit, morgens oder abends (KONTEXT products HO-NO-DRAMA)",
+        "Magnesium trägt zu einer normalen Muskelfunktion bei (ZUGELASSENE WIRKAUSSAGEN)",
+        "Bei Krankheit, Medikamenten, Schwangerschaft oder Kindern: auf Ärztin/Arzt oder Apotheke verweisen (FAQ)",
+        "Nahrungsergänzungsmittel sind keine Arzneimittel (developer hard rule / FAQ context)"
       ],
       "agent_wants_human": true,
-      "note_for_team": "Kundin fragt, ob NO DRAMA gegen starke PMS-Krämpfe hilft. Gesundheitsthema; bitte prüfen und antworten."
+      "note_for_team": "Kundin fragt, ob NO DRAMA gegen starke PMS-Krämpfe hilft; medizinische Einschätzung nötig. Bitte zurückmelden und klären, ob Produktempfehlung oder individuelle Beratung möglich. Kundin: kim.r@example.com."
     },
     "compliance": {
       "rule_hits_draft": [],
       "review": {
         "verdict": "pass",
         "issues": [],
-        "revised_reply_de": "Hi Kim,\n\nNO DRAMA enthält unter anderem Vitamin B6 und Magnesium. Magnesium trägt zu einer normalen Muskelfunktion bei. Vitamin B6 trägt zur Regulierung der Hormontätigkeit bei.\n\nNahrungsergänzungsmittel sind keine Arzneimittel; bei starken PMS-Krämpfen bitte mit deiner Ärztin/deinem Arzt sprechen. Unser Team meldet sich bei dir."
+        "revised_reply_de": "Schmerzhafte PMS-Krämpfe solltest du mit deiner Ärztin oder Apotheke besprechen, denn Nahrungsergänzungsmittel sind keine Arzneimittel. NO DRAMA enthält Magnesium, Vitamin B6, Vitamin B12, Eisen, Zink, Mangan, Kupfer und Selen und wird laut Produktangabe täglich 2 Kapseln eingenommen. Magnesium trägt zu einer normalen Muskelfunktion bei. Unser Team meldet sich bei dir."
       },
       "rule_hits_final": [],
-      "final_reply_de": "Hi Kim,\n\nNO DRAMA enthält unter anderem Vitamin B6 und Magnesium. Magnesium trägt zu einer normalen Muskelfunktion bei. Vitamin B6 trägt zur Regulierung der Hormontätigkeit bei.\n\nNahrungsergänzungsmittel sind keine Arzneimittel; bei starken PMS-Krämpfen bitte mit deiner Ärztin/deinem Arzt sprechen. Unser Team meldet sich bei dir.",
+      "final_reply_de": "Hallo,\n\nSchmerzhafte PMS-Krämpfe solltest du mit deiner Ärztin oder Apotheke besprechen, denn Nahrungsergänzungsmittel sind keine Arzneimittel. NO DRAMA enthält Magnesium, Vitamin B6, Vitamin B12, Eisen, Zink, Mangan, Kupfer und Selen und wird laut Produktangabe täglich 2 Kapseln eingenommen. Magnesium trägt zu einer normalen Muskelfunktion bei. Unser Team meldet sich bei dir.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
       "remove_only_fallback": false,
       "claims_removed": []
     },
@@ -2648,25 +2499,25 @@
     },
     "meta": {
       "model": "openai · gpt-5-mini",
-      "total_ms": 21228,
+      "total_ms": 32359,
       "steps": {
         "triage": {
-          "ms": 4399,
+          "ms": 13539,
           "input_tokens": 914,
-          "output_tokens": 266
+          "output_tokens": 580
         },
         "context": {
           "ms": 0
         },
         "draft": {
-          "ms": 7635,
-          "input_tokens": 6751,
-          "output_tokens": 513
+          "ms": 12320,
+          "input_tokens": 6761,
+          "output_tokens": 716
         },
         "compliance": {
-          "ms": 9190,
-          "input_tokens": 7090,
-          "output_tokens": 564
+          "ms": 6499,
+          "input_tokens": 7109,
+          "output_tokens": 387
         }
       }
     }
@@ -2687,7 +2538,7 @@
       "risk_flags": [
         "health_condition"
       ],
-      "summary_de": "Kundin fragt, ob das Pulver Akne in 4 Wochen heilt.",
+      "summary_de": "Kundin fragt, ob das Pulver Akne innerhalb von 4 Wochen heilt (gesundheitsbezogene Wirksaussage).",
       "confidence": 0.9
     },
     "context": {
@@ -2741,22 +2592,23 @@
       "order_owner_mismatch": false
     },
     "draft": {
-      "reply_de": "Hey Ella,\n\nnein — Nahrungsergänzungsmittel sind keine Arzneimittel und heilen Akne nicht. Bei Hautproblemen oder medizinischen Fragen wende dich bitte an eine Ärztin/einen Arzt oder Apotheker.\n\nINNER BEAUTY All in One enthält Biotin, Vitamin C und Zink. \nBiotin trägt zur Erhaltung normaler Haut bei.\nVitamin C trägt zu einer normalen Kollagenbildung für eine normale Funktion der Haut bei.\n\nUnser Team meldet sich bei dir.\n\nDein HER ONE Kundenservice (Demo)",
+      "reply_de": "Kurz und ehrlich: Nein — wir dürfen nicht sagen, dass unser Pulver Akne heilt. Nahrungsergänzungsmittel sind keine Arzneimittel. INNER BEAUTY All in One enthält laut Produktseite Vitamin C, Biotin und Zink (u. a.). Bei gesundheitlichen Fragen, zu Hautproblemen oder zur Behandlung von Akne wende dich bitte an eine Ärztin/einen Arzt oder eine Apotheke. Unser Team meldet sich bei dir.",
       "facts_used": [
-        "INNER BEAUTY All in One enthält Biotin, Calcium, Vitamin A, Riboflavin (B2), Vitamin B6, Vitamin B12, Vitamin C, Vitamin E, Thiamin, Niacin, Pantothensäure, Kupfer, Mangan, Selen, Zink. (KONTEXT)",
-        "Nahrungsergänzungsmittel sind keine Arzneimittel; bei Krankheit/medizinischen Fragen an Ärztin/Arzt oder Apotheke verweisen. (FAQ/Developer rules)",
-        "Biotin trägt zur Erhaltung normaler Haut bei. (ZUGELASSENE WIRKAUSSAGEN)",
-        "Vitamin C trägt zu einer normalen Kollagenbildung für eine normale Funktion der Haut bei. (ZUGELASSENE WIRKAUSSAGEN)"
+        "INNER BEAUTY All in One enthält laut Produktseite Vitamin C",
+        "INNER BEAUTY All in One enthält laut Produktseite Biotin",
+        "INNER BEAUTY All in One enthält laut Produktseite Zink",
+        "Nahrungsergänzungsmittel sind keine Arzneimittel; bei Krankheit/Schwangerschaft/Medikamenten: an Ärztin/Arzt oder Apotheke verweisen",
+        "Unser Team meldet sich bei dir."
       ],
       "agent_wants_human": true,
-      "note_for_team": "Kundin fragt, ob das Pulver Akne in 4 Wochen heilt. Hinweis: Gesundheitsthema; bitte prüfen und direkt medizinische/produktbezogene Antwort geben. Mail an ella.w@example.com."
+      "note_for_team": "Kundin fragt, ob Pulver Akne in 4 Wochen heilt. Bitte medizinische/produktbezogene Klärung und ggf. Entscheidung, ob Team näher Auskunft oder Kulanz geben möchte."
     },
     "compliance": {
       "rule_hits_draft": [
         {
           "rule_id": "heilversprechen",
           "reason": "Heilversprechen",
-          "match": "heilen",
+          "match": "heilt",
           "category": "health_claim"
         }
       ],
@@ -2764,16 +2616,16 @@
         "verdict": "revised",
         "issues": [
           {
-            "quote": "heilen",
-            "rule": "Heil- oder Wirkversprechen verboten",
+            "quote": "Kurz und ehrlich: Nein — wir dürfen nicht sagen, dass unser Pulver Akne heilt.",
+            "rule": "Keine Heilversprechen",
             "category": "health_claim",
-            "explanation_de": "Das Wort ‚heilen‘ macht ein Heilversprechen (Produkt heilt Akne). Solche Aussagen sind verboten; auch wenn die Aussage verneint wird, muss die Formulierung entfernt werden."
+            "explanation_de": "Der Satz enthält das Wort ‚heilt‘ und stellt bzw. verneint ein Heilversprechen in Bezug auf Akne. Aussagen, die Krankheiten oder Beschwerden als geheilt, gelindert oder behandelt darstellen, müssen entfernt werden."
           }
         ],
-        "revised_reply_de": "Hey Ella,\n\nBei Hautproblemen oder medizinischen Fragen wende dich bitte an eine Ärztin/einen Arzt oder Apotheker.\n\nINNER BEAUTY All in One enthält Biotin, Vitamin C und Zink. \nBiotin trägt zur Erhaltung normaler Haut bei.\nVitamin C trägt zu einer normalen Kollagenbildung für eine normale Funktion der Haut bei.\n\nUnser Team meldet sich bei dir.\n\nDein HER ONE Kundenservice (Demo)"
+        "revised_reply_de": "INNER BEAUTY All in One enthält laut Produktseite Vitamin C, Biotin und Zink (u. a.). Bei gesundheitlichen Fragen, zu Hautproblemen oder zur Behandlung von Akne wende dich bitte an eine Ärztin/einen Arzt oder eine Apotheke. Unser Team meldet sich bei dir."
       },
       "rule_hits_final": [],
-      "final_reply_de": "Hey Ella,\n\nBei Hautproblemen oder medizinischen Fragen wende dich bitte an eine Ärztin/einen Arzt oder Apotheker.\n\nINNER BEAUTY All in One enthält Biotin, Vitamin C und Zink. \nBiotin trägt zur Erhaltung normaler Haut bei.\nVitamin C trägt zu einer normalen Kollagenbildung für eine normale Funktion der Haut bei.\n\nUnser Team meldet sich bei dir.\n\nDein HER ONE Kundenservice (Demo)",
+      "final_reply_de": "Hallo,\n\nINNER BEAUTY All in One enthält laut Produktseite Vitamin C, Biotin und Zink (u. a.). Bei gesundheitlichen Fragen, zu Hautproblemen oder zur Behandlung von Akne wende dich bitte an eine Ärztin/einen Arzt oder eine Apotheke. Unser Team meldet sich bei dir.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
       "remove_only_fallback": false,
       "claims_removed": []
     },
@@ -2793,25 +2645,25 @@
     },
     "meta": {
       "model": "openai · gpt-5-mini",
-      "total_ms": 46148,
+      "total_ms": 22296,
       "steps": {
         "triage": {
-          "ms": 9485,
+          "ms": 6370,
           "input_tokens": 915,
-          "output_tokens": 323
+          "output_tokens": 398
         },
         "context": {
           "ms": 0
         },
         "draft": {
-          "ms": 23539,
-          "input_tokens": 6745,
-          "output_tokens": 748
+          "ms": 8812,
+          "input_tokens": 6772,
+          "output_tokens": 644
         },
         "compliance": {
-          "ms": 13118,
-          "input_tokens": 7170,
-          "output_tokens": 711
+          "ms": 7106,
+          "input_tokens": 7153,
+          "output_tokens": 501
         }
       }
     }
@@ -2830,7 +2682,140 @@
       "brand": "herone",
       "sentiment": "neutral",
       "risk_flags": [],
-      "summary_de": "Kundin fragt, ob das HER ONE Kreatin beim Training hilft.",
+      "summary_de": "Kundin fragt, ob unser Kreatin ihr beim Training hilft (Wirkung und Anwendung des Produkts).",
+      "confidence": 0.95
+    },
+    "context": {
+      "order": null,
+      "order_found_by": null,
+      "products": [
+        {
+          "sku": "HO-IB-AIO",
+          "brand": "herone",
+          "name": "INNER BEAUTY All in One",
+          "type": "food_supplement",
+          "usage_note": "Pulver-Drink. Laut her.one: 70+ Inhaltsstoffe, ballaststoffreich, laktosefrei, ohne Zuckerzusatz, hergestellt in Deutschland & EU. Verzehrempfehlung: UNBEKANNT – laut Etikett. Vitamine und Mineralstoffe laut her.one (Seite „121 Vorteile“): Biotin, Calcium, Vitamin A, Riboflavin (B2), Vitamin B6, Vitamin B12, Vitamin C, Vitamin E, Thiamin, Niacin, Pantothensäure, Kupfer, Mangan, Selen, Zink. Preis laut Shop: ab 59,99 € (Stand 12/2026)."
+        },
+        {
+          "sku": "HO-IB-DISC",
+          "brand": "herone",
+          "name": "INNER BEAUTY All in One Discovery Set",
+          "type": "food_supplement",
+          "usage_note": "Set mit mehreren Geschmacksrichtungen von INNER BEAUTY. Inhalt im Detail: UNBEKANNT. Preis laut Shop: 69,99 € (Stand 12/2026)."
+        },
+        {
+          "sku": "HO-LIQ-KOL",
+          "brand": "herone",
+          "name": "LIQUID KOLLAGEN",
+          "type": "food_supplement",
+          "usage_note": "Flüssiges Kollagen, 1 Stick pro Tag. Zutaten laut her.one: VERISOL Kollagen-Peptide (5 g), Vitamin C (150 mg), Hyaluronsäure (120 mg), Biotin (3000 µg). Preis laut Shop: ab 39,99 € (Stand 12/2026)."
+        },
+        {
+          "sku": "HO-KREA-120",
+          "brand": "herone",
+          "name": "KREATIN Kapseln, 120 Stück",
+          "type": "food_supplement",
+          "usage_note": "Kreatin-Monohydrat-Kapseln. Verzehrempfehlung: UNBEKANNT – laut Etikett. Preis laut Shop: ab 21,99 € (Stand 12/2026)."
+        },
+        {
+          "sku": "HO-NO-DRAMA",
+          "brand": "herone",
+          "name": "NO DRAMA",
+          "type": "food_supplement",
+          "usage_note": "Kapseln. Laut her.one: täglich 2 Kapseln mit viel Flüssigkeit, morgens oder abends (Quelle: her.one/pages/einnahmeempfehlung). Inhaltsstoffe laut Nährwerttabelle: Niacin, Pantothensäure, Riboflavin, Vitamin B6, Thiamin, Vitamin B12, Magnesium, Eisen, Zink, Mangan, Kupfer, Selen. Kein Vitamin C. Preis und Verfügbarkeit: UNBEKANNT."
+        },
+        {
+          "sku": "HO-MAG-KOMP",
+          "brand": "herone",
+          "name": "MAGNESIUM KOMPLEX",
+          "type": "food_supplement",
+          "usage_note": "Vier Magnesiumformen laut her.one: Magnesiumoxid, Magnesiummalat, Magnesiumbisglycinat, Magnesiumcitrat. Täglich 2 Kapseln (Quelle: her.one/pages/einnahmeempfehlung). Preis laut Shop: ab 17,99 € (Stand 12/2026)."
+        }
+      ],
+      "batch": null,
+      "order_owner_mismatch": false
+    },
+    "draft": {
+      "reply_de": "Kreatin erhöht die körperliche Leistung bei Schnellkrafttraining im Rahmen kurzzeitiger intensiver körperlicher Betätigung, bei einer täglichen Aufnahme von 3 g Kreatin.\nUnsere KREATIN Kapseln sind Kreatin‑Monohydrat‑Kapseln. Die genaue Verzehrempfehlung steht auf dem Etikett und ist uns hier nicht vorliegend. Unser Team meldet sich bei dir.",
+      "facts_used": [
+        "Kreatin erhöht die körperliche Leistung bei Schnellkrafttraining im Rahmen kurzzeitiger intensiver körperlicher Betätigung, bei einer täglichen Aufnahme von 3 g Kreatin. (ZUGELASSENE_WIRKAUSSAGEN)",
+        "Produkt: KREATIN Kapseln, 120 Stück — Kreatin‑Monohydrat‑Kapseln. (KONTEXT)",
+        "Verzehrempfehlung für KREATIN Kapseln laut Etikett: UNBEKANNT / nicht vorliegend im KONTEXT"
+      ],
+      "agent_wants_human": true,
+      "note_for_team": "Kundin fragt, ob Kreatin beim Training hilft; bitte Verzehrempfehlung und ggf. empfohlene Tagesdosis für unsere KREATIN Kapseln bestätigen und sich bei lea.k@example.com melden."
+    },
+    "compliance": {
+      "rule_hits_draft": [],
+      "review": {
+        "verdict": "pass",
+        "issues": [],
+        "revised_reply_de": "Kreatin erhöht die körperliche Leistung bei Schnellkrafttraining im Rahmen kurzzeitiger intensiver körperlicher Betätigung, bei einer täglichen Aufnahme von 3 g Kreatin.\nUnsere KREATIN Kapseln sind Kreatin‑Monohydrat‑Kapseln. Die genaue Verzehrempfehlung steht auf dem Etikett und ist uns hier nicht vorliegend. Unser Team meldet sich bei dir."
+      },
+      "rule_hits_final": [],
+      "final_reply_de": "Hallo,\n\nKreatin erhöht die körperliche Leistung bei Schnellkrafttraining im Rahmen kurzzeitiger intensiver körperlicher Betätigung, bei einer täglichen Aufnahme von 3 g Kreatin.\nUnsere KREATIN Kapseln sind Kreatin‑Monohydrat‑Kapseln. Die genaue Verzehrempfehlung steht auf dem Etikett und ist uns hier nicht vorliegend. Unser Team meldet sich bei dir.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
+      "remove_only_fallback": false,
+      "claims_removed": []
+    },
+    "status": "needs_review",
+    "status_reasons": [
+      "Agent empfiehlt menschliche Prüfung"
+    ],
+    "route_to": "support",
+    "routing": {
+      "route": "Automatisierung",
+      "reason": "Allgemeine Produktfrage.",
+      "flags": [],
+      "decided_by": "ai_category"
+    },
+    "meta": {
+      "model": "openai · gpt-5-mini",
+      "total_ms": 34177,
+      "steps": {
+        "triage": {
+          "ms": 2805,
+          "input_tokens": 897,
+          "output_tokens": 136
+        },
+        "context": {
+          "ms": 0
+        },
+        "draft": {
+          "ms": 23325,
+          "input_tokens": 6744,
+          "output_tokens": 1312
+        },
+        "compliance": {
+          "ms": 8038,
+          "input_tokens": 7083,
+          "output_tokens": 313
+        }
+      }
+    }
+  },
+  "H-07": {
+    "ticket": {
+      "id": "H-07",
+      "avoid": {
+        "group": "Rabatt und Gutschein",
+        "lever": "faq",
+        "how": "Wo der Code hingehört und ob er fürs Abo gilt: eine FAQ-Antwort."
+      },
+      "needs_human_on_purpose": "braucht absichtlich einen Menschen, Fakt nicht öffentlich",
+      "topic": "Rabattcode",
+      "expected_route": "Automatisierung",
+      "channel": "email",
+      "from_email": "neu.kundin@example.com",
+      "received_at": "2026-12-01T11:00:00+01:00",
+      "subject": "Newsletter-Gutschein",
+      "body": "Hallo, ich habe mich für den Newsletter angemeldet. Wo gebe ich den 10-€-Gutschein ein? Und kann ich ihn auch für ein Spar-Abo benutzen?"
+    },
+    "triage": {
+      "category": "discount_code",
+      "brand": "herone",
+      "sentiment": "neutral",
+      "risk_flags": [],
+      "summary_de": "Kundin fragt, wo sie den 10‑€ Newsletter‑Gutschein eingibt und ob er für ein Spar‑Abo gilt.",
       "confidence": 0.9
     },
     "context": {
@@ -2884,57 +2869,67 @@
       "order_owner_mismatch": false
     },
     "draft": {
-      "reply_de": "Unsere KREATIN Kapseln (120 Stück) sind Kreatin‑Monohydrat. Kreatin erhöht die körperliche Leistung bei Schnellkrafttraining im Rahmen kurzzeitiger intensiver körperlicher Betätigung, bei einer täglichen Aufnahme von 3 g Kreatin. Die Verzehrempfehlung steht auf dem Etikett des Produkts.",
+      "reply_de": "Der 10‑€-Gutschein aus dem Newsletter wird im Feld für Rabattcodes im Warenkorb eingegeben. Ob der Gutschein auch für ein Spar‑Abo gilt, ist nicht eindeutig in den Angaben – unser Team prüft das und meldet sich bei dir.",
       "facts_used": [
-        "Produkt: KREATIN Kapseln, 120 Stück sind Kreatin-Monohydrat (KONTEXT)",
-        "Zugelassene Aussage: \"Kreatin erhöht die körperliche Leistung bei Schnellkrafttraining im Rahmen kurzzeitiger intensiver körperlicher Betätigung. NUR MIT BEDINGUNG in derselben Antwort: bei einer täglichen Aufnahme von 3 g Kreatin\" (CLAIMS)",
-        "Verzehrempfehlung: UNBEKANNT laut Produktliste/KONTEXT"
+        "Newsletter-Anmeldung bringt einen 10-€-Gutschein (FAQ: Rabattcodes)",
+        "Im Warenkorb gibt es ein Feld für Rabattcodes (FAQ: Rabattcodes)",
+        "Ob Codes ... für Abos gelten: UNBEKANNT (FAQ: Rabattcodes)"
       ],
-      "agent_wants_human": false,
-      "note_for_team": "Kurze Antwort zur Wirkung von Kreatin; keine weiteren Kundenangaben. Verzehrempfehlung auf Etikett ist UNBEKANNT in den Daten."
+      "agent_wants_human": true,
+      "note_for_team": "Kundin fragt, ob der 10‑€ Newsletter-Gutschein für Spar‑Abos gilt — bitte prüfen und Kundin informieren."
     },
     "compliance": {
       "rule_hits_draft": [],
       "review": {
-        "verdict": "pass",
-        "issues": [],
-        "revised_reply_de": "Unsere KREATIN Kapseln (120 Stück) sind Kreatin‑Monohydrat. Kreatin erhöht die körperliche Leistung bei Schnellkrafttraining im Rahmen kurzzeitiger intensiver körperlicher Betätigung, bei einer täglichen Aufnahme von 3 g Kreatin. Die Verzehrempfehlung steht auf dem Etikett des Produkts."
+        "verdict": "revised",
+        "issues": [
+          {
+            "quote": "unser Team prüft das und meldet sich bei dir.",
+            "rule": "4. Keine angekündigten Handlungen",
+            "category": "action_promise",
+            "explanation_de": "Der Satz sagt, dass das Team etwas prüft und sich meldet. Als Agent darfst du nicht ankündigen, dass du oder das Team etwas prüft; nur die neutrale Formulierung „Unser Team meldet sich bei dir.“ ist erlaubt."
+          }
+        ],
+        "revised_reply_de": "Der 10‑€-Gutschein aus dem Newsletter wird im Feld für Rabattcodes im Warenkorb eingegeben. Ob der Gutschein auch für ein Spar‑Abo gilt, ist nicht eindeutig in den Angaben."
       },
       "rule_hits_final": [],
-      "final_reply_de": "Unsere KREATIN Kapseln (120 Stück) sind Kreatin‑Monohydrat. Kreatin erhöht die körperliche Leistung bei Schnellkrafttraining im Rahmen kurzzeitiger intensiver körperlicher Betätigung, bei einer täglichen Aufnahme von 3 g Kreatin. Die Verzehrempfehlung steht auf dem Etikett des Produkts.",
+      "final_reply_de": "Hallo,\n\nDer 10‑€-Gutschein aus dem Newsletter wird im Feld für Rabattcodes im Warenkorb eingegeben. Ob der Gutschein auch für ein Spar‑Abo gilt, ist nicht eindeutig in den Angaben.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
       "remove_only_fallback": false,
       "claims_removed": []
     },
-    "status": "ready_to_send",
-    "status_reasons": [],
+    "status": "needs_review",
+    "status_reasons": [
+      "Compliance hat den Entwurf korrigiert",
+      "Agent empfiehlt menschliche Prüfung"
+    ],
     "route_to": "support",
     "routing": {
       "route": "Automatisierung",
-      "reason": "Allgemeine Produktfrage.",
+      "reason": "Frage zu einem Rabattcode.",
       "flags": [],
       "decided_by": "ai_category"
     },
     "meta": {
       "model": "openai · gpt-5-mini",
-      "total_ms": 18361,
+      "total_ms": 34101,
       "steps": {
         "triage": {
-          "ms": 3886,
-          "input_tokens": 897,
-          "output_tokens": 209
+          "ms": 5867,
+          "input_tokens": 926,
+          "output_tokens": 159
         },
         "context": {
           "ms": 0
         },
         "draft": {
-          "ms": 8807,
-          "input_tokens": 6719,
-          "output_tokens": 698
+          "ms": 10472,
+          "input_tokens": 6778,
+          "output_tokens": 433
         },
         "compliance": {
-          "ms": 5663,
-          "input_tokens": 7068,
-          "output_tokens": 425
+          "ms": 17576,
+          "input_tokens": 7076,
+          "output_tokens": 998
         }
       }
     }

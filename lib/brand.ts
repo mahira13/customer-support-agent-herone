@@ -19,6 +19,8 @@ export type BrandConfig = {
   /** Value for the triage "brand" field. */
   brandValues: string[];
   signature: string;
+  /** If set: the draft writes no greeting/signature, code puts this frame around every reply (lib/frame.ts). */
+  frame?: { greeting: string; closing: string };
   /** Fixed reply for fraud suspicion / someone else's order number. No AI, no details. */
   securityReply: string;
   /** The one follow-up sentence allowed when a human takes over. Code puts it back if the review removes it. */
@@ -87,7 +89,8 @@ Nahrungsergänzungsmittel für Frauen (z. B. INNER BEAUTY All in One, LIQUID KOL
 mit Einzelkauf und Spar-Abo. Die Marke duzt ihre Kundinnen.`,
   complianceSubject: "einer Marke für Nahrungsergänzungsmittel für Frauen",
   brandValues: ["herone", "unknown"],
-  signature: "Dein HER ONE Kundenservice (Demo)",
+  signature: "Liebe Grüße,\ndein HER ONE Kundenservice (Demo)",
+  frame: { greeting: "Hallo", closing: "Liebe Grüße,\ndein HER ONE Kundenservice (Demo)" },
   securityReply: "Danke für deine Nachricht. Aus Sicherheitsgründen prüft unser Team diese Anfrage persönlich und meldet sich bei dir.",
   teamFollowUp: "Unser Team meldet sich bei dir.",
   healthReferral: "Bei gesundheitlichen Beschwerden sprich bitte mit deiner Ärztin oder deinem Arzt.",

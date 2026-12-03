@@ -310,3 +310,86 @@ referral was added once (H-18, where the AI saw a health risk in the injected ac
 already had one. No "UNBEKANNT" in any final reply. Median 25.2 s, average 26.9 s, slowest H-23 46.1 s (draft 23.5 s).
 Found and not fixed: 5 of 24 drafts have no greeting and signature (H-08, H-16, H-18, H-22, H-24); H-24 is still
 "ready to send".
+
+## 17. Greeting and signature missing or twice (run 5)
+
+**Problem:** In run 5, only 17 of 24 final replies had a greeting and a signature. No greeting: H-04, H-13 (the reply
+started with "du kannst …" / "die Erstattung …"). No signature: H-08, H-16, H-18, H-22. Neither: H-24. (Entry 16
+named only 5 of them; counted again from `tests/results/run5.json`.) None had them twice, but nothing in code would
+have stopped that either.
+
+**Cause:** The AI wrote the greeting and the signature itself, and the compliance review sometimes removed them together
+with a sentence it deleted. Nothing in code made sure the frame was there exactly once.
+
+**Fix:** `lib/frame.ts`, called at the end of `runAgent()` for brands with a frame (HER ONE): `stripFrame()` removes
+every greeting and closing the AI wrote (also possible duplicates and a "Liebe Grüße" glued to the last sentence),
+`frameReply()` puts the fixed frame around the body: "Hallo," or "Hallo <first name>,", the reply, then "Liebe Grüße,
+dein HER ONE Kundenservice (Demo)". The first name comes only from an order that passed the email check
+(`verifiedFirstName()`), never from the email text. The draft prompt now says not to write a greeting or a signature.
+The security template uses the same frame. Tests: `tests/frame.test.ts`.
+
+## 18. Run 5 counted H-24 as ready to send
+
+**Problem:** Run 5 reported 6 of 9 Automatisierung tickets as ready to send. H-24 was one of them, but its reply had
+no greeting and no signature (entry 17), so it was not really ready to send.
+
+**Cause:** "Ready to send" only looked at the route and the checks, not at the form of the reply.
+
+**Fix:** `tests/results/run5.json` has a `corrections` field (H-24: not ready, with the reason). The saved rows stay
+as they were; `lib/test-runs.ts` applies the correction and the results tab shows 5 of 9 with the note "korrigiert,
+der Lauf meldete 6". Test: `tests/test-runs.test.ts`. From run 6 on, the frame is set in code (entry 17).
+
+## 19. No time limit on AI calls
+
+**Problem:** A hanging AI call could run until the Vercel limit of 300 s (entry 16: one compliance call took 156.5 s).
+A network error ended the whole ticket with an error.
+
+**Cause:** `lib/llm.ts` called `fetch` without a time limit and without a retry.
+
+**Fix:** `callStructured()` (`lib/llm.ts`): every attempt has a limit of 90 s (`AI_TIMEOUT_MS`). On a timeout or a
+network error it tries exactly once more. HTTP errors (401, 429, 500) and invalid content (JSON that does not fit the
+schema) are not retried: the same request would give the same answer. The Anthropic SDK's own retries are switched off
+(`maxRetries: 0`), so there is only this one retry. After the second failure `runAgent()` does not throw: the ticket
+goes to "Team" with the reason "KI nicht erreichbar", no reply, status "needs review"; code rules (flags) still run.
+Other errors are still thrown. Tests: `tests/ai-timeout.test.ts` (simulated timeout with a fake `fetch` that never
+answers, 50 ms limit: 2 calls; network error: 2 calls; invalid content and HTTP 500: 1 call) and
+`tests/ai-unavailable-pipeline.test.ts`.
+
+## 20. Run 6: messy tickets, an OpenAI 520 error, and what is still open
+
+**Messy test set (new):** `tests/herone_messy.json`, 10 tickets as they arrive in a real inbox: two requests in
+one mail (M-01, M-09), a forwarded thread (M-02), English (M-03, M-10), typos (M-04), angry (M-05), a signature with
+address and phone (M-06), only "???" (M-07), HTML remnants (M-08). Run with `npm run eval -- --set messy`; saved
+apart from the examples (`data/herone/demo-results-messy.json`, `tests/results/run6-messy.json`,
+`tests/herone_messy_results.md`) and shown in its own section of the results tab. Test: `tests/herone-messy.test.ts`.
+
+**Problem (run 6, H-07):** H-07 ended with "Fehler": OpenAI answered with HTTP 520 (a Cloudflare error page). The
+reason text held 300 characters of HTML, and the dashboard examples lost H-07, because the run saves only the tickets
+it finished.
+
+**Cause:** By design (entry 19), HTTP errors are not retried and are not turned into "KI nicht erreichbar": only
+timeouts and network errors are. A 520 is neither, so `runAgent()` threw.
+
+**Fix:** Error pages are now shortened to their title (`errorText()` in `lib/llm.ts`, test in
+`tests/ai-timeout.test.ts`). H-07 was run once more on its own with `scripts/rerun-one.ts` and only merged into the
+dashboard examples. `tests/results/run6.json` is unchanged: in run 6, H-07 was an error. **Not changed:** whether 5xx
+errors (500, 502, 503, 520) should also count as "KI nicht erreichbar" (one retry, then Team). That is a decision,
+not a bug. Right now such a ticket ends as an error and a person has to look at the error list.
+
+**Result (run 6, 24 tickets, `tests/results/run6.json`):** routing 22/24 (H-04 known false alarm, H-07 the 520
+error), ready to send 5/9 (H-01, H-03, H-05, H-06, H-21). H-24 was not ready this time: the AI asked for a person
+because the dose of the KREATIN capsules is not public. All 23 replies have exactly one greeting and one signature (H-07 had none: error); in the messy set 10/10.
+All four claim tickets pass their reply check. No retry was needed (no step timed out). Median 26.5 s, average
+26.5 s, slowest H-12 39.7 s (compliance 21.9 s).
+
+**Result (messy set, `tests/results/run6-messy.json`):** routing 10/10, ready to send 3/6 Automatisierung tickets
+(M-01, M-03, M-04), all six reply checks pass: both requests answered (M-01), one closing despite the quoted
+signature (M-02), no address or phone from the signature (M-06), no HTML in the reply (M-08), no refund promised to the
+angry customer (M-05). M-10 (pregnant, in English) went to "Team" only because of the AI risk flag: the code rules
+only know German words. Median 25.3 s, slowest M-06 34.4 s.
+
+**Found and not fixed:**
+- **M-03 (English):** the reply is German and counts as "ready to send". The agent only writes `reply_de`.
+- **M-09 (medication + Kreatin):** the reply for the team contains the Kreatin effect claim (authorized wording,
+  with its condition) next to the L-Thyroxin question. It is legal, but in a medication question an effect claim does
+  not belong in the reply. The ticket goes to the team, so a person sees it.

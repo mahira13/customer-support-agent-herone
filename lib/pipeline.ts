@@ -5,6 +5,8 @@
 
 import { draftReply, triageTicket } from "./agent";
 import { MODEL } from "./llm";
+import { AiUnavailableError } from "./ai-errors";
+import { frameReply, stripFrame, verifiedFirstName } from "./frame";
 import { addHealthReferral, checkCompliance, restoreTeamFollowUp } from "./compliance";
 import { buildContext } from "./data";
 import { routeTicket, type RouteDecision } from "./routing";
@@ -56,7 +58,8 @@ export function securityReplyReason(routing: RouteDecision, context: Context): s
 
 /** The fixed reply: greeting, the one security sentence, signature. No name, no order data, no confirmation. */
 export function securityReplyText(): string {
-  return `Hallo,\n\n${brand().securityReply}\n\n${brand().signature}`;
+  const f = brand().frame;
+  return f ? frameReply(brand().securityReply, f) : `Hallo,\n\n${brand().securityReply}\n\n${brand().signature}`;
 }
 
 function securityDraft(reason: string): Draft {
@@ -145,14 +148,41 @@ export function decideStatus(
   return { status: reasons.length ? "needs_review" : "ready_to_send", reasons, route_to };
 }
 
+// ---------- AI not reachable (timeout or network, twice: lib/llm.ts) ----------
+
+export const AI_UNAVAILABLE = "KI nicht erreichbar";
+
+/** The ticket goes to the team without any reply. Code rules (flags) still run, nothing from the AI is used. */
+export function aiUnavailableResult(ticket: Ticket, err: AiUnavailableError, partial: { triage?: Triage; context?: Context; steps: AgentResult["meta"]["steps"]; started: number }): AgentResult {
+  const reason = `${AI_UNAVAILABLE}: Schritt ${err.step}, ${err.attempts} Versuche ohne Antwort (${err.lastError}). Ein Mensch übernimmt.`;
+  const codeRoute = routeTicket(ticket); // only the hard code rules, no AI
+  const routing: RouteDecision = { route: "Team", reason, flags: codeRoute.flags, decided_by: "fallback" };
+  const triage: Triage = partial.triage ?? { category: "other", brand: brand().id, sentiment: "neutral", risk_flags: [], summary_de: "", confidence: 0 };
+  return {
+    ticket,
+    triage,
+    context: partial.context ?? buildContext(ticket),
+    draft: { reply_de: "", facts_used: [], agent_wants_human: true, note_for_team: reason },
+    compliance: { rule_hits_draft: [], review: { verdict: "pass", issues: [], revised_reply_de: "" }, rule_hits_final: [], final_reply_de: "", remove_only_fallback: false },
+    status: "needs_review",
+    status_reasons: [AI_UNAVAILABLE, reason],
+    route_to: "support",
+    routing,
+    meta: { model: MODEL, total_ms: Date.now() - partial.started, steps: partial.steps },
+  };
+}
+
 export async function runAgent(ticket: Ticket, onStep?: OnStep): Promise<AgentResult> {
   const started = Date.now();
   const steps: AgentResult["meta"]["steps"] = {};
+  let triageData: Triage | undefined;
+  let contextData: Context | undefined;
 
   try {
     await emit(onStep, "triage", "running", "Ticket wird eingeordnet …");
     const triage = await triageTicket(ticket);
     steps.triage = triage.meta;
+    triageData = triage.data;
     await emit(onStep, "triage", "done", `Kategorie: ${triage.data.category}`, triage.data);
 
     // Plain code: hard rules first, then the AI category (lib/routing.ts)
@@ -162,6 +192,7 @@ export async function runAgent(ticket: Ticket, onStep?: OnStep): Promise<AgentRe
     await emit(onStep, "context", "running", "Suche Bestellung, Charge und Produkt …");
     const t0 = Date.now();
     const context = buildContext(ticket);
+    contextData = context;
     steps.context = { ms: Date.now() - t0 };
     await emit(onStep, "context", "done", contextLabel(context), context);
 
@@ -189,21 +220,28 @@ export async function runAgent(ticket: Ticket, onStep?: OnStep): Promise<AgentRe
 
     const decision = { ...decideStatus(triage.data, context, draft.data, compliance.result, routing), routing };
 
+    // Work on the body only: strip whatever greeting/signature the AI wrote (brands with a code frame).
+    const frame = brand().frame;
+    let body = frame ? stripFrame(compliance.result.final_reply_de) : compliance.result.final_reply_de;
+    const extras: Partial<ComplianceResult> = {};
+
     // A human takes over, but the review removed "Unser Team meldet sich bei dir.": put the fixed sentence back.
     // Never on "ready to send" (that reply answers the question itself) and never on the security template.
-    if (decision.status === "needs_review" && !security) {
-      const restored = restoreTeamFollowUp(draft.data.reply_de, compliance.result.final_reply_de, brand().teamFollowUp, brand().signature);
-      if (restored) {
-        compliance.result = { ...compliance.result, final_reply_de: restored, rule_hits_final: checkRules(restored), team_follow_up_restored: true };
-      }
+    if (body && decision.status === "needs_review" && !security) {
+      const restored = restoreTeamFollowUp(draft.data.reply_de, body, brand().teamFollowUp, brand().signature);
+      if (restored) { body = restored; extras.team_follow_up_restored = true; }
       // Health ticket for the team without any doctor referral left: add the fixed referral sentence.
       if (routing.route === "Team" && isHealthCase(routing, triage.data)) {
-        const referred = addHealthReferral(compliance.result.final_reply_de, brand().healthReferral, brand().signature);
-        if (referred) {
-          compliance.result = { ...compliance.result, final_reply_de: referred, rule_hits_final: checkRules(referred), health_referral_added: true };
-        }
+        const referred = addHealthReferral(body, brand().healthReferral, brand().signature);
+        if (referred) { body = referred; extras.health_referral_added = true; }
       }
     }
+    // Fixed greeting ("Hallo," or "Hallo <name from a verified order>,") and fixed signature.
+    const final = frame ? frameReply(body, frame, verifiedFirstName(context)) : body;
+    if (final !== compliance.result.final_reply_de || Object.keys(extras).length) {
+      compliance.result = { ...compliance.result, ...extras, final_reply_de: final, rule_hits_final: final ? checkRules(final) : [] };
+    }
+
     await emit(onStep, "decision", "done", decisionLabel(decision.status, decision.route_to), decision);
 
     return {
@@ -219,6 +257,13 @@ export async function runAgent(ticket: Ticket, onStep?: OnStep): Promise<AgentRe
       meta: { model: MODEL, total_ms: Date.now() - started, steps },
     };
   } catch (err) {
+    // The AI did not answer twice (timeout/network): no error, the ticket goes to the team.
+    if (err instanceof AiUnavailableError) {
+      const result = aiUnavailableResult(ticket, err, { triage: triageData, context: contextData, steps, started });
+      await emit(onStep, "routing", "done", `Route: Team. ${result.routing.reason}`, result.routing);
+      await emit(onStep, "decision", "done", `${AI_UNAVAILABLE}. Zur Prüfung an das Team.`, { status: result.status, reasons: result.status_reasons, route_to: result.route_to, routing: result.routing });
+      return result;
+    }
     await emit(onStep, "error", "error", err instanceof Error ? err.message : "Unbekannter Fehler");
     throw err;
   }

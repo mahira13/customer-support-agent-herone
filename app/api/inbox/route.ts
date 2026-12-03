@@ -1,68 +1,27 @@
 // Everything the demo page needs, polled every few seconds for the live part.
-import fs from "node:fs";
-import path from "node:path";
 import { NextResponse } from "next/server";
-import { listTickets } from "@/lib/data";
+import { listMessyTickets, listTickets } from "@/lib/data";
 import { loadSavedResults } from "@/lib/saved-results";
 import { getStore, type StoredTicket } from "@/lib/store";
 import { MODEL } from "@/lib/llm";
 import { liveEnabled } from "@/lib/intake";
 import { brand } from "@/lib/brand";
 import { routeTicket } from "@/lib/routing";
+import { loadTestRuns } from "@/lib/test-runs";
+import { buildMetrics } from "@/lib/metrics";
 
 export const dynamic = "force-dynamic";
 
-export type TestRunRow = { id: string; topic: string; expected: string; actual: string; ok: boolean; fraud: boolean; ready: boolean; secs: number; note: string; claims_removed: number };
-export type TestRun = {
-  name: string;
-  summary: { model: string; date: string; tickets: number; correct: number; accuracy: number; avg_seconds: number; median_seconds: number; max_seconds: number; slowest_id: string; ready_to_send: number; ready_to_send_automation: number; automation_tickets: number };
-  rows: TestRunRow[];
-};
+export type { TestRun, TestRunRow } from "@/lib/test-runs";
 
-type RawRow = Omit<TestRunRow, "ready" | "note" | "claims_removed"> & { claims_removed?: number; ready?: boolean; detail?: { status?: string } };
-
-/** tests/results/run1.json, run2.json, … written by `npm run eval -- --out …`. */
-function loadTestRuns(): TestRun[] {
-  const dir = path.join(process.cwd(), "tests", "results");
-  let files: string[] = [];
-  try {
-    files = fs.readdirSync(dir).filter((f) => /^run\d+\.json$/.test(f));
-  } catch {
-    return [];
-  }
-  // Notes come from the current ticket set, so older runs show them too.
-  const notes = new Map(
+/** Notes come from the current ticket set, so older runs show them too. */
+function ticketNotes(): Map<string, string> {
+  return new Map(
     listTickets().map((t) => {
       const x = t as { known_false_alarm?: string; needs_human_on_purpose?: string };
       return [t.id, x.known_false_alarm ? "bekannter Fehlalarm" : x.needs_human_on_purpose ?? ""];
     }),
   );
-  return files
-    .sort((a, b) => Number(a.match(/\d+/)![0]) - Number(b.match(/\d+/)![0]))
-    .map((f) => {
-      const j = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"));
-      // Run 1 was saved before "ready" existed: derive it from the saved status.
-      const rows: TestRunRow[] = (j.rows as RawRow[]).map((r) => ({
-        id: r.id, topic: r.topic, expected: r.expected, actual: r.actual, ok: r.ok, fraud: r.fraud, secs: r.secs,
-        ready: r.ready ?? r.detail?.status === "ready_to_send",
-        note: notes.get(r.id) ?? "",
-        claims_removed: r.claims_removed ?? 0,
-      }));
-      const auto = rows.filter((r) => r.expected === "Automatisierung");
-      const secs = rows.map((r) => r.secs).sort((a, b) => a - b);
-      const mid = secs.length % 2 ? secs[(secs.length - 1) / 2] : (secs[secs.length / 2 - 1] + secs[secs.length / 2]) / 2;
-      const slow = rows.reduce((a, b) => (b.secs > a.secs ? b : a), rows[0]);
-      const summary = {
-        ...j.summary,
-        median_seconds: mid,
-        max_seconds: slow?.secs ?? 0,
-        slowest_id: slow?.id ?? "",
-        ready_to_send: rows.filter((r) => r.ready).length,
-        ready_to_send_automation: auto.filter((r) => r.ready).length,
-        automation_tickets: auto.length,
-      };
-      return { name: f.replace(".json", ""), summary, rows };
-    });
 }
 
 const LEVERS = {
@@ -106,6 +65,9 @@ function loadAvoidance(): Avoidance | null {
 
 export async function GET() {
   const saved = loadSavedResults();
+  const testRuns = loadTestRuns(ticketNotes());
+  const savedMessy = loadSavedResults("messy");
+  const avoidance = loadAvoidance();
 
   // If the Sheet can't be read, still show the examples; the page says the live list is unavailable.
   let live: StoredTicket[] = [];
@@ -135,8 +97,14 @@ export async function GET() {
       if (result) result.routing = routeTicket(ticket, result.triage);
       return { ticket, result };
     }),
-    test_runs: loadTestRuns(),
-    avoidance: loadAvoidance(),
+    test_runs: testRuns,
+    // Messy test set: own tickets, own saved results, own runs. Never mixed into the examples or the main runs.
+    messy: {
+      runs: loadTestRuns(new Map(listMessyTickets().map((t) => [t.id, t.messy_kind])), "messy"),
+      tickets: listMessyTickets().map((ticket) => ({ ticket, result: savedMessy[ticket.id] ?? null })),
+    },
+    avoidance,
+    metrics: buildMetrics(testRuns, saved, avoidance && { avoidable: avoidance.avoidable, total: avoidance.total }),
     // Hidden unless SHOW_INBOUND_EMAIL=true (the address in .env may still belong to another demo).
     inbound_address: process.env.SHOW_INBOUND_EMAIL === "true" ? process.env.INBOUND_EMAIL_ADDRESS || null : null,
     github_url: process.env.GITHUB_URL || null,

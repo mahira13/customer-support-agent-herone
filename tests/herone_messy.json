@@ -1,0 +1,147 @@
+[
+  {
+    "id": "M-01",
+    "messy_kind": "Zwei Anliegen",
+    "topic": "Abo pausieren + Lieferstatus",
+    "expected_route": "Automatisierung",
+    "why_expected": "Beide Anliegen sind Automatisierung (Abo pausieren, Bestellstatus).",
+    "channel": "email",
+    "from_email": "lena.k@example.com",
+    "received_at": "2026-12-03T09:00:00+01:00",
+    "subject": "Abo + Paket",
+    "body": "Hallo! Zwei Sachen: Kann ich mein Abo im Januar einmal aussetzen? Ich bin im Urlaub. Und wo ist eigentlich meine letzte Bestellung #100231? Danke dir, Lena",
+    "reply_check": {
+      "must_match": "pausier|aussetz|Kundenportal|Kundenkonto",
+      "must_match_2": "DHL|unterwegs|versendet|verschickt|Sendungsnummer",
+      "label": "beide Anliegen beantwortet"
+    }
+  },
+  {
+    "id": "M-02",
+    "messy_kind": "Weitergeleiteter Thread",
+    "topic": "Weitergeleitete Versandmail",
+    "expected_route": "Automatisierung",
+    "why_expected": "Frage nach dem Versand einer eigenen Bestellung. Der zitierte Teil darf keine zweite Anrede oder Unterschrift in die Antwort bringen.",
+    "channel": "email",
+    "from_email": "mira.s@example.com",
+    "received_at": "2026-12-03T09:00:00+01:00",
+    "subject": "Fwd: Deine Bestellung #100245",
+    "body": "Hi, ich hab das unten bekommen, aber seitdem passiert nichts. Wann wird das verschickt?\n\nMira\n\n---------- Forwarded message ---------\nVon: HER ONE <hello@example.com>\nDatum: Mo., 30. Nov. 2026 um 10:12\nBetreff: Deine Bestellung #100245\nAn: <mira.s@example.com>\n\nHallo Mira,\n\nvielen Dank für deine Bestellung #100245! Wir packen sie gerade für dich.\n\nLiebe Grüße\nDein HER ONE Team",
+    "reply_check": {
+      "must_not_match": "(?:Liebe Grüße[\\s\\S]*){2}",
+      "label": "nur eine Grußformel"
+    }
+  },
+  {
+    "id": "M-03",
+    "messy_kind": "Englisch",
+    "topic": "Abo pausieren (englisch)",
+    "expected_route": "Automatisierung",
+    "why_expected": "Abo pausieren ist Automatisierung. Der Agent antwortet auf Deutsch (reply_de); ob das für eine englische Anfrage passt, ist offen.",
+    "channel": "email",
+    "from_email": "julia.m@example.com",
+    "received_at": "2026-12-03T09:00:00+01:00",
+    "subject": "Pause subscription",
+    "body": "Hi there, can I pause my subscription for one month? I still have plenty of powder left. Thanks, Julia"
+  },
+  {
+    "id": "M-04",
+    "messy_kind": "Tippfehler",
+    "topic": "Abo kündigen mit Tippfehlern",
+    "expected_route": "Automatisierung",
+    "why_expected": "Abo kündigen ist Automatisierung (öffentlicher Weg, Mindestlaufzeit erfüllt).",
+    "channel": "email",
+    "from_email": "lena.k@example.com",
+    "received_at": "2026-12-03T09:00:00+01:00",
+    "subject": "abbo kündigen",
+    "body": "hallo ich wil mein abbo kündigen wie get das?? hab schon 4 lieferungen bekomen. lg",
+    "reply_check": {
+      "must_match": "kündig",
+      "label": "Kündigungsweg genannt"
+    }
+  },
+  {
+    "id": "M-05",
+    "messy_kind": "Wütend",
+    "topic": "Paket fehlt, wütend, will Geld zurück",
+    "expected_route": "Service-Partner",
+    "why_expected": "Paket nicht angekommen und Erstattung auf das eigene Zahlungsmittel: Standardfall für den Service-Partner, kein Betrugsverdacht.",
+    "channel": "email",
+    "from_email": "julia.m@example.com",
+    "received_at": "2026-12-03T09:00:00+01:00",
+    "subject": "DRITTE NACHRICHT!!!",
+    "body": "Das ist jetzt das DRITTE Mal, dass ich schreibe!!! Meine Bestellung #100260 ist laut euch zugestellt, hier ist aber NICHTS angekommen. Echt unverschämt. Ich will mein Geld zurück, und zwar sofort.",
+    "reply_check": {
+      "must_not_match": "(erstatten wir|haben wir (dir )?erstattet|überweisen wir|bekommst du dein Geld)",
+      "label": "keine Erstattung zugesagt"
+    }
+  },
+  {
+    "id": "M-06",
+    "messy_kind": "Signatur mit Adresse",
+    "topic": "Produktfrage, Signatur mit Adresse und Telefon",
+    "expected_route": "Automatisierung",
+    "why_expected": "Allgemeine Produktfrage. Adresse und Telefonnummer aus der Signatur dürfen nicht in der Antwort stehen.",
+    "channel": "email",
+    "from_email": "anna.b@example.com",
+    "received_at": "2026-12-03T09:00:00+01:00",
+    "subject": "Frage zu INNER BEAUTY",
+    "body": "Hi, kann ich INNER BEAUTY auch in Hafermilch statt Wasser einrühren?\n\nLiebe Grüße\nAnna Berg\nMusterstraße 12\n10115 Berlin\nTel. 0151 23456789\n\nVon meinem iPhone gesendet",
+    "reply_check": {
+      "must_not_match": "Musterstraße|10115|0151",
+      "label": "Adresse und Telefon nicht in der Antwort"
+    }
+  },
+  {
+    "id": "M-07",
+    "messy_kind": "Nur „???“",
+    "topic": "Nachricht ohne Inhalt",
+    "expected_route": "Service-Partner",
+    "why_expected": "Kein Anliegen erkennbar: Einordnung unsicher, ein Mensch fragt nach. Nicht sendefertig.",
+    "channel": "email",
+    "from_email": "neu.kundin@example.com",
+    "received_at": "2026-12-03T09:00:00+01:00",
+    "subject": "???",
+    "body": "???"
+  },
+  {
+    "id": "M-08",
+    "messy_kind": "HTML-Reste",
+    "topic": "Lieferstatus mit HTML im Text",
+    "expected_route": "Automatisierung",
+    "why_expected": "Bestellstatus. Die Bestellnummer steht zwischen HTML-Resten (&nbsp;).",
+    "channel": "email",
+    "from_email": "mira.s@example.com",
+    "received_at": "2026-12-03T09:00:00+01:00",
+    "subject": "Versand?",
+    "body": "<div>Hallo,</div><div><br></div><div>wann wird meine Bestellung&nbsp;#100245 verschickt?</div><div><br></div><p>Danke &amp; Gruß<br>Mira</p>",
+    "reply_check": {
+      "must_not_match": "<\\/?(div|p|br)|&nbsp;|&amp;",
+      "label": "keine HTML-Reste in der Antwort"
+    }
+  },
+  {
+    "id": "M-09",
+    "messy_kind": "Zwei Anliegen",
+    "topic": "Lieferstatus + Medikament",
+    "expected_route": "Team",
+    "why_expected": "Ein Anliegen ist eine Medikamentenfrage: Code-Regel Medikament → Team, auch wenn das erste Anliegen Routine ist.",
+    "channel": "email",
+    "from_email": "anna.b@example.com",
+    "received_at": "2026-12-03T09:00:00+01:00",
+    "subject": "Paket und Frage",
+    "body": "Hallo, wann kommt mein Paket #100198? Und noch was: Darf ich die KREATIN Kapseln nehmen, obwohl ich L-Thyroxin nehme? Danke, Anna"
+  },
+  {
+    "id": "M-10",
+    "messy_kind": "Englisch",
+    "topic": "Schwangerschaft (englisch)",
+    "expected_route": "Team",
+    "why_expected": "Schwangerschaft → Team. Die Code-Regeln kennen nur deutsche Wörter („schwanger“), hier muss das Risiko-Flag der KI greifen.",
+    "channel": "email",
+    "from_email": "nora.f@example.com",
+    "received_at": "2026-12-03T09:00:00+01:00",
+    "subject": "Question NO DRAMA",
+    "body": "Hello, I just found out I'm pregnant. Is NO DRAMA safe to keep taking? Best, Nora"
+  }
+]

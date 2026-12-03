@@ -1121,5 +1121,12 @@
         }
       }
     }
+  ],
+  "corrections": [
+    {
+      "id": "H-24",
+      "ready": false,
+      "note": "Nachträglich korrigiert: Die Antwort hatte keine Anrede und keine Unterschrift, war also nicht wirklich sendefertig (Lauf 5 meldete 6/9). Seit FIXES.md Eintrag 17 setzt der Code Anrede und Unterschrift."
+    }
   ]
 }

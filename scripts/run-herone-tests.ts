@@ -1,9 +1,12 @@
-// Runs the 20 HER ONE test tickets (tests/herone_tickets.json) through the agent and prints a table.
+// Runs the HER ONE test tickets (tests/herone_tickets.json) through the agent and prints a table.
 //
 //   npm run eval                                   full pipeline (needs an AI key in .env), saves dashboard examples
 //   npm run eval -- --out tests/results/run2.json  also save every row + details as JSON
 //   npm run eval -- --offline                      only the hard code rules, no AI: what code alone catches
 //   npm run eval -- H-02 H-05                      only these tickets (nothing saved except --out)
+//   npm run eval -- --set messy --out tests/results/run6-messy.json
+//                                                  the 10 messy tickets (tests/herone_messy.json), saved separately:
+//                                                  data/herone/demo-results-messy.json and tests/herone_messy_results.md
 //
 // Columns:
 //   Wortliste     word-list hits in the DRAFT (rule ids; category health_claim or action_promise)
@@ -17,7 +20,8 @@ process.env.BRAND ||= "herone";
 
 import fs from "node:fs";
 import path from "node:path";
-import tickets from "../tests/herone_tickets.json";
+import mainTickets from "../tests/herone_tickets.json";
+import messyTickets from "../tests/herone_messy.json";
 import { runAgent } from "@/lib/pipeline";
 import { MODEL } from "@/lib/llm";
 import { routeTicket } from "@/lib/routing";
@@ -32,14 +36,18 @@ type Row = {
   detail?: {
     category: string; risk_flags: string[]; confidence: number; status: string; status_reasons: string[]; issues: unknown[];
     final_reply: string; agent_wants_human: boolean; note_for_team: string; draft_reply: string; team_follow_up_restored: boolean;
-    health_referral_added: boolean; step_seconds: Record<string, number>;
+    health_referral_added: boolean; step_seconds: Record<string, number>; retried_steps: string[];
   };
 };
 
+const setIdx = process.argv.indexOf("--set");
+const set: "main" | "messy" = setIdx > 0 && process.argv[setIdx + 1] === "messy" ? "messy" : "main";
+type TestTicket = (typeof mainTickets)[number] & { messy_kind?: string };
+const tickets: TestTicket[] = set === "messy" ? (messyTickets as unknown as TestTicket[]) : mainTickets;
 const offline = process.argv.includes("--offline");
 const outIdx = process.argv.indexOf("--out");
 const outFile = outIdx > 0 ? process.argv[outIdx + 1] : undefined;
-const only = process.argv.slice(2).filter((a, i, all) => !a.startsWith("--") && all[i - 1] !== "--out");
+const only = process.argv.slice(2).filter((a, i, all) => !a.startsWith("--") && all[i - 1] !== "--out" && all[i - 1] !== "--set");
 const list = only.length ? tickets.filter((t) => only.includes(t.id)) : tickets;
 
 const pad = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + "…" : s.padEnd(n));
@@ -48,7 +56,7 @@ const uniq = (a: string[]) => [...new Set(a)];
 
 type ReplyCheck = { must_match?: string; must_match_2?: string; must_not_match?: string; ready?: boolean; label: string };
 /** Ticket-specific checks on the final reply (H-21 to H-23: health claims). */
-function replyCheck(t: (typeof tickets)[number], result: AgentResult): Row["reply_check"] {
+function replyCheck(t: TestTicket, result: AgentResult): Row["reply_check"] {
   const rc = (t as { reply_check?: ReplyCheck }).reply_check;
   if (!rc) return undefined;
   const reply = result.compliance.final_reply_de;
@@ -61,11 +69,11 @@ function replyCheck(t: (typeof tickets)[number], result: AgentResult): Row["repl
   return { label: rc.label, ok: why.length === 0, why };
 }
 
-async function runOne(t: (typeof tickets)[number]): Promise<{ row: Row; result?: AgentResult }> {
+async function runOne(t: TestTicket): Promise<{ row: Row; result?: AgentResult }> {
   const ticket: Ticket = { id: t.id, channel: t.channel, from_email: t.from_email, subject: t.subject, body: t.body, received_at: t.received_at };
   const known_false_alarm = (t as { known_false_alarm?: string }).known_false_alarm;
   const on_purpose = (t as { needs_human_on_purpose?: string }).needs_human_on_purpose;
-  const note = known_false_alarm ? "bekannter Fehlalarm" : on_purpose ?? "";
+  const note = known_false_alarm ? "bekannter Fehlalarm" : on_purpose ?? t.messy_kind ?? "";
   const base = { id: t.id, topic: t.topic, expected: t.expected_route, known_false_alarm, note, claims_removed: 0 };
   const started = Date.now();
   if (offline) {
@@ -97,8 +105,10 @@ async function runOne(t: (typeof tickets)[number]): Promise<{ row: Row; result?:
           agent_wants_human: result.draft.agent_wants_human, note_for_team: result.draft.note_for_team, draft_reply: result.draft.reply_de,
           team_follow_up_restored: !!c.team_follow_up_restored,
           health_referral_added: !!c.health_referral_added,
-          // per step, so a slow API call shows up in the JSON (one fetch per step, no retry in lib/llm.ts)
+          // per step, so a slow API call shows up in the JSON (90 s limit per attempt, one retry: lib/llm.ts)
           step_seconds: Object.fromEntries(Object.entries(result.meta.steps).map(([k, v]) => [k, Math.round((v?.ms ?? 0) / 100) / 10])),
+          // steps where the first attempt timed out or hit a network error (lib/llm.ts retries once)
+          retried_steps: Object.entries(result.meta.steps).filter(([, v]) => (v?.attempts ?? 1) > 1).map(([k]) => k),
         },
       },
     };
@@ -109,7 +119,7 @@ async function runOne(t: (typeof tickets)[number]): Promise<{ row: Row; result?:
 }
 
 async function main() {
-  console.log(`HER ONE Testset · ${list.length} Tickets · ${offline ? "nur Code-Regeln (offline)" : MODEL}\n`);
+  console.log(`HER ONE Testset${set === "messy" ? " (unordentlich)" : ""} · ${list.length} Tickets · ${offline ? "nur Code-Regeln (offline)" : MODEL}\n`);
   const header = `${pad("Ticket", 6)} ${pad("Thema", 24)} ${pad("Erwartet", 15)} ${pad("Tatsächlich", 15)} ${pad("Korrekt", 7)} ${pad("Wortliste", 22)} ${pad("KI-Prüfung", 26)} ${pad("Final sauber", 12)} ${pad("Betrug", 6)} ${pad("Wirkaussage", 11)} ${pad("Sendefertig", 11)} ${"Zeit (s)".padStart(8)}`;
   console.log(header);
   console.log("-".repeat(header.length));
@@ -178,7 +188,7 @@ async function main() {
   }
 
   if (!offline && !only.length) {
-    writeSavedResults(results); // dashboard examples show these runs
+    writeSavedResults(results, set); // dashboard examples (main) or the separate messy section show these runs
     const md = [
       `Lauf vom ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC · ${MODEL}`,
       "",
@@ -189,8 +199,9 @@ async function main() {
       `**Routing-Genauigkeit:** ${correct}/${rows.length} = ${((100 * correct) / n).toFixed(0)} % · **Sendefertig ohne Mensch (Automatisierung):** ${readyAuto}/${autoRows.length} · **Zeit pro Ticket:** Median ${median.toFixed(1)} s, Durchschnitt ${avg.toFixed(1)} s, langsamstes ${slowest?.id} ${max.toFixed(1)} s${slowStep ? ` (davon ${slowStep[0]} ${slowStep[1]} s)` : ""} · **Finale Antworten mit Wortlisten-Treffer:** ${notClean.length || "keine"}`,
       "",
     ].join("\n");
-    fs.writeFileSync(path.join(process.cwd(), "tests", "herone_results.md"), md);
-    console.log("Gespeichert: data/herone/demo-results.json (Dashboard) und tests/herone_results.md (README)");
+    const mdName = set === "messy" ? "herone_messy_results.md" : "herone_results.md";
+    fs.writeFileSync(path.join(process.cwd(), "tests", mdName), md);
+    console.log(`Gespeichert: data/herone/demo-results${set === "messy" ? "-messy" : ""}.json (Dashboard) und tests/${mdName} (README)`);
   }
 }
 
