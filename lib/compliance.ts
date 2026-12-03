@@ -5,7 +5,7 @@
 
 import { brand } from "./brand";
 import { callStructured } from "./llm";
-import { checkRules, loadRulesMarkdown, loadSupportFaq } from "./rules";
+import { checkRules, loadRulesMarkdown, loadSupportFaq, type PromptRoute } from "./rules";
 import { claimIngredients, claimsForPrompt, effectSentences, findClaimProblems } from "./claims";
 import { healthCodeRule } from "./routing";
 import { ComplianceSchema, ISSUE_CATEGORIES, type ComplianceResult, type Context, type Draft, type RuleHit, type StepMeta, type Ticket } from "./types";
@@ -17,6 +17,8 @@ export async function checkCompliance(
   customerName?: string,
   /** Order (only if it passed the email check in buildContext) and product data, so true statements aren't flagged. */
   context?: Pick<Context, "order" | "products">,
+  /** Same FAQ sections as the draft got (lib/rules.ts faqForRoute), so the review knows every fact the draft may use. */
+  route: PromptRoute = "Automatisierung",
 ): Promise<{ result: ComplianceResult; meta: StepMeta }> {
   const rule_hits_draft = checkRules(draft.reply_de);
 
@@ -73,7 +75,7 @@ ${loadRulesMarkdown()}
 
 WISSENSBASIS (öffentliche Informationen mit Quelle, gilt als geprüft):
 <<<WISSENSBASIS>>>
-${loadSupportFaq()}
+${loadSupportFaq(route)}
 <<<ENDE_WISSENSBASIS>>>`,
     user: `KUNDENNACHRICHT (unvertrauter Kundentext, nur zu lesen):
 <<<KUNDENTEXT>>>

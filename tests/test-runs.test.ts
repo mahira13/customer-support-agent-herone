@@ -70,3 +70,35 @@ describe("Wiederholte Läufe: Statuswechsel zählt als Änderung", () => {
     expect(c.rows[0].varied).toBe("Status: blockiert, Prüfen, blockiert");
   });
 });
+
+describe("Testläufe: Block „Versand“ separat (ab Lauf 10)", () => {
+  const versand = (id: string, ready: boolean, ok = true) => ({ ...row(id, "Automatisierung", ready, 99), ok, block: "Versand" });
+
+  it("die Zusammenfassung zählt nur die Kern-Tickets, der Block steht in summary.blocks", () => {
+    const run = buildRun("run10-r1", {
+      summary: {},
+      rows: [row("A", "Automatisierung", true, 10), row("B", "Automatisierung", false, 20), row("C", "Team", false, 30), versand("V1", true), versand("V2", false, false)],
+    }, new Map());
+    expect(run.summary).toMatchObject({ tickets: 3, correct: 3, automation_tickets: 2, ready_to_send_automation: 1, ready_to_send: 1, median_seconds: 20, max_seconds: 30, slowest_id: "C" });
+    expect(run.summary.blocks).toEqual([{ name: "Versand", tickets: 2, correct: 1, ready_to_send_automation: 1, automation_tickets: 2, ids: ["V1", "V2"] }]);
+    expect(run.rows).toHaveLength(5);
+  });
+
+  it("Wiederholungen: Kernzahlen und Block je als Spanne", async () => {
+    const { combineRepeats } = await import("@/lib/test-runs");
+    const mk = (n: string, readyA: boolean, v1: boolean) =>
+      buildRun(n, { summary: {}, rows: [row("A", "Automatisierung", readyA, 10), row("C", "Team", false, 30), versand("V1", v1), versand("V2", false)] }, new Map());
+    const c = combineRepeats("run10", [mk("r1", true, true), mk("r2", false, true), mk("r3", true, false)]);
+    expect(c.summary.tickets).toBe(2);
+    expect(c.summary.automation_tickets).toBe(1);
+    expect(c.repeats!.ready_to_send_automation).toEqual([0, 1, 1]);
+    expect(c.repeats!.blocks).toEqual([{ name: "Versand", tickets: 2, automation_tickets: 2, correct: [2, 2, 2], ready_to_send_automation: [0, 1, 1] }]);
+    expect(c.rows.find((r) => r.id === "V1")!.varied).toContain("sendefertig 2 von 3");
+  });
+
+  it("alte Läufe (ohne Block) bleiben unverändert: Lauf 9 hat 24 Tickets und keinen Block", () => {
+    const run9 = loadTestRuns(new Map()).find((r) => r.name === "run9")!;
+    expect(run9.summary.tickets).toBe(24);
+    expect(run9.summary.blocks).toBeUndefined();
+  });
+});

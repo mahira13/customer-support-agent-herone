@@ -34,6 +34,8 @@ type Row = {
   id: string; topic: string; expected: string; actual: string; ok: boolean;
   word_hits: string[]; ai_findings: string[]; final_clean: boolean; fraud: boolean; ready: boolean;
   flags: string[]; secs: number; reason: string; known_false_alarm?: string; note: string;
+  /** Extra block (e.g. "Versand"): reported apart, so the 24 core tickets stay comparable with runs 1 to 9. */
+  block?: string;
   claims_removed: number; reply_check?: { label: string; ok: boolean; why: string[] };
   detail?: {
     category: string; risk_flags: string[]; confidence: number; status: string; status_reasons: string[]; issues: unknown[];
@@ -77,7 +79,8 @@ async function runOne(t: TestTicket): Promise<{ row: Row; result?: AgentResult }
   const known_false_alarm = (t as { known_false_alarm?: string }).known_false_alarm;
   const on_purpose = (t as { needs_human_on_purpose?: string }).needs_human_on_purpose;
   const note = known_false_alarm ? "bekannter Fehlalarm" : on_purpose ?? t.messy_kind ?? "";
-  const base = { id: t.id, topic: t.topic, expected: t.expected_route, known_false_alarm, note, claims_removed: 0 };
+  const block = (t as { block?: string }).block;
+  const base = { id: t.id, topic: t.topic, expected: t.expected_route, known_false_alarm, note, claims_removed: 0, ...(block ? { block } : {}) };
   const started = Date.now();
   if (offline) {
     const r = routeTicket(ticket); // no triage: code rules, else fallback "Service-Partner"
@@ -141,21 +144,28 @@ async function main() {
     );
   }
 
-  const n = rows.length || 1;
-  const correct = rows.filter((r) => r.ok).length;
-  const avg = rows.reduce((s, r) => s + r.secs, 0) / n;
-  const ready = rows.filter((r) => r.ready).length;
-  const autoRows = rows.filter((r) => r.expected === "Automatisierung");
+  // Summary over the core tickets (no "block"); extra blocks like "Versand" are counted apart.
+  const core = rows.filter((r) => !r.block);
+  const blocks = [...new Set(rows.filter((r) => r.block).map((r) => r.block!))].map((name) => {
+    const b = rows.filter((r) => r.block === name);
+    const auto = b.filter((r) => r.expected === "Automatisierung");
+    return { name, tickets: b.length, correct: b.filter((r) => r.ok).length, ready_to_send_automation: auto.filter((r) => r.ready).length, automation_tickets: auto.length, ids: b.map((r) => r.id) };
+  });
+  const n = core.length || 1;
+  const correct = core.filter((r) => r.ok).length;
+  const avg = core.reduce((s, r) => s + r.secs, 0) / n;
+  const ready = core.filter((r) => r.ready).length;
+  const autoRows = core.filter((r) => r.expected === "Automatisierung");
   const readyAuto = autoRows.filter((r) => r.ready).length;
   const notClean = rows.filter((r) => !r.final_clean).map((r) => r.id);
-  const max = Math.max(...rows.map((r) => r.secs));
-  const sorted = rows.map((r) => r.secs).sort((a, b) => a - b);
+  const max = Math.max(...core.map((r) => r.secs));
+  const sorted = core.map((r) => r.secs).sort((a, b) => a - b);
   const median = sorted.length % 2 ? sorted[(sorted.length - 1) / 2] : (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2;
-  const slowest = rows.reduce((a, b) => (b.secs > a.secs ? b : a), rows[0]);
+  const slowest = core.reduce((a, b) => (b.secs > a.secs ? b : a), core[0]);
   const slowStep = slowest?.detail ? Object.entries(slowest.detail.step_seconds).sort((a, b) => b[1] - a[1])[0] : undefined;
 
   console.log("-".repeat(header.length));
-  console.log(`Routing-Genauigkeit: ${correct}/${rows.length} = ${((100 * correct) / n).toFixed(0)} %`);
+  console.log(`Routing-Genauigkeit: ${correct}/${core.length} = ${((100 * correct) / n).toFixed(0)} %`);
   if (!offline) {
     console.log(`Sendefertig ohne Mensch (nur Automatisierungs-Tickets): ${readyAuto}/${autoRows.length}`);
     const onPurpose = autoRows.filter((r) => r.note.startsWith("braucht absichtlich")).map((r) => r.id);
@@ -166,6 +176,8 @@ async function main() {
     const retried = rows.filter((r) => r.detail?.retried_steps.length).map((r) => `${r.id} (${r.detail!.retried_steps.join(", ")})`);
     console.log(`Zweiter KI-Versuch nötig: ${retried.length ? retried.join(", ") : "nirgends"}`);
   }
+  for (const b of blocks)
+    console.log(`${b.name} (${b.tickets}, separat): Routing ${b.correct}/${b.tickets}${offline ? "" : ` · sendefertig ${b.ready_to_send_automation}/${b.automation_tickets}`} (${b.ids.join(", ")})`);
   console.log(`Zeit pro Ticket: Median ${median.toFixed(1)} s · Durchschnitt ${avg.toFixed(1)} s · langsamstes ${slowest?.id} ${max.toFixed(1)} s${slowStep ? ` (davon ${slowStep[0]} ${slowStep[1]} s)` : ""}`);
 
   const checked = rows.filter((r) => r.reply_check);
@@ -192,6 +204,7 @@ async function main() {
       final_not_clean: notClean,
       claims_removed: claimsRemoved,
       reply_checks: Object.fromEntries(checked.map((r) => [r.id, r.reply_check!.ok])),
+      ...(blocks.length ? { blocks } : {}),
     };
     fs.writeFileSync(outFile, JSON.stringify({ summary, rows }, null, 2) + "\n");
     console.log(`\nGespeichert: ${outFile}`);
@@ -206,7 +219,8 @@ async function main() {
       "|---|---|---|---|---|---|---|---|---|---|---|---|---|",
       ...rows.map((r) => `| ${r.id} | ${r.topic} | ${r.expected} | ${r.actual} | ${r.ok ? "ja" : "**nein**"} | ${r.word_hits.join(", ") || "–"} | ${r.ai_findings.join(", ") || "–"} | ${yn(r.final_clean)} | ${yn(r.fraud)} | ${r.claims_removed ? `ja (${r.claims_removed})` : "nein"} | ${yn(r.ready)} | ${r.secs.toFixed(1)} | ${[r.note, r.reply_check ? `${r.reply_check.label}: ${r.reply_check.ok ? "ja" : "**nein**"}` : ""].filter(Boolean).join("; ")} |`),
       "",
-      `**Routing-Genauigkeit:** ${correct}/${rows.length} = ${((100 * correct) / n).toFixed(0)} % · **Sendefertig ohne Mensch (Automatisierung):** ${readyAuto}/${autoRows.length} · **Zeit pro Ticket:** Median ${median.toFixed(1)} s, Durchschnitt ${avg.toFixed(1)} s, langsamstes ${slowest?.id} ${max.toFixed(1)} s${slowStep ? ` (davon ${slowStep[0]} ${slowStep[1]} s)` : ""} · **Finale Antworten mit Wortlisten-Treffer:** ${notClean.length || "keine"}`,
+      `**Routing-Genauigkeit:** ${correct}/${core.length} = ${((100 * correct) / n).toFixed(0)} % · **Sendefertig ohne Mensch (Automatisierung):** ${readyAuto}/${autoRows.length} · **Zeit pro Ticket:** Median ${median.toFixed(1)} s, Durchschnitt ${avg.toFixed(1)} s, langsamstes ${slowest?.id} ${max.toFixed(1)} s${slowStep ? ` (davon ${slowStep[0]} ${slowStep[1]} s)` : ""} · **Finale Antworten mit Wortlisten-Treffer:** ${notClean.length || "keine"}`,
+      ...blocks.map((b) => `\n**${b.name} (${b.tickets}, separat, nicht in den Zahlen oben):** Routing ${b.correct}/${b.tickets} · sendefertig ${b.ready_to_send_automation}/${b.automation_tickets} (${b.ids.join(", ")})`),
       "",
     ].join("\n");
     const mdName = set === "messy" ? "herone_messy_results.md" : "herone_results.md";

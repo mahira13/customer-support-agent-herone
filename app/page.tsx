@@ -425,6 +425,7 @@ function ResultsTab({ runs, messy }: { runs: TestRun[]; messy: InboxData["messy"
                 <div>Sendefertig ohne Mensch: <strong>{run.summary.ready_to_send_automation} von {run.summary.automation_tickets}</strong> <span className="muted">Automatisierungs-Tickets</span>{run.summary.reported_ready_to_send_automation !== undefined && <span className="muted small"> (korrigiert, der Lauf meldete {run.summary.reported_ready_to_send_automation})</span>}</div>
                 <div className="muted">Median {run.summary.median_seconds.toFixed(1)} s · Ø {run.summary.avg_seconds.toFixed(1)} s · langsamstes {run.summary.slowest_id} {run.summary.max_seconds.toFixed(1)} s</div>
                 {run.summary.corrections.map((c) => <div key={c.id} className="muted small correction">Korrektur {c.id}: {c.note}</div>)}
+                {run.summary.blocks?.map((b) => <div key={b.name} className="small block-line"><strong>{b.name} ({b.tickets})</strong>, separat, nicht in den Zahlen oben: {b.correct} von {b.tickets} richtig geroutet · sendefertig {b.ready_to_send_automation} von {b.automation_tickets}</div>)}
               </>
             ) : (
               <p className="muted">Noch nicht gelaufen.</p>
@@ -446,7 +447,7 @@ function ResultsTab({ runs, messy }: { runs: TestRun[]; messy: InboxData["messy"
                 return (
                   <tr key={id}>
                     <td>{id}</td>
-                    <td>{a?.topic}{a?.note && <div className="muted small">{a.note}</div>}</td>
+                    <td>{a?.topic}{a?.block && <div className="muted small">Block {a.block}, separat gezählt</div>}{a?.note && <div className="muted small">{a.note}</div>}</td>
                     <td><RouteChip route={a?.expected} small /></td>
                     {cells.map((r, i) => (
                       <td key={i} className={r && !r.ok ? "wrong" : ""}>
@@ -479,6 +480,11 @@ function RepeatSummary({ run }: { run: TestRun }) {
       <div>Richtig geroutet: <strong>{fmtRange(x.correct)}</strong> von {run.summary.tickets}</div>
       <div>Sendefertig ohne Mensch: <strong>{fmtRange(x.ready_to_send_automation)}</strong> von {run.summary.automation_tickets}</div>
       <div className="muted">Median {fmtRange(x.median_seconds, s)} · langsamstes {fmtRange(x.max_seconds, s)} ({x.slowest_ids.join(", ")})</div>
+      {x.blocks?.map((b) => (
+        <div key={b.name} className="small block-line">
+          <strong>{b.name} ({b.tickets})</strong>, separat, nicht in den Zahlen oben: richtig geroutet {fmtRange(b.correct)} von {b.tickets} · sendefertig {fmtRange(b.ready_to_send_automation)} von {b.automation_tickets}
+        </div>
+      ))}
     </>
   );
 }

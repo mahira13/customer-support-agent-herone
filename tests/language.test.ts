@@ -23,7 +23,7 @@ import type { ComplianceResult, Ticket } from "@/lib/types";
 const m = (id: string) => messy.find((t) => t.id === id)! as unknown as Ticket;
 
 describe("detectLanguage (Code)", () => {
-  it("alle 24 Haupt-Tickets sind deutsch", () => {
+  it("alle Haupt-Tickets (24 + Versand 3) sind deutsch", () => {
     for (const t of mainTickets) expect(detectLanguage(`${t.subject}\n${t.body}`), t.id).toBe("de");
   });
   it("unordentliche Tickets: M-03 und M-10 englisch, der Rest deutsch (auch „???“, HTML, Weiterleitung)", () => {

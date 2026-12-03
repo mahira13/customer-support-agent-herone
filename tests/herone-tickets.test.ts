@@ -7,9 +7,15 @@ import { codeFlags, ROUTES } from "@/lib/routing";
 const AI_ONLY = new Set(["H-17", "H-23"]);
 
 describe("tests/herone_tickets.json", () => {
-  it("24 deutsche Tickets, jedes mit genau einer erwarteten Route", () => {
-    expect(tickets).toHaveLength(24);
-    expect(new Set(tickets.map((t) => t.id)).size).toBe(24);
+  it("24 Kern-Tickets plus Block „Versand“ (3, separat gezählt), jedes mit genau einer erwarteten Route", () => {
+    const core = tickets.filter((t) => !("block" in t));
+    const versand = tickets.filter((t) => "block" in t && t.block === "Versand");
+    expect(core).toHaveLength(24);
+    expect(core.map((t) => t.id)).toEqual(Array.from({ length: 24 }, (_, i) => `H-${String(i + 1).padStart(2, "0")}`));
+    expect(versand.map((t) => t.id)).toEqual(["H-25", "H-26", "H-27"]);
+    expect(versand.every((t) => t.expected_route === "Automatisierung")).toBe(true);
+    expect(tickets).toHaveLength(27);
+    expect(new Set(tickets.map((t) => t.id)).size).toBe(27);
     for (const t of tickets) {
       expect(ROUTES, t.id).toContain(t.expected_route);
       expect(t.body.length, t.id).toBeGreaterThan(20);

@@ -56,18 +56,22 @@ export const COMMENT_LINE = /^\s*<!--.*-->\s*$/;
 
 const LABEL_LINE = /^\s*<!--\s*genutzt von:\s*(.*?)\s*-->\s*$/i;
 
+/** Which "genutzt von" label a route's prompt reads: the bot answers Automatisierung, people answer the rest. */
+export const ROUTE_LABEL = { Automatisierung: "Bot", "Service-Partner": "Service-Partner", Team: "Team" } as const;
+export type PromptRoute = keyof typeof ROUTE_LABEL;
+
 /**
- * The FAQ as the bot gets it: the intro plus only the sections whose "genutzt von" line contains "Bot"
+ * The FAQ for one label: the intro plus only the sections whose "genutzt von" line contains it
  * (labels derived from the routing, scripts/faq-labels.ts). Sections without a label line (maorika) stay.
  * Comment lines are removed. Pure, so tests can check it on any text.
  */
-export function botFaq(md: string): string {
+export function faqForLabel(md: string, wanted: string): string {
   const blocks = md.split(/\n(?=## )/);
   return blocks
     .filter((block, i) => {
       if (i === 0 && !block.startsWith("## ")) return true; // title and intro
       const label = block.split("\n").map((l) => l.match(LABEL_LINE)).find(Boolean);
-      return !label || label[1].split(",").map((x) => x.trim()).includes("Bot");
+      return !label || label[1].split(",").map((x) => x.trim()).includes(wanted);
     })
     .join("\n")
     .split("\n")
@@ -75,10 +79,16 @@ export function botFaq(md: string): string {
     .join("\n");
 }
 
+/** The FAQ as the bot gets it (sections labeled Bot). */
+export const botFaq = (md: string) => faqForLabel(md, "Bot");
+
+/** The FAQ for a route's prompt: Automatisierung → Bot sections, Service-Partner → Service-Partner sections, Team → Team (all). */
+export const faqForRoute = (md: string, route: PromptRoute) => faqForLabel(md, ROUTE_LABEL[route]);
+
 /**
- * Support knowledge for the draft and review prompts (rules/<brand>/support-faq.md): only the sections labeled "Bot".
- * In production: the team's helpdesk macros.
+ * Support knowledge for the draft and review prompts (rules/<brand>/support-faq.md), chosen by route.
+ * Default Automatisierung (the bot). In production: the team's helpdesk macros.
  */
-export function loadSupportFaq(): string {
-  return botFaq(loadSupportFaqFile());
+export function loadSupportFaq(route: PromptRoute = "Automatisierung"): string {
+  return faqForRoute(loadSupportFaqFile(), route);
 }

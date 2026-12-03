@@ -161,6 +161,7 @@ td.wrong { background: var(--team-soft); }
 .cost-table { margin: 10px 0; }
 .cost-table td { padding: 4px 16px 4px 0; }
 .correction { margin-top: 6px; }
+.block-line { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line, #ddd); }
 .messy { margin-top: 16px; }
 .messy h2 { font-size: 17px; margin: 0 0 8px; }
 .messy table { width: 100%; }

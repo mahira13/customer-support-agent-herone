@@ -254,12 +254,12 @@ export async function runAgent(ticket: Ticket, onStep?: OnStep): Promise<AgentRe
       await emit(onStep, "compliance", "done", "Feste Vorlage, nur Wortliste geprüft", compliance.result);
     } else {
       await emit(onStep, "draft", "running", "Antwortentwurf wird geschrieben …");
-      draft = await draftReply(ticket, triage.data, context, lang);
+      draft = await draftReply(ticket, triage.data, context, lang, routing.route);
       steps.draft = draft.meta;
       await emit(onStep, "draft", "done", "Entwurf fertig", draft.data);
 
       await emit(onStep, "compliance", "running", "Compliance-Prüfung läuft …");
-      compliance = await checkCompliance(ticket, draft.data, context.order?.customer_name, context);
+      compliance = await checkCompliance(ticket, draft.data, context.order?.customer_name, context, routing.route);
       steps.compliance = compliance.meta;
       await emit(onStep, "compliance", "done", complianceLabel(compliance.result), compliance.result);
     }

@@ -16,7 +16,13 @@ export type TestRunRow = {
   reply_check?: { label: string; ok: boolean; why: string[] };
   /** ready_to_send, needs_review or blocked (from the saved detail). */
   status?: string;
+  /** Extra block ("Versand", from run 10): not in the run's summary, counted apart in summary.blocks. */
+  block?: string;
 };
+/** One extra block of a run, counted apart from the core tickets. */
+export type BlockSummary = { name: string; tickets: number; correct: number; ready_to_send_automation: number; automation_tickets: number; ids: string[] };
+/** The same block over repeats. */
+export type BlockRange = { name: string; tickets: number; automation_tickets: number; correct: Range; ready_to_send_automation: Range };
 export type TestRun = {
   name: string;
   summary: {
@@ -25,6 +31,8 @@ export type TestRun = {
     /** Set when a correction changed the count: what the run itself reported. */
     reported_ready_to_send_automation?: number;
     corrections: { id: string; note: string }[];
+    /** Extra blocks (run 10: "Versand (3)"); the fields above count only the core tickets. */
+    blocks?: BlockSummary[];
   };
   rows: TestRunRow[];
   /** Run repeated (run8-r1.json, run8-r2.json, …): lowest / median / highest per metric over the repeats. */
@@ -32,6 +40,7 @@ export type TestRun = {
     count: number;
     correct: Range; ready_to_send_automation: Range; median_seconds: Range; max_seconds: Range;
     slowest_ids: string[];
+    blocks?: BlockRange[];
   };
 };
 /** [lowest, median, highest] */
@@ -40,6 +49,18 @@ export type Range = [number, number, number];
 const STATUS_DE: Record<string, string> = { ready_to_send: "sendefertig", needs_review: "Prüfen", blocked: "blockiert" };
 
 const range = (v: number[]): Range => [Math.min(...v), median(v), Math.max(...v)];
+
+/** Rows without a block: the core tickets the summary counts. */
+export const coreRows = (rows: TestRunRow[]) => rows.filter((r) => !r.block);
+
+/** One summary per extra block (empty when there is none). */
+export function blockSummaries(rows: TestRunRow[]): BlockSummary[] {
+  return [...new Set(rows.filter((r) => r.block).map((r) => r.block!))].map((name) => {
+    const b = rows.filter((r) => r.block === name);
+    const auto = b.filter((r) => r.expected === "Automatisierung");
+    return { name, tickets: b.length, correct: b.filter((r) => r.ok).length, ready_to_send_automation: auto.filter((r) => r.ready).length, automation_tickets: auto.length, ids: b.map((r) => r.id) };
+  });
+}
 
 /**
  * Several repeats of one run as one run. Each metric becomes a range. Per ticket: correct and ready only if they were
@@ -69,14 +90,19 @@ export function combineRepeats(name: string, runs: TestRun[]): TestRun {
     };
   });
   const s = runs.map((r) => r.summary);
-  const auto = rows.filter((r) => r.expected === "Automatisierung");
+  const core = coreRows(rows);
+  const auto = core.filter((r) => r.expected === "Automatisierung");
+  const blocks: BlockRange[] = (s[0].blocks ?? []).map((b0) => {
+    const per = s.map((x) => x.blocks?.find((b) => b.name === b0.name)).filter((b): b is BlockSummary => !!b);
+    return { name: b0.name, tickets: b0.tickets, automation_tickets: b0.automation_tickets, correct: range(per.map((b) => b.correct)), ready_to_send_automation: range(per.map((b) => b.ready_to_send_automation)) };
+  });
   return {
     name,
     summary: {
       ...s[s.length - 1],
-      tickets: rows.length,
+      tickets: core.length,
       correct: median(s.map((x) => x.correct)),
-      accuracy: median(s.map((x) => x.correct)) / (rows.length || 1),
+      accuracy: median(s.map((x) => x.correct)) / (core.length || 1),
       avg_seconds: median(s.map((x) => x.avg_seconds)),
       median_seconds: median(s.map((x) => x.median_seconds)),
       max_seconds: median(s.map((x) => x.max_seconds)),
@@ -94,11 +120,12 @@ export function combineRepeats(name: string, runs: TestRun[]): TestRun {
       median_seconds: range(s.map((x) => x.median_seconds)),
       max_seconds: range(s.map((x) => x.max_seconds)),
       slowest_ids: s.map((x) => x.slowest_id),
+      ...(blocks.length ? { blocks } : {}),
     },
   };
 }
 
-type RawRow = Omit<TestRunRow, "ready" | "note" | "claims_removed"> & { claims_removed?: number; ready?: boolean; detail?: { status?: string } };
+type RawRow = Omit<TestRunRow, "ready" | "note" | "claims_removed" | "block"> & { block?: string; claims_removed?: number; ready?: boolean; detail?: { status?: string } };
 type Correction = { id: string; ready?: boolean; note: string };
 
 /** Median of a list of numbers (0 for an empty list). */
@@ -123,27 +150,32 @@ export function buildRun(name: string, j: { summary: Record<string, unknown>; ro
       ...(r.reply_check ? { reply_check: r.reply_check } : {}),
       ...(r.detail?.status ? { status: r.detail.status } : {}),
       ...(fix ? { correction: fix.note } : {}),
+      ...(r.block ? { block: r.block } : {}),
     };
   });
-  const auto = rows.filter((r) => r.expected === "Automatisierung");
-  const slow = rows.reduce((a, b) => (b.secs > a.secs ? b : a), rows[0]);
+  // the summary counts the core tickets only; extra blocks ("Versand") go to summary.blocks
+  const core = coreRows(rows);
+  const blocks = blockSummaries(rows);
+  const auto = core.filter((r) => r.expected === "Automatisierung");
+  const slow = core.reduce((a, b) => (b.secs > a.secs ? b : a), core[0]);
   const readyAuto = auto.filter((r) => r.ready).length;
   const reported = j.summary.ready_to_send_automation as number | undefined;
   return {
     name,
     summary: {
       ...(j.summary as unknown as TestRun["summary"]),
-      tickets: rows.length,
-      correct: rows.filter((r) => r.ok).length,
-      accuracy: rows.filter((r) => r.ok).length / (rows.length || 1),
-      median_seconds: median(rows.map((r) => r.secs)),
+      tickets: core.length,
+      correct: core.filter((r) => r.ok).length,
+      accuracy: core.filter((r) => r.ok).length / (core.length || 1),
+      median_seconds: median(core.map((r) => r.secs)),
       max_seconds: slow?.secs ?? 0,
       slowest_id: slow?.id ?? "",
-      ready_to_send: rows.filter((r) => r.ready).length,
+      ready_to_send: core.filter((r) => r.ready).length,
       ready_to_send_automation: readyAuto,
       automation_tickets: auto.length,
       ...(corrections.length && reported !== undefined && reported !== readyAuto ? { reported_ready_to_send_automation: reported } : {}),
       corrections: corrections.map((c) => ({ id: c.id, note: c.note })),
+      blocks: blocks.length ? blocks : undefined,
     },
     rows,
   };

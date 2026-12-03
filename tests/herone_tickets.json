@@ -154,5 +154,27 @@
     "channel": "email", "from_email": "lea.k@example.com", "received_at": "2026-12-03T09:30:00+01:00",
     "subject": "Kreatin",
     "body": "Hilft euer Kreatin mir beim Training?"
+  },
+  {
+    "id": "H-25", "block": "Versand",
+    "topic": "Versandkosten nach Österreich", "expected_route": "Automatisierung",
+    "channel": "email", "from_email": "anna.m@example.com", "received_at": "2026-12-03T10:05:00+01:00",
+    "subject": "Versand nach Österreich",
+    "body": "Hallo, ich wohne in Wien. Was kostet bei euch der Versand nach Österreich? Liebe Grüße, Anna"
+  },
+  {
+    "id": "H-26", "block": "Versand",
+    "needs_human_on_purpose": "braucht absichtlich einen Menschen: Lieferzeit steht nicht in der FAQ (UNBEKANNT)",
+    "topic": "Lieferzeit", "expected_route": "Automatisierung",
+    "channel": "email", "from_email": "jana.r@example.com", "received_at": "2026-12-03T10:20:00+01:00",
+    "subject": "Lieferzeit",
+    "body": "Hi, wie lange dauert die Lieferung normalerweise, wenn ich heute bestelle? Ich brauche es bis nächste Woche. Danke!"
+  },
+  {
+    "id": "H-27", "block": "Versand",
+    "topic": "Telefonnummer / Kontakt", "expected_route": "Automatisierung",
+    "channel": "email", "from_email": "sara.l@example.com", "received_at": "2026-12-03T10:40:00+01:00",
+    "subject": "Kontakt",
+    "body": "Hallo, habt ihr eine Telefonnummer, unter der man euch erreichen kann? Und bis wann seid ihr erreichbar? Gruß Sara"
   }
 ]

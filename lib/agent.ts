@@ -4,7 +4,7 @@ import { claimIngredients, claimsForPrompt } from "./claims";
 import { brand, fixedTexts } from "./brand";
 import { LANG_NAME, type Lang } from "./language";
 import { callStructured } from "./llm";
-import { loadSupportFaq } from "./rules";
+import { loadSupportFaq, type PromptRoute } from "./rules";
 import {
   DraftSchema,
   RISK_FLAGS,
@@ -72,7 +72,7 @@ ${categoryHints()}`,
 
 // ---------------- Step 3: draft reply ----------------
 
-export async function draftReply(ticket: Ticket, triage: Triage, context: Context, lang: Lang = "de") {
+export async function draftReply(ticket: Ticket, triage: Triage, context: Context, lang: Lang = "de", route: PromptRoute = "Automatisierung") {
   // The language is detected in code (lib/language.ts); the reply is written in the customer's language.
   const language =
     lang === "de"
@@ -132,7 +132,7 @@ ${claimsForPrompt()}
 
 ` : ""}FAQ (Beispiel-Richtlinien des Teams):
 <<<FAQ>>>
-${loadSupportFaq()}
+${loadSupportFaq(route)}
 <<<ENDE_FAQ>>>`,
     user: `TICKET:
 ${ticketText(ticket)}
