@@ -30,6 +30,7 @@ type InboxData = {
   model: string;
   live_enabled: boolean;
   max_body_chars: number;
+  test_order: { number: string; email: string } | null;
 };
 
 type Tab = "try" | "examples" | "results" | "avoid" | "knowledge" | "gorgias" | "metrics";
@@ -365,7 +366,11 @@ function TryTab({ data, onSent }: { data: InboxData; onSent: () => void }) {
             Absender-E-Mail
             <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="lena.k@example.com" />
           </label>
-          <p className="muted small">Erfundene Kundinnen: lena.k@example.com hat #100231, mira.s@example.com hat #100245.</p>
+          {data.test_order ? (
+            <p className="muted small">Zum Testen: Bestellung {data.test_order.number} mit {data.test_order.email}</p>
+          ) : (
+            <p className="muted small">Erfundene Kundinnen: lena.k@example.com hat #100231, mira.s@example.com hat #100245.</p>
+          )}
           <label>
             Nachricht
             <textarea value={text} maxLength={data.max_body_chars} onChange={(e) => setText(e.target.value)} placeholder={data.brand.formPlaceholder} />
@@ -547,7 +552,22 @@ function MessySection({ messy }: { messy: InboxData["messy"] }) {
 function AvoidTab({ a }: { a: Avoidance }) {
   return (
     <div className="avoid">
-      <div className="card">
+      <AvoidGroups a={a} />
+      {a.blocks?.map((b) => (
+        <div key={b.name} className="avoid-block">
+          <h2>{b.name} ({b.total}), separat</h2>
+          <p className="muted small">Zusätzliche Test-Tickets seit Lauf 10. Sie zählen nicht in die {a.avoidable} von {a.total} oben: {b.avoidable} von {b.total} wären vermeidbar.</p>
+          <AvoidGroups a={b} headline={false} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function AvoidGroups({ a, headline = true }: { a: Omit<Avoidance, "blocks">; headline?: boolean }) {
+  return (
+    <>
+      {headline && <div className="card">
         <div className="big">{a.avoidable} von {a.total} Tickets wären mit Self-Service vermeidbar.</div>
         <div className="chips">
           {a.levers.filter((l) => l.count > 0).map((l) => (
@@ -557,7 +577,7 @@ function AvoidTab({ a }: { a: Avoidance }) {
         <p className="muted small">
           Basis sind {a.total} Test-Tickets, keine echten Zahlen. Mit einem Gorgias-Export würde dieselbe Auswertung auf echten Tickets laufen.
         </p>
-      </div>
+      </div>}
       {a.groups.map((g) => (
         <div key={g.group} className="card">
           <div className="group-head">
@@ -578,7 +598,7 @@ function AvoidTab({ a }: { a: Avoidance }) {
           </table>
         </div>
       ))}
-    </div>
+    </>
   );
 }
 

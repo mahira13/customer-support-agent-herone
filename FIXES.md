@@ -891,3 +891,29 @@ Tests:
 No ticket in run 10 with the label was ready to send, so the rule does not change the run 10 numbers. The run 7 numbers are left as saved.
 
 Tests (`tests/prompt-marker.test.ts`): the run 7 reply is not ready to send and names the label; a section marker is not ready to send; the same claim with its condition as a normal sentence stays ready to send.
+
+## 44. FAQ Versand and Kontakt from the her.one pages of 04.12.2026; Versand avoidance; form hint; Sheet cleanup
+
+**Problem:**
+- In run 10, H-25's replies said "Kostenloser Versand ab 40 € gilt laut Website exklusiv für Spar-Abos", a threshold that is not in the shipping table.
+- H-27 went to a person three times because the FAQ said nothing about a phone number.
+- The Versand tickets had no avoidance entry.
+
+**Cause:**
+- The public sources disagree. The shipping table (her.one/pages/versandkosten-verpackung, read 04.12.2026) has prices per country and no free-shipping threshold. The site-wide banner (home page, Spar-Abo pages, shipping policy snippet) says "Kostenloser Versand ab 40 € – exklusiv für Spar-Abos". The FAQ had taken the banner line into the Versand section.
+- No "kostenlos ab 50 €" or "ab 65 €" was in the FAQ or on the her.one pages read for this.
+
+**Fix:**
+- `rules/herone/support-faq.md` Versand: only the table, "Stand 04.12.2026". DE, AT (GLS bis 79 € 5,90 €, ab 79 € 2,90 €; DHL bis 79 € 6,90 €, ab 79 € 3,90 €), CH/IT/Europa 1/2, Europa 3/4 (price up to 100 € marked UNBEKANNT, not in the table), rest of the world. The banner line was removed. Delivery time stays UNBEKANNT.
+- Kontakt (her.one/pages/kontakt, 04.12.2026): the page offers email, WhatsApp (temporarily unavailable), Instagram and Facebook, no phone number. New fact "Keine telefonische Beratung, Kontakt per E-Mail" with source and date.
+- H-25 and H-27 got a `reply_check` (prices from the table without a free threshold / email without an invented phone number, both ready to send).
+- Avoidance (`lib/avoidance.ts`): H-25 "Versandkosten pro Land im Warenkorb anzeigen", H-26 "Lieferzeit auf der Versandseite angeben", H-27 "Kontaktweg (nur E-Mail) im Footer und Kontaktformular klar nennen". Tickets with a `block` are in `blocks`, so the headline stays 13 of 24 (Kennzahlen too); the tab shows "Versand (3), separat": 3 of 3.
+- Form ("Ausprobieren"): with Shopify, "Zum Testen: Bestellung #200101 mit lena.becker@example.com". The order and its email come from `lib/shopify-demo-data.ts`. Without Shopify, the old hint for the JSON demo data stays.
+- Sheet: the dry run showed 0 ticket rows and 11 step rows for WEB-MX7MMJAM-VNMN, so it was deleted with `--confirm`. A second dry run shows 0 and 0. MAIL-MX7OP43O-E3RJ is untouched (1 ticket row, 11 step rows).
+
+**Versand tickets only, three times** (`tests/results/versand-check-r1.json` … `r3`):
+- routing 3/3 and ready to send 2/3 (H-25, H-27) in every repeat
+- both reply checks passed every time
+- H-26 went to a person every time, as intended
+
+Tests (`tests/versand-faq.test.ts`): the AT line and date in the Versand section, no free-shipping threshold anywhere in the FAQ, the Kontakt fact in the bot prompt, avoidance 13 of 24 plus Versand 3 of 3 with the three levers, and #200101 in the seed with an example.com address.

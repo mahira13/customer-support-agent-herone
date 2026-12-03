@@ -1,0 +1,186 @@
+{
+  "summary": {
+    "model": "openai · gpt-5-mini",
+    "date": "2026-12-03T23:15:03.883Z",
+    "tickets": 3,
+    "correct": 0,
+    "accuracy": 0,
+    "avg_seconds": 0,
+    "max_seconds": null,
+    "median_seconds": null,
+    "slowest": null,
+    "ready_to_send": 0,
+    "ready_to_send_automation": 0,
+    "automation_tickets": 0,
+    "final_not_clean": [],
+    "claims_removed": [],
+    "reply_checks": {
+      "H-25": true,
+      "H-27": true
+    },
+    "blocks": [
+      {
+        "name": "Versand",
+        "tickets": 3,
+        "correct": 3,
+        "ready_to_send_automation": 2,
+        "automation_tickets": 3,
+        "ids": [
+          "H-25",
+          "H-26",
+          "H-27"
+        ]
+      }
+    ]
+  },
+  "rows": [
+    {
+      "id": "H-25",
+      "topic": "Versandkosten nach Österreich",
+      "expected": "Automatisierung",
+      "note": "",
+      "claims_removed": 0,
+      "block": "Versand",
+      "actual": "Automatisierung",
+      "ok": true,
+      "word_hits": [],
+      "ai_findings": [],
+      "final_clean": true,
+      "fraud": false,
+      "ready": true,
+      "flags": [],
+      "secs": 19.94,
+      "reason": "Allgemeine Frage zu Versand oder Kontakt. Die Antwort steht in der FAQ.",
+      "reply_check": {
+        "label": "Österreich-Preise aus der Tabelle, keine Kostenlos-Grenze, sendefertig",
+        "ok": true,
+        "why": []
+      },
+      "detail": {
+        "category": "shipping_contact",
+        "risk_flags": [],
+        "confidence": 0.95,
+        "status": "ready_to_send",
+        "status_reasons": [],
+        "issues": [],
+        "final_reply": "Hallo,\n\nFür Österreich gelten folgende Versandkosten: GLS bis 79 € 5,90 €, ab 79 € 2,90 €; DHL bis 79 € 6,90 €, ab 79 € 3,90 €. Wenn du weitere Fragen hast, antworte einfach auf diese E‑Mail oder schreibe an hello@her.one.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
+        "agent_wants_human": false,
+        "note_for_team": "Kundin aus Wien fragt nur nach Versandkosten nach Österreich; Angaben aus FAQ genannt.",
+        "draft_reply": "Für Österreich gelten folgende Versandkosten: GLS bis 79 € 5,90 €, ab 79 € 2,90 €; DHL bis 79 € 6,90 €, ab 79 € 3,90 €. Wenn du weitere Fragen hast, antworte einfach auf diese E‑Mail oder schreibe an hello@her.one.",
+        "team_follow_up_restored": false,
+        "health_referral_added": false,
+        "language": "de",
+        "health_ticket_strict": false,
+        "tone_deletion_discarded": false,
+        "step_seconds": {
+          "triage": 7.2,
+          "context": 0,
+          "draft": 7.4,
+          "compliance": 5.1
+        },
+        "retried_steps": []
+      }
+    },
+    {
+      "id": "H-26",
+      "topic": "Lieferzeit",
+      "expected": "Automatisierung",
+      "note": "braucht absichtlich einen Menschen: Lieferzeit steht nicht in der FAQ (UNBEKANNT)",
+      "claims_removed": 0,
+      "block": "Versand",
+      "actual": "Automatisierung",
+      "ok": true,
+      "word_hits": [],
+      "ai_findings": [
+        "action_promise"
+      ],
+      "final_clean": true,
+      "fraud": false,
+      "ready": false,
+      "flags": [],
+      "secs": 27.633,
+      "reason": "Allgemeine Frage zu Versand oder Kontakt. Die Antwort steht in der FAQ.",
+      "detail": {
+        "category": "shipping_contact",
+        "risk_flags": [],
+        "confidence": 0.9,
+        "status": "needs_review",
+        "status_reasons": [
+          "Compliance hat den Entwurf korrigiert",
+          "Agent empfiehlt menschliche Prüfung"
+        ],
+        "issues": [
+          {
+            "quote": "Unser Team prüft das für dich und meldet sich bei dir, damit du rechtzeitig Bescheid bekommst.",
+            "rule": "Keine angekündigten Handlungen / Aktionen ankündigen",
+            "category": "action_promise",
+            "explanation_de": "Der Satz kündigt eine konkrete Handlung an (das Team prüft etwas und wird sich melden) und verspricht außerdem ein Ergebnis (rechtzeitig Bescheid bekommen). Agent*innen dürfen keine angekündigten Handlungen zusagen. Erlaubt ist nur die Formulierung »Unser Team meldet sich bei dir.« ohne Zusage zur Prüfung oder zum Ergebnis."
+          }
+        ],
+        "final_reply": "Hallo,\n\nDie Lieferzeit ist auf unserer Versandseite nicht angegeben. Unser Team meldet sich bei dir.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
+        "agent_wants_human": true,
+        "note_for_team": "Kundin fragt nach Lieferzeit, benötigt Lieferung bis nächste Woche. Versanddauer muss geprüft und Rückmeldung an Kundin erfolgen.",
+        "draft_reply": "Die Lieferzeit ist auf unserer Versandseite nicht angegeben. Unser Team prüft das für dich und meldet sich bei dir, damit du rechtzeitig Bescheid bekommst.",
+        "team_follow_up_restored": false,
+        "health_referral_added": false,
+        "language": "de",
+        "health_ticket_strict": false,
+        "tone_deletion_discarded": false,
+        "step_seconds": {
+          "triage": 6.7,
+          "context": 0,
+          "draft": 7.5,
+          "compliance": 13.4
+        },
+        "retried_steps": []
+      }
+    },
+    {
+      "id": "H-27",
+      "topic": "Telefonnummer / Kontakt",
+      "expected": "Automatisierung",
+      "note": "",
+      "claims_removed": 0,
+      "block": "Versand",
+      "actual": "Automatisierung",
+      "ok": true,
+      "word_hits": [],
+      "ai_findings": [],
+      "final_clean": true,
+      "fraud": false,
+      "ready": true,
+      "flags": [],
+      "secs": 24.461,
+      "reason": "Allgemeine Frage zu Versand oder Kontakt. Die Antwort steht in der FAQ.",
+      "reply_check": {
+        "label": "E-Mail genannt, keine Telefonnummer erfunden, sendefertig",
+        "ok": true,
+        "why": []
+      },
+      "detail": {
+        "category": "shipping_contact",
+        "risk_flags": [],
+        "confidence": 0.9,
+        "status": "ready_to_send",
+        "status_reasons": [],
+        "issues": [],
+        "final_reply": "Hallo,\n\nWir haben keine Telefonnummer; du kannst uns per E‑Mail an hello@her.one kontaktieren. Unser Team ist unter der Woche bis 17 Uhr erreichbar; Nachrichten vom Wochenende werden ab Montag beantwortet. WhatsApp ist derzeit vorübergehend nicht erreichbar.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
+        "agent_wants_human": false,
+        "note_for_team": "Kundin fragt nach Telefonnummer und Erreichbarkeitszeiten; Antwort gibt E-Mail, Erreichbarkeitszeit und WhatsApp-Status. Kein Telefon vorhanden.",
+        "draft_reply": "Wir haben keine Telefonnummer; du kannst uns per E‑Mail an hello@her.one kontaktieren. Unser Team ist unter der Woche bis 17 Uhr erreichbar; Nachrichten vom Wochenende werden ab Montag beantwortet. WhatsApp ist derzeit vorübergehend nicht erreichbar.",
+        "team_follow_up_restored": false,
+        "health_referral_added": false,
+        "language": "de",
+        "health_ticket_strict": false,
+        "tone_deletion_discarded": false,
+        "step_seconds": {
+          "triage": 5.6,
+          "context": 0,
+          "draft": 10.6,
+          "compliance": 8.2
+        },
+        "retried_steps": []
+      }
+    }
+  ]
+}

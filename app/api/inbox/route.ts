@@ -10,6 +10,8 @@ import { routeTicket } from "@/lib/routing";
 import { loadTestRuns } from "@/lib/test-runs";
 import { buildMetrics } from "@/lib/metrics";
 import { buildAvoidance } from "@/lib/avoidance";
+import { useShopify } from "@/lib/shopify";
+import { ORDERS } from "@/lib/shopify-demo-data";
 import { buildKnowledge } from "@/lib/knowledge";
 import { GORGIAS_NOTE, gorgiasMapping } from "@/lib/gorgias";
 
@@ -26,6 +28,12 @@ function ticketNotes(): Map<string, string> {
       return [t.id, x.known_false_alarm ? "bekannter Fehlalarm" : x.needs_human_on_purpose ?? ""];
     }),
   );
+}
+
+/** A made-up order of the Shopify seed (lib/shopify-demo-data.ts) with its email, for the form hint. */
+function testOrder(name: string): { number: string; email: string } | null {
+  const o = ORDERS.find((x) => x.name === name);
+  return o ? { number: o.name, email: o.email } : null;
 }
 
 export async function GET() {
@@ -79,6 +87,8 @@ export async function GET() {
     github_url: process.env.GITHUB_URL || null,
     model: MODEL,
     live_enabled: liveEnabled(),
+    // Form hint: an order that exists where the agent looks it up (Shopify dev store, else null → JSON demo hint).
+    test_order: brand().id === "herone" && useShopify() ? testOrder("#200101") : null,
     max_body_chars: Number(process.env.LIVE_BODY_MAX_CHARS || 2000),
   });
 }

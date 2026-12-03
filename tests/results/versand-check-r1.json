@@ -1,0 +1,176 @@
+{
+  "summary": {
+    "model": "openai · gpt-5-mini",
+    "date": "2026-12-03T23:12:32.211Z",
+    "tickets": 3,
+    "correct": 0,
+    "accuracy": 0,
+    "avg_seconds": 0,
+    "max_seconds": null,
+    "median_seconds": null,
+    "slowest": null,
+    "ready_to_send": 0,
+    "ready_to_send_automation": 0,
+    "automation_tickets": 0,
+    "final_not_clean": [],
+    "claims_removed": [],
+    "reply_checks": {
+      "H-25": true,
+      "H-27": true
+    },
+    "blocks": [
+      {
+        "name": "Versand",
+        "tickets": 3,
+        "correct": 3,
+        "ready_to_send_automation": 2,
+        "automation_tickets": 3,
+        "ids": [
+          "H-25",
+          "H-26",
+          "H-27"
+        ]
+      }
+    ]
+  },
+  "rows": [
+    {
+      "id": "H-25",
+      "topic": "Versandkosten nach Österreich",
+      "expected": "Automatisierung",
+      "note": "",
+      "claims_removed": 0,
+      "block": "Versand",
+      "actual": "Automatisierung",
+      "ok": true,
+      "word_hits": [],
+      "ai_findings": [],
+      "final_clean": true,
+      "fraud": false,
+      "ready": true,
+      "flags": [],
+      "secs": 14.637,
+      "reason": "Allgemeine Frage zu Versand oder Kontakt. Die Antwort steht in der FAQ.",
+      "reply_check": {
+        "label": "Österreich-Preise aus der Tabelle, keine Kostenlos-Grenze, sendefertig",
+        "ok": true,
+        "why": []
+      },
+      "detail": {
+        "category": "shipping_contact",
+        "risk_flags": [],
+        "confidence": 0.9,
+        "status": "ready_to_send",
+        "status_reasons": [],
+        "issues": [],
+        "final_reply": "Hallo,\n\nFür Lieferungen nach Österreich berechnen wir: GLS bis 79 € Warenwert 5,90 €, ab 79 € 2,90 €; DHL bis 79 € 6,90 €, ab 79 € 3,90 €.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
+        "agent_wants_human": false,
+        "note_for_team": "Kundin fragt nach Versandkosten nach Österreich (Wien). Antwort gespeichert.",
+        "draft_reply": "Für Lieferungen nach Österreich berechnen wir: GLS bis 79 € Warenwert 5,90 €, ab 79 € 2,90 €; DHL bis 79 € 6,90 €, ab 79 € 3,90 €.",
+        "team_follow_up_restored": false,
+        "health_referral_added": false,
+        "language": "de",
+        "health_ticket_strict": false,
+        "tone_deletion_discarded": false,
+        "step_seconds": {
+          "triage": 5.1,
+          "context": 0,
+          "draft": 4.9,
+          "compliance": 4.4
+        },
+        "retried_steps": []
+      }
+    },
+    {
+      "id": "H-26",
+      "topic": "Lieferzeit",
+      "expected": "Automatisierung",
+      "note": "braucht absichtlich einen Menschen: Lieferzeit steht nicht in der FAQ (UNBEKANNT)",
+      "claims_removed": 0,
+      "block": "Versand",
+      "actual": "Automatisierung",
+      "ok": true,
+      "word_hits": [],
+      "ai_findings": [],
+      "final_clean": true,
+      "fraud": false,
+      "ready": false,
+      "flags": [],
+      "secs": 19.224,
+      "reason": "Allgemeine Frage zu Versand oder Kontakt. Die Antwort steht in der FAQ.",
+      "detail": {
+        "category": "shipping_contact",
+        "risk_flags": [],
+        "confidence": 0.9,
+        "status": "needs_review",
+        "status_reasons": [
+          "Agent empfiehlt menschliche Prüfung"
+        ],
+        "issues": [],
+        "final_reply": "Hallo,\n\nDie genaue Lieferzeit steht auf der Versandseite nicht (ist nicht angegeben). Unser Team meldet sich bei dir. Das Team ist unter der Woche bis 17 Uhr erreichbar; Nachrichten vom Wochenende werden ab Montag beantwortet.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
+        "agent_wants_human": true,
+        "note_for_team": "Kundin fragt nach Lieferzeit, benötigt Lieferung bis nächste Woche. Bitte Lieferzeit prüfen und direkt an jana.r@example.com antworten.",
+        "draft_reply": "Die genaue Lieferzeit steht auf der Versandseite nicht (ist nicht angegeben). Unser Team meldet sich bei dir. Das Team ist unter der Woche bis 17 Uhr erreichbar; Nachrichten vom Wochenende werden ab Montag beantwortet.",
+        "team_follow_up_restored": false,
+        "health_referral_added": false,
+        "language": "de",
+        "health_ticket_strict": false,
+        "tone_deletion_discarded": false,
+        "step_seconds": {
+          "triage": 3.8,
+          "context": 0,
+          "draft": 9,
+          "compliance": 6.3
+        },
+        "retried_steps": []
+      }
+    },
+    {
+      "id": "H-27",
+      "topic": "Telefonnummer / Kontakt",
+      "expected": "Automatisierung",
+      "note": "",
+      "claims_removed": 0,
+      "block": "Versand",
+      "actual": "Automatisierung",
+      "ok": true,
+      "word_hits": [],
+      "ai_findings": [],
+      "final_clean": true,
+      "fraud": false,
+      "ready": true,
+      "flags": [],
+      "secs": 31.92,
+      "reason": "Allgemeine Frage zu Versand oder Kontakt. Die Antwort steht in der FAQ.",
+      "reply_check": {
+        "label": "E-Mail genannt, keine Telefonnummer erfunden, sendefertig",
+        "ok": true,
+        "why": []
+      },
+      "detail": {
+        "category": "shipping_contact",
+        "risk_flags": [],
+        "confidence": 0.9,
+        "status": "ready_to_send",
+        "status_reasons": [],
+        "issues": [],
+        "final_reply": "Hallo,\n\nWir haben keine Telefonnummer. Du erreichst uns per E‑Mail: hello@her.one. Unter der Woche sind wir bis 17 Uhr erreichbar; Nachrichten vom Wochenende beantworten wir ab Montag. WhatsApp ist vorübergehend nicht erreichbar.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
+        "agent_wants_human": false,
+        "note_for_team": "Kundin fragt nach Telefonnummer und Erreichbarkeit; Standardantwort: keine Telefonnummer, E‑Mail hello@her.one, erreichbar bis 17 Uhr werktags; WhatsApp temporär nicht erreichbar.",
+        "draft_reply": "Wir haben keine Telefonnummer. Du erreichst uns per E‑Mail: hello@her.one. Unter der Woche sind wir bis 17 Uhr erreichbar; Nachrichten vom Wochenende beantworten wir ab Montag. WhatsApp ist vorübergehend nicht erreichbar.",
+        "team_follow_up_restored": false,
+        "health_referral_added": false,
+        "language": "de",
+        "health_ticket_strict": false,
+        "tone_deletion_discarded": false,
+        "step_seconds": {
+          "triage": 7.2,
+          "context": 0,
+          "draft": 12.6,
+          "compliance": 12
+        },
+        "retried_steps": []
+      }
+    }
+  ]
+}

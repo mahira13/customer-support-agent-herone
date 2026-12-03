@@ -13,6 +13,8 @@
 - Erreichbar unter der Woche bis 17 Uhr; Nachrichten vom Wochenende ab Montag. Quelle: her.one/pages/kontakt
 - WhatsApp ist laut Seite vorübergehend nicht erreichbar. Quelle: her.one/pages/kontakt
 - Garantie-Anfragen nur per E-Mail. Quelle: her.one/pages/kontakt
+- Keine telefonische Beratung, Kontakt per E-Mail: Die Kontaktseite nennt E-Mail, WhatsApp (vorübergehend nicht
+  erreichbar), Instagram und Facebook, aber keine Telefonnummer (Stand 04.12.2026). Quelle: her.one/pages/kontakt
 
 ## Produkte (nur Namen und Angaben von der Website)
 <!-- themen: product_question, health -->
@@ -28,10 +30,16 @@
 ## Versand (Quelle: her.one/pages/versandkosten-verpackung)
 <!-- themen: delivery_missing, shipping_contact -->
 <!-- genutzt von: Bot, Team, Service-Partner -->
+- Nur die Versandkosten-Tabelle der Versandseite gilt (Stand 04.12.2026). Eine Grenze für kostenlosen Versand steht
+  dort nicht.
 - Deutschland: Hermes bis 79 € 4,90 €, ab 79 € 2,90 €; DHL bis 79 € 5,90 €, ab 79 € 3,90 €.
 - Österreich: GLS bis 79 € 5,90 €, ab 79 € 2,90 €; DHL bis 79 € 6,90 €, ab 79 € 3,90 €.
-- Schweiz, Italien, andere EU-Länder: bis 100 € 14,99 €, ab 100 € 4,90 €.
-- Kostenloser Versand ab 40 €, laut Website exklusiv für Spar-Abos.
+- Schweiz, Italien, Europa 1 (Belgien, Dänemark, Frankreich, Luxemburg, Monaco, Niederlande, Polen, Tschechische
+  Republik) und Europa 2 (Andorra, Großbritannien, San Marino, Schweden, Slowakei, Slowenien, Spanien, Ungarn,
+  Vatikanstadt): bis 100 € 14,99 €, ab 100 € 4,90 €.
+- Europa 3 (u. a. Finnland, Griechenland, Irland, Portugal) und Europa 4 (u. a. Island, Liechtenstein): ab 100 € 4,90 €;
+  Preis bis 100 €: **UNBEKANNT** (steht in der Tabelle nicht).
+- Rest der Welt: bis 250 € 24 €, ab 250 € 19,90 €.
 - Lieferzeit in Werktagen: **UNBEKANNT** (steht nicht auf der Versandseite).
 - Paket nicht angekommen / als zugestellt markiert, aber nicht da: Ablauf **UNBEKANNT** → Team prüft
   (Sendungsnummer aus KONTEXT nennen, wenn vorhanden).

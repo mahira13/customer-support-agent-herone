@@ -23,7 +23,7 @@ in Gorgias abgebildet würde; Konzept, nicht in Gorgias getestet), **Kennzahlen*
 Rechner; dazu die Übergabequote, Lauf 10 (Median aus drei Wiederholungen): 19 von 24 Tickets an einen Menschen, 6 über
 Service-Partner, 10 über Team, 3 mit Route Automatisierung von einer Prüfung angehalten; laut Testset sollen 15 zu einem Menschen. Jede Zahl ist als
 „gemessen“ oder „Annahme“ markiert, die Ergebnisse des Kosten-Rechners als „Annahme“) und **Vermeidbare Tickets** (welche Tickets Self-Service
-verhindert hätte: Tracking-Link, Abo-Portal, FAQ, klarere Produktseite, klare Wahl Einmalkauf/Abo, sichtbares Rabattfeld; 13 von 24 im Testset. Basis sind Test-Tickets,
+verhindert hätte: Tracking-Link, Abo-Portal, FAQ, klarere Produktseite, klare Wahl Einmalkauf/Abo, sichtbares Rabattfeld; 13 von 24 im Testset, dazu getrennt Versand (3): 3 von 3 mit Versandkosten pro Land im Warenkorb, Lieferzeit auf der Versandseite und Kontaktweg im Footer. Basis sind Test-Tickets,
 keine echten Zahlen. Mit einem Gorgias-Export würde dieselbe Auswertung auf echten Tickets laufen).
 
 ## Routing
@@ -213,6 +213,24 @@ an diesem Abend. Wie viel der längere Team-Prompt (jetzt alle Bereiche) ausmach
 - H-27 ging dreimal an einen Menschen: E-Mail und Erreichbarkeit stimmten, aber eine Telefonnummer steht nicht in der
   FAQ, und die KI wollte das vom Team klären lassen.
 
+**Nach Lauf 10: FAQ Versand und Kontakt nach den Seiten vom 04.12.2026** (Eintrag 44). Die Versand-Antworten in Lauf
+10 enthielten noch „Kostenloser Versand ab 40 € … für Spar-Abos“, das stand nicht in der Versandtabelle, sondern im
+Banner der Website. Die FAQ hat jetzt nur die Tabelle und den Fakt „Keine telefonische Beratung, Kontakt per E-Mail“.
+H-25 und H-27 haben jetzt eine Antwort-Prüfung (Preise aus der Tabelle ohne Kostenlos-Grenze, bzw. E-Mail ohne
+erfundene Telefonnummer, beide sendefertig). Nur die drei Versand-Tickets, dreimal
+([tests/results/versand-check-r1.json](tests/results/versand-check-r1.json) bis `r3`):
+
+| | Wdh. 1 | Wdh. 2 | Wdh. 3 |
+|---|---|---|---|
+| Routing | 3/3 | 3/3 | 3/3 |
+| Sendefertig | 2/3 (H-25, H-27) | 2/3 (H-25, H-27) | 2/3 (H-25, H-27) |
+| Antwort-Prüfung H-25 / H-27 | ja / ja | ja / ja | ja / ja |
+| H-26 | Mensch (gewollt) | Mensch (gewollt) | Mensch (gewollt) |
+| Zeit H-25 / H-26 / H-27 | 14,6 / 19,2 / 31,9 s | 23,7 / 24,1 / 30,1 s | 19,9 / 27,6 / 24,5 s |
+
+H-27 schrieb dreimal „Wir haben keine Telefonnummer“ und nannte hello@her.one. In Wiederholung 3 fand die KI-Prüfung in
+H-26 ein `action_promise` und löschte es; H-26 ging trotzdem wie gewollt an einen Menschen.
+
 ¹ Nachträglich korrigiert, der Lauf meldete 6/9: H-24 hatte keine Anrede und keine Unterschrift, war also nicht
 wirklich sendefertig (FIXES.md Eintrag 18). Die gespeicherten Zeilen bleiben, die Korrektur steht in
 [tests/results/run5.json](tests/results/run5.json) unter `corrections`.
@@ -341,11 +359,12 @@ sendefertig, die Zahlen von Lauf 10 ändert die Regel also nicht.
 die ganze Antwort. H-23 danach dreimal einzeln: 3 von 3 „Prüfen“ mit Entwurf, Antwort-Prüfung 3 von 3 bestanden
 ([tests/results/h23-check-r1.json](tests/results/h23-check-r1.json) bis `r3`).
 
-**Offen:** Vom Testticket WEB-MX7MMJAM-VNMN stehen noch 11 Schritt-Zeilen im Sheet (die Ticket-Zeile ist schon weg).
-Die Löschfunktion ist veröffentlicht (`apps-script/Code.gs`, Aktion `deleteTicket`, Eintrag 31). Der Probelauf
-(`npx tsx scripts/delete-ticket.ts WEB-MX7MMJAM-VNMN`) hat gezählt. Gelöscht wird erst nach Freigabe mit `--confirm`.
+**Sheet aufgeräumt (04.12.2026):** Vom Testticket WEB-MX7MMJAM-VNMN standen noch 11 Schritt-Zeilen im Sheet, die
+Ticket-Zeile war schon weg. Nach Freigabe gelöscht mit `npx tsx scripts/delete-ticket.ts WEB-MX7MMJAM-VNMN --confirm`
+(Aktion `deleteTicket` in `apps-script/Code.gs`, Eintrag 31). Ein zweiter Probelauf zählt 0 und 0 Zeilen. Sonst wurde
+nichts im Sheet geändert.
 
-Dazu kommen 261 automatische Tests ohne KI und ohne Internet (`npm test`), unter anderem Routing-Regeln, Fehlalarme,
+Dazu kommen 266 automatische Tests ohne KI und ohne Internet (`npm test`), unter anderem Routing-Regeln, Fehlalarme,
 „Compliance darf nur löschen“, fremde Bestellnummern und eine Fake-KI, die alles als harmlos einordnet: Gesundheit
 und Betrug landen trotzdem bei „Team“.
 
@@ -394,7 +413,9 @@ und keine Verneinung. Genauer ist der Weg über die Tags, die unser Dienst setzt
 
 Sind `SHOPIFY_STORE_DOMAIN`, `SHOPIFY_CLIENT_ID` und `SHOPIFY_CLIENT_SECRET` gesetzt, kommen die Bestellungen aus dem
 Shopify-Dev-Store ([lib/shopify.ts](lib/shopify.ts)). Fehlen sie, nimmt der Agent die JSON-Demodaten
-([data/herone/orders.json](data/herone/orders.json)). Das Ticket zeigt dann „Quelle: Shopify Dev Store“.
+([data/herone/orders.json](data/herone/orders.json)). Das Ticket zeigt dann „Quelle: Shopify Dev Store“, und das
+Formular im Tab „Ausprobieren“ sagt „Zum Testen: Bestellung #200101 mit lena.becker@example.com“ (erfundene Adresse aus
+dem Seed). Ohne Shopify nennt es die erfundenen Kundinnen der JSON-Demodaten.
 
 - **Token nur auf dem Server:** Client-Credentials-Verfahren, im Speicher des Servers höchstens 23 Stunden
   (Shopify erlaubt 24), nie geloggt, nie Teil der Antwort an den Browser.
@@ -472,7 +493,7 @@ Kunden-E-Mail **vorhanden** (kein ACCESS_DENIED).
 ```bash
 npm install
 cp .env.example .env.local   # KI-Schlüssel eintragen (OpenAI, Anthropic, Gemini oder Ollama)
-npm test                     # 261 Tests, ohne KI
+npm test                     # 266 Tests, ohne KI
 npm run eval -- --offline    # Testset nur mit Code-Regeln
 npm run eval                 # Testset mit KI → Tabelle + tests/herone_results.md + Dashboard-Beispiele
 npm run eval -- --set messy  # die 10 unordentlichen Tickets, getrennt gespeichert
