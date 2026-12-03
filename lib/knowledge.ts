@@ -140,7 +140,7 @@ export function knowledgeForProduct(kbId: string): { product: Product; facts: Fa
 /** A Shopify product with kb_product_id gets its knowledge-base facts and claim ingredients (for the prompt's KONTEXT). */
 export function withKnowledge(p: Product): Product {
   const k = p.kb_product_id ? knowledgeForProduct(p.kb_product_id) : null;
-  if (!k) return p;
+  if (!k) return { ...p, ohne_wissensbasis: true };
   return {
     ...p,
     wissensbasis: {

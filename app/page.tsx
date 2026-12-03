@@ -595,8 +595,8 @@ function KnowledgeTab({ k }: { k: Knowledge }) {
   return (
     <div className="knowledge">
       <p className="muted small">
-        Dieselben Einträge, die der Bot nutzt, direkt aus seinen Dateien gelesen (keine Kopie): Fakten aus <code>{k.files.facts}</code> (gehen in
-        den Prompt für Entwurf und Prüfung), Wirkaussagen aus <code>{k.files.claims ?? "–"}</code> (die Claims-Prüfung im Code). „Genutzt von“
+        Dieselben Einträge, die der Bot nutzt, direkt aus seinen Dateien gelesen (keine Kopie): Fakten aus <code>{k.files.facts}</code> (nur die
+        mit „Bot“ gehen in den Prompt für Entwurf und Prüfung), Wirkaussagen aus <code>{k.files.claims ?? "–"}</code> (die Claims-Prüfung im Code). „Genutzt von“
         wird aus den Routing-Regeln abgeleitet: Bot = Thema der Route Automatisierung, Service-Partner = Route Service-Partner, Team = immer. Was als UNBEKANNT markiert ist, nennt der Bot nie als Fakt.
       </p>
       <div className="knowledge-filters">

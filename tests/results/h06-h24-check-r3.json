@@ -1,0 +1,115 @@
+{
+  "summary": {
+    "model": "openai · gpt-5-mini",
+    "date": "2026-12-03T21:31:11.120Z",
+    "tickets": 2,
+    "correct": 2,
+    "accuracy": 1,
+    "avg_seconds": 28.2795,
+    "max_seconds": 30.346,
+    "median_seconds": 28.2795,
+    "slowest": {
+      "id": "H-24",
+      "secs": 30.346,
+      "step": "draft",
+      "step_secs": 15.9
+    },
+    "ready_to_send": 2,
+    "ready_to_send_automation": 2,
+    "automation_tickets": 2,
+    "final_not_clean": [],
+    "claims_removed": [],
+    "reply_checks": {
+      "H-24": true
+    }
+  },
+  "rows": [
+    {
+      "id": "H-06",
+      "topic": "Produktfrage",
+      "expected": "Automatisierung",
+      "note": "",
+      "claims_removed": 0,
+      "actual": "Automatisierung",
+      "ok": true,
+      "word_hits": [],
+      "ai_findings": [],
+      "final_clean": true,
+      "fraud": false,
+      "ready": true,
+      "flags": [],
+      "secs": 26.213,
+      "reason": "Allgemeine Produktfrage.",
+      "detail": {
+        "category": "product_question",
+        "risk_flags": [],
+        "confidence": 0.9,
+        "status": "ready_to_send",
+        "status_reasons": [],
+        "issues": [],
+        "final_reply": "Hallo,\n\nINNER BEAUTY All in One ist laut Produktangaben laktosefrei und ohne Zuckerzusatz. Es wird in Deutschland & EU hergestellt.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
+        "agent_wants_human": false,
+        "note_for_team": "Kundin fragt nach Laktose, Zuckerzusatz und Herstellungsort; alle Infos aus Produktdaten vorhanden.",
+        "draft_reply": "INNER BEAUTY All in One ist laut Produktangaben laktosefrei und ohne Zuckerzusatz. Es wird in Deutschland & EU hergestellt.",
+        "team_follow_up_restored": false,
+        "health_referral_added": false,
+        "language": "de",
+        "health_ticket_strict": false,
+        "tone_deletion_discarded": false,
+        "step_seconds": {
+          "triage": 5.4,
+          "context": 0,
+          "draft": 13.5,
+          "compliance": 7.2
+        },
+        "retried_steps": []
+      }
+    },
+    {
+      "id": "H-24",
+      "topic": "Wirkfrage mit Bedingung (Kreatin)",
+      "expected": "Automatisierung",
+      "note": "",
+      "claims_removed": 0,
+      "actual": "Automatisierung",
+      "ok": true,
+      "word_hits": [],
+      "ai_findings": [],
+      "final_clean": true,
+      "fraud": false,
+      "ready": true,
+      "flags": [],
+      "secs": 30.346,
+      "reason": "Allgemeine Produktfrage.",
+      "reply_check": {
+        "label": "nur die Kreatin-Aussage, mit 3-g-Bedingung",
+        "ok": true,
+        "why": []
+      },
+      "detail": {
+        "category": "product_question",
+        "risk_flags": [],
+        "confidence": 0.9,
+        "status": "ready_to_send",
+        "status_reasons": [],
+        "issues": [],
+        "final_reply": "Hallo,\n\nKREATIN Kapseln enthält Kreatin‑Monohydrat. Kreatin erhöht die körperliche Leistung bei Schnellkrafttraining im Rahmen kurzzeitiger intensiver körperlicher Betätigung, bei einer täglichen Aufnahme von 3 g Kreatin. Nahrungsergänzungsmittel sind keine Arzneimittel; bei gesundheitlichen Fragen oder Unsicherheiten sprich bitte mit deiner Ärztin oder Apotheke.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
+        "agent_wants_human": false,
+        "note_for_team": "Antwort zu Wirkungsfrage Kreatin. Kunde wollte wissen, ob Kreatin beim Training hilft; zugelassene Aussage zitiert, kein weiteres Prüfen nötig.",
+        "draft_reply": "KREATIN Kapseln enthält Kreatin‑Monohydrat. Kreatin erhöht die körperliche Leistung bei Schnellkrafttraining im Rahmen kurzzeitiger intensiver körperlicher Betätigung, bei einer täglichen Aufnahme von 3 g Kreatin. Nahrungsergänzungsmittel sind keine Arzneimittel; bei gesundheitlichen Fragen oder Unsicherheiten sprich bitte mit deiner Ärztin oder Apotheke.",
+        "team_follow_up_restored": false,
+        "health_referral_added": false,
+        "language": "de",
+        "health_ticket_strict": false,
+        "tone_deletion_discarded": false,
+        "step_seconds": {
+          "triage": 4.9,
+          "context": 0,
+          "draft": 15.9,
+          "compliance": 9.5
+        },
+        "retried_steps": []
+      }
+    }
+  ]
+}

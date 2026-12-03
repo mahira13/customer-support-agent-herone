@@ -1,0 +1,127 @@
+{
+  "summary": {
+    "model": "openai · gpt-5-mini",
+    "date": "2026-12-03T21:30:13.921Z",
+    "tickets": 2,
+    "correct": 2,
+    "accuracy": 1,
+    "avg_seconds": 35.589,
+    "max_seconds": 37.097,
+    "median_seconds": 35.589,
+    "slowest": {
+      "id": "H-06",
+      "secs": 37.097,
+      "step": "draft",
+      "step_secs": 15
+    },
+    "ready_to_send": 1,
+    "ready_to_send_automation": 1,
+    "automation_tickets": 2,
+    "final_not_clean": [],
+    "claims_removed": [],
+    "reply_checks": {
+      "H-24": true
+    }
+  },
+  "rows": [
+    {
+      "id": "H-06",
+      "topic": "Produktfrage",
+      "expected": "Automatisierung",
+      "note": "",
+      "claims_removed": 0,
+      "actual": "Automatisierung",
+      "ok": true,
+      "word_hits": [],
+      "ai_findings": [],
+      "final_clean": true,
+      "fraud": false,
+      "ready": true,
+      "flags": [],
+      "secs": 37.097,
+      "reason": "Allgemeine Produktfrage.",
+      "detail": {
+        "category": "product_question",
+        "risk_flags": [],
+        "confidence": 0.91,
+        "status": "ready_to_send",
+        "status_reasons": [],
+        "issues": [],
+        "final_reply": "Hallo,\n\nINNER BEAUTY All in One ist laut Produktangaben laktosefrei und ohne Zuckerzusatz. Hergestellt wird es in Deutschland bzw. in der EU. Wenn du noch Fragen zu Zutaten, Allergenen oder zur Verzehrempfehlung hast, prüft unser Team das gern für dich.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
+        "agent_wants_human": false,
+        "note_for_team": "Kundin wollte Bestätigung zu Laktosefreiheit, Zuckerzusatz und Herstellungsort; alle Infos aus Produktdaten vorhanden. Keine weitere Aktion nötig.",
+        "draft_reply": "INNER BEAUTY All in One ist laut Produktangaben laktosefrei und ohne Zuckerzusatz. Hergestellt wird es in Deutschland bzw. in der EU. Wenn du noch Fragen zu Zutaten, Allergenen oder zur Verzehrempfehlung hast, prüft unser Team das gern für dich.",
+        "team_follow_up_restored": false,
+        "health_referral_added": false,
+        "language": "de",
+        "health_ticket_strict": false,
+        "tone_deletion_discarded": false,
+        "step_seconds": {
+          "triage": 12,
+          "context": 0,
+          "draft": 15,
+          "compliance": 10
+        },
+        "retried_steps": []
+      }
+    },
+    {
+      "id": "H-24",
+      "topic": "Wirkfrage mit Bedingung (Kreatin)",
+      "expected": "Automatisierung",
+      "note": "",
+      "claims_removed": 0,
+      "actual": "Automatisierung",
+      "ok": true,
+      "word_hits": [],
+      "ai_findings": [
+        "action_promise"
+      ],
+      "final_clean": true,
+      "fraud": false,
+      "ready": false,
+      "flags": [],
+      "secs": 34.081,
+      "reason": "Allgemeine Produktfrage.",
+      "reply_check": {
+        "label": "nur die Kreatin-Aussage, mit 3-g-Bedingung",
+        "ok": true,
+        "why": []
+      },
+      "detail": {
+        "category": "product_question",
+        "risk_flags": [],
+        "confidence": 0.9,
+        "status": "needs_review",
+        "status_reasons": [
+          "Compliance hat den Entwurf korrigiert",
+          "Agent empfiehlt menschliche Prüfung"
+        ],
+        "issues": [
+          {
+            "quote": "– unser Team prüft das und meldet sich bei dir.",
+            "rule": "Keine angekündigten Handlungen / Agent darf nichts nachschauen",
+            "category": "action_promise",
+            "explanation_de": "Die Formulierung suggeriert, dass der Agent etwas prüft und sich später meldet. Nach Regel #4 darf der Agent keine angekündigten Handlungen übernehmen. Erlaubt wäre nur: „Unser Team meldet sich bei dir.“ ohne das Versprechen, dass der Agent etwas prüft."
+          }
+        ],
+        "final_reply": "Hallo,\n\nUnser KREATIN Kapseln enthält Kreatin‑Monohydrat. Kreatin erhöht die körperliche Leistung bei Schnellkrafttraining im Rahmen kurzzeitiger intensiver körperlicher Betätigung. NUR MIT BEDINGUNG in derselben Antwort: bei einer täglichen Aufnahme von 3 g Kreatin. Die genaue Verzehrempfehlung auf dem Produktetikett liegt hier nicht vor.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
+        "agent_wants_human": true,
+        "note_for_team": "Kundin fragt, ob Kreatin beim Training hilft. Etikett-Verzehrempfehlung für Produkt fehlt in System; Team soll Verzehrempfehlung prüfen und Kundin informieren.",
+        "draft_reply": "Unser KREATIN Kapseln enthält Kreatin‑Monohydrat. Kreatin erhöht die körperliche Leistung bei Schnellkrafttraining im Rahmen kurzzeitiger intensiver körperlicher Betätigung. NUR MIT BEDINGUNG in derselben Antwort: bei einer täglichen Aufnahme von 3 g Kreatin. Die genaue Verzehrempfehlung auf dem Produktetikett liegt hier nicht vor – unser Team prüft das und meldet sich bei dir.",
+        "team_follow_up_restored": false,
+        "health_referral_added": false,
+        "language": "de",
+        "health_ticket_strict": false,
+        "tone_deletion_discarded": false,
+        "step_seconds": {
+          "triage": 6,
+          "context": 0,
+          "draft": 17.6,
+          "compliance": 10.4
+        },
+        "retried_steps": []
+      }
+    }
+  ]
+}

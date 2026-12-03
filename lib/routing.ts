@@ -137,6 +137,7 @@ const CATEGORY_ROUTE: Record<string, { route: RouteName; reason: string }> = {
   subscription_cancel: { route: "Automatisierung", reason: "Spar-Abo kündigen. Weg und Fristen sind öffentlich." },
   product_question: { route: "Automatisierung", reason: "Allgemeine Produktfrage." },
   discount_code: { route: "Automatisierung", reason: "Frage zu einem Rabattcode." },
+  shipping_contact: { route: "Automatisierung", reason: "Allgemeine Frage zu Versand oder Kontakt. Die Antwort steht in der FAQ." },
   taste: { route: "Service-Partner", reason: "Geschmack gefällt nicht. Standardfall für die Geld-zurück-Garantie." },
   return: { route: "Service-Partner", reason: "Normale Rückgabe." },
   delivery_missing: { route: "Service-Partner", reason: "Paket nicht angekommen. Jemand fragt beim Versand nach." },

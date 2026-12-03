@@ -47,6 +47,8 @@ export type Product = {
   kb_product_id?: string;
   /** Shopify demo products only: facts and claim ingredients of the linked knowledge-base product (lib/knowledge.ts). */
   wissensbasis?: { produkt_id: string; name_in_wissensbasis: string; fakten: string[]; inhaltsstoffe_mit_wirkaussagen: string[] };
+  /** Shopify demo product with no knowledge-base product: no checked facts, no claims (lib/pipeline.ts noProductDataReason). */
+  ohne_wissensbasis?: true;
 };
 
 export type Batch = {

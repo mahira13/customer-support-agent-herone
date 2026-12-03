@@ -799,3 +799,36 @@ Tests (`tests/shopify-knowledge.test.ts`):
 - the link table, derived from claims.json; each link contains the ingredient
 - the names stay neutral: "Demo", no HER ONE name
 - a ticket about #200101 finds the Magnesium facts and 10 claims; the unlinked product gets nothing
+
+## 40. Category "Versand & Kontakt", only Bot sections in the prompt, product without knowledge-base data; run 9
+
+**Problem:**
+- Contact questions and shipping costs / delivery time had no routing rule: as `other` they reached Service-Partner only through the fallback (entry 38).
+- The bot got the whole FAQ, including sections only Team and Service-Partner use.
+- A question about an ordered product without a knowledge-base link (Demo Vitamin D3 Tropfen, entry 39) could get an AI reply with an invented dosage or a Vitamin D claim (claims.json has Vitamin D claims, but no product).
+
+**Cause:** There was no category for these questions. `loadSupportFaq()` did not filter by label. No rule covered a product without knowledge-base data.
+
+**Fix:**
+- New HER ONE category `shipping_contact` (Versandkosten, Lieferzeit, Kontaktdaten, Erreichbarkeit; explicitly not a concrete order or a lost parcel) → Automatisierung.
+  - Topics of Kontakt and Versand changed; labels regenerated with `scripts/faq-labels.ts --write`.
+  - Kontakt: Bot, Team. Versand: Bot, Team, Service-Partner. Every section now has a routing rule.
+- `botFaq()` (`lib/rules.ts`): the draft and review prompts get the intro plus only the sections labeled Bot. Rückgabe/Widerruf and Geld-zurück-Garantie no longer reach the prompt.
+- `noProductDataReason()` (`lib/pipeline.ts`): for a product or health question where an ordered Shopify product has no knowledge-base link:
+  - route Team, reason "Keine Produktdaten in der Wissensdatenbank: <Produkt>"
+  - no AI draft or review; a fixed reply instead
+  - a code rule already on the route keeps its own reason
+
+**Check before run 9:** no ticket in the main or messy set asks about shipping costs, delivery time or contact details, so no expected route changed. In run 9 the new category was never chosen.
+
+**Run 9** (one run; `tests/results/run9.json`, `run9-messy.json`):
+- Main set: routing 22/24 and ready 4/9, both below the run 8 ranges (23/24 and 6/9 in all three repeats). The times are within the ranges.
+- H-06: the AI set `allergy` → Team. Rerun 3 times: 3 of 3 Automatisierung and ready to send.
+- H-24: the AI wanted a human. Rerun 3 times: 2 of 3 ready to send.
+- Whether the changes cause the H-24 variation cannot be told from these runs.
+- Messy set: every value is within the run 8 ranges (10/10, 2/6).
+
+Tests:
+- `tests/faq-prompt.test.ts`: the real draft and review prompts contain no sentence from a non-Bot section, even for a return ticket.
+- `tests/knowledge.test.ts`: botFaq, and every section has a rule.
+- `tests/shopify-knowledge.test.ts`: the Vitamin D3 test ticket (Team, fixed reply, only the triage called the AI, no dosage, no Vitamin D claim), and a linked product is not affected.

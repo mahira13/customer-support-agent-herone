@@ -58,6 +58,27 @@ export function securityReplyReason(routing: RouteDecision, context: Context): s
   return null;
 }
 
+// ---------- Ordered product without knowledge-base data (Shopify demo product without kb_product_id) ----------
+
+export const NO_PRODUCT_DATA = "Keine Produktdaten in der Wissensdatenbank";
+const PRODUCT_TOPICS = new Set(["product_question", "product_usage", "health", "health_question"]);
+
+/**
+ * A product question about an ordered product the knowledge base does not know: route Team, fixed reply, no AI text.
+ * So no product fact can be invented and no claim (e.g. Vitamin D, which claims.json has without any product) can appear.
+ */
+export function noProductDataReason(triage: Pick<Triage, "category">, context: Context): string | null {
+  if (!PRODUCT_TOPICS.has(triage.category)) return null;
+  const missing = context.products.filter((p) => p.ohne_wissensbasis);
+  return missing.length ? `${NO_PRODUCT_DATA}: ${missing.map((p) => p.name).join(", ")}` : null;
+}
+
+function noProductDataDraft(reason: string, lang: Lang): Draft {
+  const t = fixedTexts(lang);
+  const body = lang === "de" ? `Zu diesem Produkt liegen uns hier keine geprüften Produktdaten vor. ${t.teamFollowUp}` : t.teamFollowUp;
+  return { reply_de: body, facts_used: [], agent_wants_human: true, note_for_team: `Feste Antwort statt KI-Entwurf: ${reason}.` };
+}
+
 /** The fixed reply: greeting, the one security sentence, signature. No name, no order data, no confirmation. */
 export function securityReplyText(lang: Lang = "de"): string {
   const t = fixedTexts(lang);
@@ -198,7 +219,7 @@ export async function runAgent(ticket: Ticket, onStep?: OnStep): Promise<AgentRe
     await emit(onStep, "triage", "done", `Kategorie: ${triage.data.category}`, triage.data);
 
     // Plain code: hard rules first, then the AI category (lib/routing.ts)
-    const routing = routeTicket(ticket, triage.data);
+    let routing = routeTicket(ticket, triage.data);
     await emit(onStep, "routing", "done", `Route: ${routing.route}. ${routing.reason}`, routing);
 
     await emit(onStep, "context", "running", "Suche Bestellung, Charge und Produkt …");
@@ -208,6 +229,14 @@ export async function runAgent(ticket: Ticket, onStep?: OnStep): Promise<AgentRe
     steps.context = { ms: Date.now() - t0 };
     await emit(onStep, "context", "done", contextLabel(context), context);
 
+    // Product question about an ordered product without knowledge-base data: Team, fixed reply (a code rule on the
+    // route wins, its reason is the more serious one).
+    const noProductData = noProductDataReason(triage.data, context);
+    if (noProductData && routing.decided_by !== "code_rule") {
+      routing = { route: "Team", reason: noProductData, flags: routing.flags, decided_by: "code_rule" };
+      await emit(onStep, "routing", "done", `Route: Team. ${routing.reason}`, routing);
+    }
+
     // Fraud suspicion or someone else's order number: no AI text at all. A fixed, neutral reply
     // that names no one, shows no order data and confirms nothing (see securityReplyReason).
     const security = securityReplyReason(routing, context);
@@ -216,6 +245,11 @@ export async function runAgent(ticket: Ticket, onStep?: OnStep): Promise<AgentRe
     if (security) {
       draft = { data: securityDraft(security, lang), meta: { ms: 0 } };
       await emit(onStep, "draft", "done", "Sicherheitsvorlage (ohne KI)", draft.data);
+      compliance = { result: securityCompliance(draft.data.reply_de), meta: { ms: 0 } };
+      await emit(onStep, "compliance", "done", "Feste Vorlage, nur Wortliste geprüft", compliance.result);
+    } else if (noProductData) {
+      draft = { data: noProductDataDraft(noProductData, lang), meta: { ms: 0 } };
+      await emit(onStep, "draft", "done", "Feste Antwort (ohne KI): keine Produktdaten", draft.data);
       compliance = { result: securityCompliance(draft.data.reply_de), meta: { ms: 0 } };
       await emit(onStep, "compliance", "done", "Feste Vorlage, nur Wortliste geprüft", compliance.result);
     } else {

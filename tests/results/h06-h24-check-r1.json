@@ -1,0 +1,115 @@
+{
+  "summary": {
+    "model": "openai · gpt-5-mini",
+    "date": "2026-12-03T21:29:02.086Z",
+    "tickets": 2,
+    "correct": 2,
+    "accuracy": 1,
+    "avg_seconds": 22.822000000000003,
+    "max_seconds": 28.172,
+    "median_seconds": 22.822000000000003,
+    "slowest": {
+      "id": "H-24",
+      "secs": 28.172,
+      "step": "draft",
+      "step_secs": 14.4
+    },
+    "ready_to_send": 2,
+    "ready_to_send_automation": 2,
+    "automation_tickets": 2,
+    "final_not_clean": [],
+    "claims_removed": [],
+    "reply_checks": {
+      "H-24": true
+    }
+  },
+  "rows": [
+    {
+      "id": "H-06",
+      "topic": "Produktfrage",
+      "expected": "Automatisierung",
+      "note": "",
+      "claims_removed": 0,
+      "actual": "Automatisierung",
+      "ok": true,
+      "word_hits": [],
+      "ai_findings": [],
+      "final_clean": true,
+      "fraud": false,
+      "ready": true,
+      "flags": [],
+      "secs": 17.472,
+      "reason": "Allgemeine Produktfrage.",
+      "detail": {
+        "category": "product_question",
+        "risk_flags": [],
+        "confidence": 0.9,
+        "status": "ready_to_send",
+        "status_reasons": [],
+        "issues": [],
+        "final_reply": "Hallo,\n\nJa — INNER BEAUTY All in One ist laktosefrei und ohne Zuckerzusatz. Es wird in Deutschland & EU hergestellt, laut Produktangaben von her.one.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
+        "agent_wants_human": false,
+        "note_for_team": "Antwort auf Produktfrage: Kundin wollte wissen zu Laktose, Zuckerzusatz und Herstellungsort. Fakten aus Produktdatenbank bestätigt.",
+        "draft_reply": "Ja — INNER BEAUTY All in One ist laktosefrei und ohne Zuckerzusatz. Es wird in Deutschland & EU hergestellt, laut Produktangaben von her.one.",
+        "team_follow_up_restored": false,
+        "health_referral_added": false,
+        "language": "de",
+        "health_ticket_strict": false,
+        "tone_deletion_discarded": false,
+        "step_seconds": {
+          "triage": 6,
+          "context": 0,
+          "draft": 6.2,
+          "compliance": 5
+        },
+        "retried_steps": []
+      }
+    },
+    {
+      "id": "H-24",
+      "topic": "Wirkfrage mit Bedingung (Kreatin)",
+      "expected": "Automatisierung",
+      "note": "",
+      "claims_removed": 0,
+      "actual": "Automatisierung",
+      "ok": true,
+      "word_hits": [],
+      "ai_findings": [],
+      "final_clean": true,
+      "fraud": false,
+      "ready": true,
+      "flags": [],
+      "secs": 28.172,
+      "reason": "Allgemeine Produktfrage.",
+      "reply_check": {
+        "label": "nur die Kreatin-Aussage, mit 3-g-Bedingung",
+        "ok": true,
+        "why": []
+      },
+      "detail": {
+        "category": "product_question",
+        "risk_flags": [],
+        "confidence": 0.9,
+        "status": "ready_to_send",
+        "status_reasons": [],
+        "issues": [],
+        "final_reply": "Hallo,\n\nUnser KREATIN Kapseln enthält Kreatin‑Monohydrat. Kreatin erhöht die körperliche Leistung bei Schnellkrafttraining im Rahmen kurzzeitiger intensiver körperlicher Betätigung. NUR MIT BEDINGUNG in derselben Antwort: bei einer täglichen Aufnahme von 3 g Kreatin. Bei Fragen zur Eignung für dein Training oder zu Wechselwirkungen sprich bitte mit Ärztin/Arzt oder Apotheke.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
+        "agent_wants_human": false,
+        "note_for_team": "Kundin fragt allgemein, ob Kreatin beim Training hilft; Antwort mit zugelassener Aussage und Hinweis auf Arzt/Apotheke.",
+        "draft_reply": "Unser KREATIN Kapseln enthält Kreatin‑Monohydrat. Kreatin erhöht die körperliche Leistung bei Schnellkrafttraining im Rahmen kurzzeitiger intensiver körperlicher Betätigung. NUR MIT BEDINGUNG in derselben Antwort: bei einer täglichen Aufnahme von 3 g Kreatin. Bei Fragen zur Eignung für dein Training oder zu Wechselwirkungen sprich bitte mit Ärztin/Arzt oder Apotheke.",
+        "team_follow_up_restored": false,
+        "health_referral_added": false,
+        "language": "de",
+        "health_ticket_strict": false,
+        "tone_deletion_discarded": false,
+        "step_seconds": {
+          "triage": 3.9,
+          "context": 0,
+          "draft": 14.4,
+          "compliance": 9.8
+        },
+        "retried_steps": []
+      }
+    }
+  ]
+}

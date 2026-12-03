@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { claimIngredients } from "@/lib/claims";
 import { brand } from "@/lib/brand";
 import { buildKnowledge, claimsLabels, deriveFaqLabels, matchesQuery, parseFaq } from "@/lib/knowledge";
-import { loadSupportFaq, loadSupportFaqFile } from "@/lib/rules";
+import { botFaq, loadSupportFaq, loadSupportFaqFile } from "@/lib/rules";
 
 const norm = (s: string) => s.replace(/\*\*/g, "").replace(/\s+/g, " ");
 
@@ -11,20 +11,23 @@ describe("Wissensdatenbank: dieselben Einträge wie der Bot, eine Quelle", () =>
   beforeAll(() => { process.env.BRAND = "herone"; });
   afterAll(() => { process.env.BRAND = "maorika"; });
 
-  it("jeder Fakt im Tab steht wörtlich im Prompt des Bots", () => {
+  it("Prompt: jeder Fakt mit Label Bot steht wörtlich drin, kein anderer", () => {
     const k = buildKnowledge();
     const prompt = norm(loadSupportFaq());
     expect(k.facts.length).toBeGreaterThan(30);
-    for (const f of k.facts) expect(prompt).toContain(f.text);
+    const bot = k.facts.filter((f) => f.used_by.includes("Bot"));
+    const other = k.facts.filter((f) => !f.used_by.includes("Bot"));
+    expect(bot.length).toBeGreaterThan(0);
+    expect(other.length).toBeGreaterThan(0);
+    for (const f of bot) expect(prompt).toContain(f.text);
+    for (const f of other) expect(prompt, `${f.section}: ${f.text}`).not.toContain(f.text);
   });
 
   it("„genutzt von“ steht in derselben Datei, geht aber nicht in den Prompt", () => {
     const file = loadSupportFaqFile();
     expect(file).toContain("<!-- genutzt von:");
     const prompt = loadSupportFaq();
-    expect(prompt).not.toMatch(/<!--|genutzt von/);
-    // the prompt is the file minus the comment lines, nothing else changed
-    expect(prompt).toBe(file.split("\n").filter((l) => !/^\s*<!--.*-->\s*$/.test(l)).join("\n"));
+    expect(prompt).not.toMatch(/<!--|genutzt von|themen:/);
   });
 
   it("„genutzt von“ stimmt mit dem Routing überein (abgeleitet, nicht von Hand)", () => {
@@ -49,12 +52,12 @@ describe("Wissensdatenbank: dieselben Einträge wie der Bot, eine Quelle", () =>
     expect(deriveFaqLabels(md).md).toContain("<!-- genutzt von: Bot, Team -->");
   });
 
-  it("Themen sind echte Kategorien; ohne klare Regel nur Kontakt und Versand (Kategorie other)", () => {
+  it("Themen sind echte Kategorien; jeder Bereich hat eine Routing-Regel (Versand & Kontakt seit shipping_contact)", () => {
     const known = Object.keys(brand().categories);
     const { sections } = deriveFaqLabels(loadSupportFaqFile());
     for (const s of sections) for (const t of s.topics) expect(known, `${s.section}: ${t}`).toContain(t);
     for (const t of claimsLabels().topics) expect(known).toContain(t);
-    expect(sections.filter((s) => s.no_rule_topics.length).map((s) => s.section)).toEqual(["Kontakt", "Versand"]);
+    expect(sections.filter((s) => s.no_rule_topics.length).map((s) => s.section)).toEqual([]);
   });
 
   it("Wirkaussagen: alle Wortlaute der Claims-Prüfung, mit Bedingung, aus claims.json", () => {
@@ -81,6 +84,11 @@ describe("Wissensdatenbank: dieselben Einträge wie der Bot, eine Quelle", () =>
     expect(hits.some((f) => f.section === "Spar-Abo")).toBe(true);
     expect(k.claims.filter((c) => matchesQuery(c, "kreatin 3 g")).length).toBeGreaterThan(0);
     expect(k.facts.filter((f) => matchesQuery(f, "unbekannt")).every((f) => f.unknown || /unbekannt/i.test(f.text))).toBe(true);
+  });
+
+  it("botFaq: Bereiche ohne Bot fallen raus, Intro bleibt, ohne Label (maorika) bleibt", () => {
+    const md = "# Titel\n> Intro\n\n## A\n<!-- genutzt von: Bot, Team -->\n- a1\n\n## B\n<!-- genutzt von: Team, Service-Partner -->\n- b1\n\n## C\n- c1\n";
+    expect(botFaq(md)).toBe("# Titel\n> Intro\n\n## A\n- a1\n\n## C\n- c1\n");
   });
 
   it("die Seite (Browser) lädt nur Typen und Suche, keine Dateien", () => {

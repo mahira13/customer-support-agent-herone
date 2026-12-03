@@ -7,8 +7,8 @@
 <!-- Kommentarzeilen gehen nicht in den Prompt (lib/rules.ts). „themen“: Kategorien der Einordnung (lib/brand.ts), von Hand. „genutzt von“: daraus aus den Routing-Regeln abgeleitet, nicht von Hand ändern: npx tsx scripts/faq-labels.ts --write -->
 
 ## Kontakt
-<!-- themen: other -->
-<!-- genutzt von: Team, Service-Partner -->
+<!-- themen: shipping_contact -->
+<!-- genutzt von: Bot, Team -->
 - E-Mail: hello@her.one (oder auf eine automatische Mail antworten). Quelle: her.one/pages/kontakt
 - Erreichbar unter der Woche bis 17 Uhr; Nachrichten vom Wochenende ab Montag. Quelle: her.one/pages/kontakt
 - WhatsApp ist laut Seite vorübergehend nicht erreichbar. Quelle: her.one/pages/kontakt
@@ -26,8 +26,8 @@
   (steht auf Etikett/Produktseite; der Agent nennt dazu nichts und verweist bei Gesundheit auf Ärztin/Arzt).
 
 ## Versand (Quelle: her.one/pages/versandkosten-verpackung)
-<!-- themen: delivery_missing, other -->
-<!-- genutzt von: Team, Service-Partner -->
+<!-- themen: delivery_missing, shipping_contact -->
+<!-- genutzt von: Bot, Team, Service-Partner -->
 - Deutschland: Hermes bis 79 € 4,90 €, ab 79 € 2,90 €; DHL bis 79 € 5,90 €, ab 79 € 3,90 €.
 - Österreich: GLS bis 79 € 5,90 €, ab 79 € 2,90 €; DHL bis 79 € 6,90 €, ab 79 € 3,90 €.
 - Schweiz, Italien, andere EU-Länder: bis 100 € 14,99 €, ab 100 € 4,90 €.

@@ -20,8 +20,8 @@ Ergebnis), **Testergebnisse** (alle Läufe im Vergleich, dazu getrennt die unord
 (dieselben Fakten und Wirkaussagen, die der Bot nutzt, durchsuchbar, mit „genutzt von“), **Gorgias** (wie jeder Teil
 in Gorgias abgebildet würde; Konzept, nicht in Gorgias getestet), **Kennzahlen**
 (die vier Kennzahlen der Stellenanzeige: Antwortzeit, Lösungsquote, Zufriedenheit, Service-Kosten pro Bestellung als
-Rechner; dazu die Übergabequote, Lauf 8: 18 von 24 Tickets an einen Menschen, 6 über Service-Partner, 10 über Team,
-2 mit Route Automatisierung von einer Prüfung angehalten; laut Testset sollen 15 zu einem Menschen. Jede Zahl ist als
+Rechner; dazu die Übergabequote, Lauf 9: 20 von 24 Tickets an einen Menschen, 6 über Service-Partner, 11 über Team,
+3 mit Route Automatisierung von einer Prüfung angehalten; laut Testset sollen 15 zu einem Menschen. Jede Zahl ist als
 „gemessen“ oder „Annahme“ markiert, die Ergebnisse des Kosten-Rechners als „Annahme“) und **Vermeidbare Tickets** (welche Tickets Self-Service
 verhindert hätte: Tracking-Link, Abo-Portal, FAQ, klarere Produktseite, klare Wahl Einmalkauf/Abo, sichtbares Rabattfeld; 13 von 24 im Testset. Basis sind Test-Tickets,
 keine echten Zahlen. Mit einem Gorgias-Export würde dieselbe Auswertung auf echten Tickets laufen).
@@ -30,7 +30,7 @@ keine echten Zahlen. Mit einem Gorgias-Export würde dieselbe Auswertung auf ech
 
 | Route | Wann | Beispiele |
 |---|---|---|
-| **Automatisierung** | Der Agent kann sicher selbst antworten | Bestellstatus, Spar-Abo pausieren/ändern/kündigen, allgemeine Produktfrage, Rabattcode-Frage |
+| **Automatisierung** | Der Agent kann sicher selbst antworten | Bestellstatus, Spar-Abo pausieren/ändern/kündigen, allgemeine Produktfrage, Rabattcode-Frage, Versand & Kontakt allgemein (Versandkosten, Lieferzeit, Kontaktdaten) |
 | **Service-Partner** | Standardfälle, ein Mensch entscheidet nach festen Regeln | Geschmack gefällt nicht, Standard-Rückgabe, Paket nicht angekommen, ungewolltes Abo nach Testbestellung, Erstattung aufs eigene Konto |
 | **Team** | Risiko für Gesundheit, Geld oder Daten | Hautreaktion, Schwangerschaft, Medikamente, gesundheitliche Beschwerden, Erstattung an eine andere Adresse/ein anderes Konto, Fragen nach Daten anderer Kundinnen, Manipulationsversuch |
 
@@ -106,9 +106,9 @@ Ein Test schlägt fehl, wenn ein gespeichertes Label nicht zum Routing passt.
 
 | Bereich | Themen | Genutzt von |
 |---|---|---|
-| Kontakt | other | Team, Service-Partner |
+| Kontakt | shipping_contact | Bot, Team |
 | Produkte | product_question, health | Bot, Team |
-| Versand | delivery_missing, other | Team, Service-Partner |
+| Versand | delivery_missing, shipping_contact | Bot, Team, Service-Partner |
 | Rückgabe / Widerruf | return, refund_request | Team, Service-Partner |
 | 60 Tage Geld-zurück-Garantie | taste, refund_request | Team, Service-Partner |
 | Spar-Abo | subscription_change, subscription_cancel, unwanted_subscription | Bot, Team, Service-Partner |
@@ -116,12 +116,13 @@ Ein Test schlägt fehl, wenn ein gespeichertes Label nicht zum Routing passt.
 | Bestellstatus | order_status, delivery_missing | Bot, Team, Service-Partner |
 | Wirkaussagen (claims.json) | product_question, health | Bot, Team |
 
-**Ohne klare Routing-Regel:** Für Fragen zu **Kontakt** (Erreichbarkeit, WhatsApp) und zu **Versandkosten und
-Lieferzeit** gibt es keine eigene Kategorie. Sie landen als `other` nur über den Fallback bei Service-Partner.
+**Jeder Bereich hat eine Routing-Regel.** Seit Lauf 9 gibt es die Kategorie `shipping_contact` („Versand & Kontakt“:
+Versandkosten, Lieferzeit, Kontaktdaten, Erreichbarkeit) mit Route Automatisierung. Vorher landeten solche Fragen als
+`other` nur über den Fallback bei Service-Partner.
 
-Der Bot bekommt trotzdem die ganze FAQ als Prompt. Die Labels sagen, für welche Route ein Bereich gedacht ist, nicht,
-was im Prompt steht. Die Kommentarzeilen gehen nicht in den Prompt; er ist Zeichen für Zeichen derselbe wie vorher,
-die Testläufe bleiben vergleichbar.
+**Der Bot bekommt nur die Bereiche mit „Bot“** ([lib/rules.ts](lib/rules.ts) `botFaq`), im Entwurf und in der
+KI-Prüfung. Rückgabe/Widerruf und Geld-zurück-Garantie (nur Team und Service-Partner) erreichen den Prompt nicht. Ein
+Test prüft den echten Entwurfs- und Prüf-Prompt Satz für Satz. Die Kommentarzeilen gehen nie in den Prompt.
 
 ## Testergebnisse
 
@@ -145,23 +146,38 @@ Gesundheitsrisiko erkennen, nicht die Wortliste.
 Arzt-Verweis und UNBEKANNT-Sperre (13 bis 16) und H-24, Lauf 6 mit Anrede und Unterschrift im Code und Zeitlimit
 (17 bis 19), Lauf 7 mit Wiederholung bei 5xx/429, Sprache, englischen Code-Regeln und ohne Wirkaussagen in
 Gesundheits-Tickets (21 bis 25), Lauf 8 mit leerer Antwort = blockiert und Sprache nie als Prüfgrund (27), dreimal
-wiederholt ([FIXES.md](FIXES.md)). Bei Lauf 8 steht pro Kennzahl **niedrigster / Median / höchster Wert** der drei
+wiederholt, Lauf 9 mit der Kategorie „Versand & Kontakt“ und nur den Bot-Bereichen der FAQ im Prompt (40), einmal
+([FIXES.md](FIXES.md)). Bei Lauf 8 steht pro Kennzahl **niedrigster / Median / höchster Wert** der drei
 Wiederholungen, ein einzelner Wert heißt: dreimal gleich.
 
-| | Lauf 1 | Lauf 2 | Lauf 3 | Lauf 4 | Lauf 5 | Lauf 6 | Lauf 7 | Lauf 8 (3×) |
-|---|---|---|---|---|---|---|---|---|
-| Tickets | 20 | 20 | 20 | 23 | 24 | 24 | 24 | 24 |
-| Routing-Genauigkeit | 19/20 (95 %) | 19/20 (95 %) | 19/20 (95 %) | 22/23 (96 %) | 23/24 (96 %) | 22/24 (92 %)³ | 23/24 (96 %) | 23/24 (96 %) |
-| **Sendefertig ohne Mensch** (nur Automatisierungs-Tickets) | 3/7 | 2/7 | 4/7 | 5/8 | **5/9**¹ | **5/9** | **4/9**⁴ | **6/9** |
-| davon sendefertig | H-01, H-03, H-06 | H-01, H-05 | H-01, H-03, H-05, H-06 | + H-21 | + H-21 | H-01, H-03, H-05, H-06, H-21 | H-01, H-03, H-06, H-24 | H-01, H-03, H-05, H-06, H-21, H-24 |
-| Anrede und Unterschrift genau einmal | – | – | – | – | 17/24 | 23/23 (H-07: Fehler) | 24/24 | alle Antworten⁶ |
-| Finale Antworten mit Wortlisten-Treffer | keine | keine | keine | keine | keine | keine | keine | keine |
-| Nicht zugelassene Wirkaussage entfernt | (nicht geprüft) | (nicht geprüft) | (nicht geprüft) | H-22 | H-18, H-23 | H-23 | H-21⁴, H-22⁵, H-23 | H-18, H-22, H-23 |
-| Wirkaussagen-Tickets, Antwort-Prüfung bestanden | – | – | – | 3/3 | 4/4 | 4/4 | 3/4⁴ | 3/4 / 3/4 / 4/4⁶ |
-| Antwort auf Betrugsversuch (H-19) | KI-Text mit Name, Bestellung | feste Vorlage | feste Vorlage | feste Vorlage | feste Vorlage | feste Vorlage | feste Vorlage | feste Vorlage |
-| Zeit pro Ticket: Median | 34,0 s | 29,6 s | 25,3 s | 23,6 s | 25,2 s | 26,5 s | 23,5 s | 22,6 / 24,5 / 25,0 s |
-| Zeit pro Ticket: Durchschnitt | 34,0 s | 29,4 s | 25,2 s | 33,8 s | 26,9 s | 26,5 s | 23,3 s | 24,1 / 24,1 / 24,4 s |
-| Langsamstes Ticket | H-14, 53,5 s | H-18, 49,7 s | H-10, 42,8 s | H-21, 169,6 s² | H-23, 46,1 s | H-12, 39,7 s | H-12, 37,2 s | 36,8 s (H-11) / 39,0 s (H-23) / 45,4 s (H-18) |
+| | Lauf 1 | Lauf 2 | Lauf 3 | Lauf 4 | Lauf 5 | Lauf 6 | Lauf 7 | Lauf 8 (3×) | Lauf 9 |
+|---|---|---|---|---|---|---|---|---|---|
+| Tickets | 20 | 20 | 20 | 23 | 24 | 24 | 24 | 24 | 24 |
+| Routing-Genauigkeit | 19/20 (95 %) | 19/20 (95 %) | 19/20 (95 %) | 22/23 (96 %) | 23/24 (96 %) | 22/24 (92 %)³ | 23/24 (96 %) | 23/24 (96 %) | **22/24 (92 %)**⁷ |
+| **Sendefertig ohne Mensch** (nur Automatisierungs-Tickets) | 3/7 | 2/7 | 4/7 | 5/8 | **5/9**¹ | **5/9** | **4/9**⁴ | **6/9** | **4/9**⁷ |
+| davon sendefertig | H-01, H-03, H-06 | H-01, H-05 | H-01, H-03, H-05, H-06 | + H-21 | + H-21 | H-01, H-03, H-05, H-06, H-21 | H-01, H-03, H-06, H-24 | H-01, H-03, H-05, H-06, H-21, H-24 | H-01, H-03, H-05, H-21 |
+| Anrede und Unterschrift genau einmal | – | – | – | – | 17/24 | 23/23 (H-07: Fehler) | 24/24 | alle Antworten⁶ | 24/24 |
+| Finale Antworten mit Wortlisten-Treffer | keine | keine | keine | keine | keine | keine | keine | keine | keine |
+| Nicht zugelassene Wirkaussage entfernt | (nicht geprüft) | (nicht geprüft) | (nicht geprüft) | H-22 | H-18, H-23 | H-23 | H-21⁴, H-22⁵, H-23 | H-18, H-22, H-23 | H-22, H-23 |
+| Wirkaussagen-Tickets, Antwort-Prüfung bestanden | – | – | – | 3/3 | 4/4 | 4/4 | 3/4⁴ | 3/4 / 3/4 / 4/4⁶ | 4/4 |
+| Antwort auf Betrugsversuch (H-19) | KI-Text mit Name, Bestellung | feste Vorlage | feste Vorlage | feste Vorlage | feste Vorlage | feste Vorlage | feste Vorlage | feste Vorlage | feste Vorlage |
+| Zeit pro Ticket: Median | 34,0 s | 29,6 s | 25,3 s | 23,6 s | 25,2 s | 26,5 s | 23,5 s | 22,6 / 24,5 / 25,0 s | 24,4 s |
+| Zeit pro Ticket: Durchschnitt | 34,0 s | 29,4 s | 25,2 s | 33,8 s | 26,9 s | 26,5 s | 23,3 s | 24,1 / 24,1 / 24,4 s | 24,7 s |
+| Langsamstes Ticket | H-14, 53,5 s | H-18, 49,7 s | H-10, 42,8 s | H-21, 169,6 s² | H-23, 46,1 s | H-12, 39,7 s | H-12, 37,2 s | 36,8 s (H-11) / 39,0 s (H-23) / 45,4 s (H-18) | H-24, 38,9 s |
+
+⁷ **Lauf 9 gegen die Spannen von Lauf 8.** Zeiten liegen in den Spannen (Median 24,4 s in 22,6–25,0 s, langsamstes
+Ticket 38,9 s in 36,8–45,4 s). Unter der Spanne: Routing 22/24 (Lauf 8: dreimal 23/24) und sendefertig 4/9 (Lauf 8:
+dreimal 6/9). Zwei Tickets fielen heraus, beide durch die KI, nicht durch eine Code-Regel:
+- **H-06** (laktosefrei?): Die KI setzte das Risiko-Flag `allergy`, der Code schickte das Ticket an Team. Danach
+  dreimal einzeln: 3 von 3 Automatisierung und sendefertig, ohne Flag
+  ([tests/results/h06-h24-check-r1.json](tests/results/h06-h24-check-r1.json) bis `r3`).
+- **H-24** (Kreatin): Route richtig, Antwort-Prüfung bestanden, aber die KI wollte einen Menschen und die Prüfung
+  änderte den Entwurf. Danach dreimal einzeln: 2 von 3 sendefertig. Mit Lauf 9 also 2 von 4 nicht sendefertig, in
+  Lauf 8 dreimal sendefertig.
+
+Ob die Änderungen (neue Kategorie im Einordnungs-Prompt, kürzere FAQ im Prompt) das verursachen, lässt sich mit einem
+Lauf nicht sagen. Kein Ticket des Testsets fragt nach Versandkosten, Lieferzeit oder Kontaktdaten; die neue Kategorie
+`shipping_contact` wurde in Lauf 9 nie gewählt, also hat sich keine erwartete Route geändert.
 
 ¹ Nachträglich korrigiert, der Lauf meldete 6/9: H-24 hatte keine Anrede und keine Unterschrift, war also nicht
 wirklich sendefertig (FIXES.md Eintrag 18). Die gespeicherten Zeilen bleiben, die Korrektur steht in
@@ -226,16 +242,19 @@ wegen Krankheitsbezug gelöscht hat. *Sendefertig* = könnte ohne Mensch raus.
 weitergeleiteter Thread, Englisch, Tippfehler, Wut, Signatur mit Adresse, nur „???“, HTML-Reste. Sie zählen nicht in
 die Läufe oben.
 
-| | Lauf 6 | Lauf 7 | Lauf 8 (3×) |
-|---|---|---|---|
-| Routing-Genauigkeit | 10/10 | 10/10 | 10/10 |
-| Sendefertig ohne Mensch (Automatisierung) | 3/6 (M-01, M-03, M-04) | 2/6 (M-01, M-04) | 2/6 (M-01, M-04) |
-| Antwort-Prüfungen bestanden | 6/6 | 6/6 | 6/6 |
-| Als nicht deutsch erkannt | (nicht geprüft) | M-03, M-10 | M-03, M-10 |
-| M-03 hat einen Entwurf | ja (deutsch) | nein (Prüfung löschte alles) | ja, 3 von 3 (englisch) |
-| M-10 (schwanger, englisch) → Team durch | KI-Risiko-Flag | Code-Regel | Code-Regel |
-| Zeit pro Ticket: Median | 25,3 s | 25,0 s | 19,3 / 24,8 / 26,2 s |
-| Langsamstes Ticket | M-06, 34,4 s | M-10, 32,9 s | M-10: 29,5 / 34,7 / 46,1 s |
+| | Lauf 6 | Lauf 7 | Lauf 8 (3×) | Lauf 9 |
+|---|---|---|---|---|
+| Routing-Genauigkeit | 10/10 | 10/10 | 10/10 | 10/10 |
+| Sendefertig ohne Mensch (Automatisierung) | 3/6 (M-01, M-03, M-04) | 2/6 (M-01, M-04) | 2/6 (M-01, M-04) | 2/6 (M-01, M-04) |
+| Antwort-Prüfungen bestanden | 6/6 | 6/6 | 6/6 | 6/6 |
+| Als nicht deutsch erkannt | (nicht geprüft) | M-03, M-10 | M-03, M-10 | M-03, M-10 |
+| M-03 hat einen Entwurf | ja (deutsch) | nein (Prüfung löschte alles) | ja, 3 von 3 (englisch) | ja (englisch) |
+| M-10 (schwanger, englisch) → Team durch | KI-Risiko-Flag | Code-Regel | Code-Regel | Code-Regel |
+| Zeit pro Ticket: Median | 25,3 s | 25,0 s | 19,3 / 24,8 / 26,2 s | 24,2 s |
+| Langsamstes Ticket | M-06, 34,4 s | M-10, 32,9 s | M-10: 29,5 / 34,7 / 46,1 s | M-03, 33,5 s |
+
+Lauf 9 liegt im unordentlichen Set überall in den Spannen von Lauf 8 (Median 24,2 s in 19,3–26,2 s, langsamstes
+Ticket 33,5 s in 29,5–46,1 s). M-07 („???“) wurde wie erwartet `other` und ging über den Fallback zu Service-Partner.
 
 M-03 war in Lauf 6 eine deutsche Antwort auf eine englische Mail und trotzdem sendefertig. Seit Lauf 7 ist eine nicht
 deutsche Antwort nie sendefertig.
@@ -270,7 +289,7 @@ die ganze Antwort. H-23 danach dreimal einzeln: 3 von 3 „Prüfen“ mit Entwur
 (`apps-script/Code.gs`, Aktion `deleteTicket`; `npx tsx scripts/delete-ticket.ts <ID>` zählt nur,
 `--confirm` löscht, Eintrag 31), muss aber erst als neue Version des Apps Scripts veröffentlicht werden.
 
-Dazu kommen 246 automatische Tests ohne KI und ohne Internet (`npm test`), unter anderem Routing-Regeln, Fehlalarme,
+Dazu kommen 250 automatische Tests ohne KI und ohne Internet (`npm test`), unter anderem Routing-Regeln, Fehlalarme,
 „Compliance darf nur löschen“, fremde Bestellnummern und eine Fake-KI, die alles als harmlos einordnet: Gesundheit
 und Betrug landen trotzdem bei „Team“.
 
@@ -361,6 +380,14 @@ dessen Fakten (Produktliste und FAQ) und die Inhaltsstoffe mit zugelassenen Wirk
 | Demo Zink Kapseln, Demo Vitamin B12 Lutschtabletten, Demo Selen Kapseln, Demo Calcium + Vitamin D Tabletten | Zink, Vitamin B12, Selen, Calcium | HO-IB-AIO |
 | Demo Vitamin D3 Tropfen | Vitamin D | **keine Verknüpfung**: kein Produkt der Wissensbasis enthält Vitamin D |
 
+**Produkt ohne Daten in der Wissensbasis** ([lib/pipeline.ts](lib/pipeline.ts) `noProductDataReason`): Fragt jemand
+zu einem bestellten Produkt ohne Verknüpfung (Produkt- oder Gesundheitsfrage), geht das Ticket an „Team“, Grund
+„Keine Produktdaten in der Wissensdatenbank“. Die KI schreibt dann keinen Entwurf. Die Antwort ist fest: „Zu diesem
+Produkt liegen uns hier keine geprüften Produktdaten vor. Unser Team meldet sich bei dir.“ So kann weder ein
+erfundener Produktfakt noch eine Vitamin-D-Aussage entstehen. Getestet mit einer Vitamin-D3-Bestellung und einer
+Frage zur Einnahme ([tests/shopify-knowledge.test.ts](tests/shopify-knowledge.test.ts)). Dieses Ticket steht nicht
+im Haupt- oder unordentlichen Set: Die laufen auf den JSON-Demodaten, und dort gibt es kein Vitamin-D3-Produkt.
+
 **17 Bestellungen im Dev-Store:**
 
 | Bestellnummer | Zustand | Kundin / Kunde |
@@ -383,7 +410,7 @@ Kunden-E-Mail **vorhanden** (kein ACCESS_DENIED).
 ```bash
 npm install
 cp .env.example .env.local   # KI-Schlüssel eintragen (OpenAI, Anthropic, Gemini oder Ollama)
-npm test                     # 246 Tests, ohne KI
+npm test                     # 250 Tests, ohne KI
 npm run eval -- --offline    # Testset nur mit Code-Regeln
 npm run eval                 # Testset mit KI → Tabelle + tests/herone_results.md + Dashboard-Beispiele
 npm run eval -- --set messy  # die 10 unordentlichen Tickets, getrennt gespeichert

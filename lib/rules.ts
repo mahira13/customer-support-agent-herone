@@ -54,13 +54,31 @@ export function loadSupportFaqFile(): string {
 /** Lines that hold only an HTML comment ("<!-- genutzt von: … -->"): for the tab, not for the AI. */
 export const COMMENT_LINE = /^\s*<!--.*-->\s*$/;
 
+const LABEL_LINE = /^\s*<!--\s*genutzt von:\s*(.*?)\s*-->\s*$/i;
+
 /**
- * Support knowledge for the draft prompt (rules/<brand>/support-faq.md). In production: the team's helpdesk macros.
- * Comment lines are removed, so the prompt is the same text as before the labels were added.
+ * The FAQ as the bot gets it: the intro plus only the sections whose "genutzt von" line contains "Bot"
+ * (labels derived from the routing, scripts/faq-labels.ts). Sections without a label line (maorika) stay.
+ * Comment lines are removed. Pure, so tests can check it on any text.
  */
-export function loadSupportFaq(): string {
-  return loadSupportFaqFile()
+export function botFaq(md: string): string {
+  const blocks = md.split(/\n(?=## )/);
+  return blocks
+    .filter((block, i) => {
+      if (i === 0 && !block.startsWith("## ")) return true; // title and intro
+      const label = block.split("\n").map((l) => l.match(LABEL_LINE)).find(Boolean);
+      return !label || label[1].split(",").map((x) => x.trim()).includes("Bot");
+    })
+    .join("\n")
     .split("\n")
     .filter((l) => !COMMENT_LINE.test(l))
     .join("\n");
+}
+
+/**
+ * Support knowledge for the draft and review prompts (rules/<brand>/support-faq.md): only the sections labeled "Bot".
+ * In production: the team's helpdesk macros.
+ */
+export function loadSupportFaq(): string {
+  return botFaq(loadSupportFaqFile());
 }
