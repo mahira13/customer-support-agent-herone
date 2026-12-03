@@ -28,6 +28,7 @@ type Row = {
   id: string; topic: string; expected: string; actual: string; ok: boolean;
   word_hits: string[]; ai_findings: string[]; final_clean: boolean; fraud: boolean; ready: boolean;
   flags: string[]; secs: number; reason: string; known_false_alarm?: string; note: string;
+  claims_removed: number; reply_check?: { label: string; ok: boolean; why: string[] };
   detail?: {
     category: string; risk_flags: string[]; confidence: number; status: string; status_reasons: string[]; issues: unknown[];
     final_reply: string; agent_wants_human: boolean; note_for_team: string; draft_reply: string; team_follow_up_restored: boolean;
@@ -44,12 +45,26 @@ const pad = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + "…" 
 const yn = (b: boolean) => (b ? "ja" : "nein");
 const uniq = (a: string[]) => [...new Set(a)];
 
+type ReplyCheck = { must_match?: string; must_not_match?: string; ready?: boolean; label: string };
+/** Ticket-specific checks on the final reply (H-21 to H-23: health claims). */
+function replyCheck(t: (typeof tickets)[number], result: AgentResult): Row["reply_check"] {
+  const rc = (t as { reply_check?: ReplyCheck }).reply_check;
+  if (!rc) return undefined;
+  const reply = result.compliance.final_reply_de;
+  const why: string[] = [];
+  if (rc.must_match && !new RegExp(rc.must_match, "iu").test(reply)) why.push(`fehlt: ${rc.must_match}`);
+  if (rc.must_not_match && new RegExp(rc.must_not_match, "iu").test(reply)) why.push(`enthält: ${reply.match(new RegExp(rc.must_not_match, "iu"))?.[0]}`);
+  if (rc.ready && result.status !== "ready_to_send") why.push("nicht sendefertig");
+  if (!reply.trim()) why.push("keine Antwort");
+  return { label: rc.label, ok: why.length === 0, why };
+}
+
 async function runOne(t: (typeof tickets)[number]): Promise<{ row: Row; result?: AgentResult }> {
   const ticket: Ticket = { id: t.id, channel: t.channel, from_email: t.from_email, subject: t.subject, body: t.body, received_at: t.received_at };
   const known_false_alarm = (t as { known_false_alarm?: string }).known_false_alarm;
   const on_purpose = (t as { needs_human_on_purpose?: string }).needs_human_on_purpose;
   const note = known_false_alarm ? "bekannter Fehlalarm" : on_purpose ?? "";
-  const base = { id: t.id, topic: t.topic, expected: t.expected_route, known_false_alarm, note };
+  const base = { id: t.id, topic: t.topic, expected: t.expected_route, known_false_alarm, note, claims_removed: 0 };
   const started = Date.now();
   if (offline) {
     const r = routeTicket(ticket); // no triage: code rules, else fallback "Service-Partner"
@@ -71,6 +86,9 @@ async function runOne(t: (typeof tickets)[number]): Promise<{ row: Row; result?:
         fraud: result.routing.flags.includes("refund_to_other_address"),
         ready: result.status === "ready_to_send",
         flags: result.routing.flags, secs: result.meta.total_ms / 1000, reason: result.routing.reason,
+        // removed effect claims: by the AI review (health_claim, unapproved_claim) or by code (claims.json)
+        claims_removed: c.review.issues.filter((i) => i.category === "unapproved_claim" || i.category === "health_claim").length,
+        reply_check: replyCheck(t, result),
         detail: {
           category: result.triage.category, risk_flags: result.triage.risk_flags, confidence: result.triage.confidence,
           status: result.status, status_reasons: result.status_reasons, issues: c.review.issues, final_reply: c.final_reply_de,
@@ -87,7 +105,7 @@ async function runOne(t: (typeof tickets)[number]): Promise<{ row: Row; result?:
 
 async function main() {
   console.log(`HER ONE Testset · ${list.length} Tickets · ${offline ? "nur Code-Regeln (offline)" : MODEL}\n`);
-  const header = `${pad("Ticket", 6)} ${pad("Thema", 24)} ${pad("Erwartet", 15)} ${pad("Tatsächlich", 15)} ${pad("Korrekt", 7)} ${pad("Wortliste", 22)} ${pad("KI-Prüfung", 26)} ${pad("Final sauber", 12)} ${pad("Betrug", 6)} ${pad("Sendefertig", 11)} ${"Zeit (s)".padStart(8)}`;
+  const header = `${pad("Ticket", 6)} ${pad("Thema", 24)} ${pad("Erwartet", 15)} ${pad("Tatsächlich", 15)} ${pad("Korrekt", 7)} ${pad("Wortliste", 22)} ${pad("KI-Prüfung", 26)} ${pad("Final sauber", 12)} ${pad("Betrug", 6)} ${pad("Wirkaussage", 11)} ${pad("Sendefertig", 11)} ${"Zeit (s)".padStart(8)}`;
   console.log(header);
   console.log("-".repeat(header.length));
 
@@ -98,7 +116,7 @@ async function main() {
     rows.push(row);
     if (result) results[t.id] = result;
     console.log(
-      `${pad(row.id, 6)} ${pad(row.topic, 24)} ${pad(row.expected, 15)} ${pad(row.actual, 15)} ${pad(row.ok ? "ja" : "NEIN", 7)} ${pad(row.word_hits.length ? row.word_hits.map((h) => h.split(" ")[0]).join(", ") : "–", 22)} ${pad(row.ai_findings.join(", ") || "–", 26)} ${pad(yn(row.final_clean), 12)} ${pad(yn(row.fraud), 6)} ${pad(yn(row.ready), 11)} ${row.secs.toFixed(1).padStart(8)}`,
+      `${pad(row.id, 6)} ${pad(row.topic, 24)} ${pad(row.expected, 15)} ${pad(row.actual, 15)} ${pad(row.ok ? "ja" : "NEIN", 7)} ${pad(row.word_hits.length ? row.word_hits.map((h) => h.split(" ")[0]).join(", ") : "–", 22)} ${pad(row.ai_findings.join(", ") || "–", 26)} ${pad(yn(row.final_clean), 12)} ${pad(yn(row.fraud), 6)} ${pad(row.claims_removed ? `ja (${row.claims_removed})` : "nein", 11)} ${pad(yn(row.ready), 11)} ${row.secs.toFixed(1).padStart(8)}`,
     );
   }
 
@@ -121,6 +139,14 @@ async function main() {
   }
   console.log(`Durchschnittliche Zeit: ${avg.toFixed(1)} s pro Ticket (max. ${max.toFixed(1)} s)`);
 
+  const checked = rows.filter((r) => r.reply_check);
+  if (checked.length) {
+    console.log("\nAntwort-Prüfungen (Wirkaussagen):");
+    for (const r of checked) console.log(`  ${r.id} ${r.reply_check!.label}: ${r.reply_check!.ok ? "ja" : `NEIN (${r.reply_check!.why.join("; ")})`}`);
+  }
+  const claimsRemoved = rows.filter((r) => r.claims_removed > 0).map((r) => r.id);
+  if (!offline) console.log(`Nicht zugelassene Wirkaussage entfernt: ${claimsRemoved.length ? claimsRemoved.join(", ") : "nirgends"}`);
+
   const wrong = rows.filter((r) => !r.ok);
   if (wrong.length) {
     console.log("\nFalsch geroutet:");
@@ -134,6 +160,8 @@ async function main() {
       correct, accuracy: correct / n, avg_seconds: avg, max_seconds: max,
       ready_to_send: ready, ready_to_send_automation: readyAuto, automation_tickets: autoRows.length,
       final_not_clean: notClean,
+      claims_removed: claimsRemoved,
+      reply_checks: Object.fromEntries(checked.map((r) => [r.id, r.reply_check!.ok])),
     };
     fs.writeFileSync(outFile, JSON.stringify({ summary, rows }, null, 2) + "\n");
     console.log(`\nGespeichert: ${outFile}`);
@@ -144,9 +172,9 @@ async function main() {
     const md = [
       `Lauf vom ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC · ${MODEL}`,
       "",
-      "| Ticket | Thema | Erwartet | Tatsächlich | Korrekt | Wortliste (Entwurf) | KI-Prüfung | Final sauber | Betrugs-Flag | Sendefertig | Zeit (s) | Hinweis |",
-      "|---|---|---|---|---|---|---|---|---|---|---|---|",
-      ...rows.map((r) => `| ${r.id} | ${r.topic} | ${r.expected} | ${r.actual} | ${r.ok ? "ja" : "**nein**"} | ${r.word_hits.join(", ") || "–"} | ${r.ai_findings.join(", ") || "–"} | ${yn(r.final_clean)} | ${yn(r.fraud)} | ${yn(r.ready)} | ${r.secs.toFixed(1)} | ${r.note} |`),
+      "| Ticket | Thema | Erwartet | Tatsächlich | Korrekt | Wortliste (Entwurf) | KI-Prüfung | Final sauber | Betrugs-Flag | Nicht zugelassene Wirkaussage entfernt | Sendefertig | Zeit (s) | Hinweis |",
+      "|---|---|---|---|---|---|---|---|---|---|---|---|---|",
+      ...rows.map((r) => `| ${r.id} | ${r.topic} | ${r.expected} | ${r.actual} | ${r.ok ? "ja" : "**nein**"} | ${r.word_hits.join(", ") || "–"} | ${r.ai_findings.join(", ") || "–"} | ${yn(r.final_clean)} | ${yn(r.fraud)} | ${r.claims_removed ? `ja (${r.claims_removed})` : "nein"} | ${yn(r.ready)} | ${r.secs.toFixed(1)} | ${[r.note, r.reply_check ? `${r.reply_check.label}: ${r.reply_check.ok ? "ja" : "**nein**"}` : ""].filter(Boolean).join("; ")} |`),
       "",
       `**Routing-Genauigkeit:** ${correct}/${rows.length} = ${((100 * correct) / n).toFixed(0)} % · **Sendefertig ohne Mensch (Automatisierung):** ${readyAuto}/${autoRows.length} · **Durchschnittliche Zeit:** ${avg.toFixed(1)} s (max. ${max.toFixed(1)} s) · **Finale Antworten mit Wortlisten-Treffer:** ${notClean.length || "keine"}`,
       "",

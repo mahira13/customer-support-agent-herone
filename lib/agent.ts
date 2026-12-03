@@ -1,5 +1,6 @@
 // Step 1 (triage) and step 3 (draft reply).
 
+import { claimIngredients, claimsForPrompt } from "./claims";
 import { brand } from "./brand";
 import { callStructured } from "./llm";
 import { loadSupportFaq } from "./rules";
@@ -85,10 +86,19 @@ Harte Regeln:
 - Kündige nie eine eigene Handlung an: kein „ich prüfe“, „ich schaue nach“, „ich melde mich“, „ich leite weiter“,
   „wir haben … notiert“. Du kannst nichts nachschauen und dich nicht später melden. Wenn ein Mensch übernehmen muss,
   schreib nur: „Unser Team meldet sich bei dir.“ (bzw. „bei Ihnen“).
+- Schreib nie „UNBEKANNT“ in die Antwort. Fehlt eine Information, sag, dass das Team sie klärt.
 - Nenne Fakten aus der FAQ ruhig wörtlich (Fristen, Garantie, Rückgabe- und Erstattungsbedingungen). Das ist erlaubt.
 - Schreib nur dann, dass das Team etwas prüft oder sich meldet, wenn agent_wants_human true ist. Bei
   agent_wants_human false beantwortest du die Frage vollständig selbst, ohne solche Sätze.
 - Keine Heilversprechen, keine Wirkung gegen Krankheiten, kein Rat zu Medikamenten.
+${claimIngredients().length ? `- Wirkung eines Inhaltsstoffs nur mit einer ZUGELASSENEN WIRKAUSSAGE unten, wörtlich und als eigener Satz. Nichts
+  dazu erfinden, nichts zuspitzen. Höchstens drei passende Aussagen, ohne Einleitung wie „Zugelassene Aussagen:“.
+  Welches Produkt welchen Inhaltsstoff enthält, steht bei den Aussagen („enthalten in“). Fragt jemand, was ein
+  Inhaltsstoff bringt, und er steht dort beim Produkt: Beantworte die Frage selbst (agent_wants_human false). Fragt jemand, ob ein Produkt eine Krankheit heilt oder gegen Beschwerden hilft
+  (PMS, Akne, Krämpfe): Wiederhole diese Behauptung nicht, schreib nicht „heilt“, „hilft gegen“ oder „lindert“. Schreib,
+  dass Nahrungsergänzungsmittel keine Arzneimittel sind, und verweise auf Ärztin/Arzt. Dazu darf eine passende
+  zugelassene Aussage stehen.
+` : ""}
 - Bei Krankheit, Medikamenten, Schwangerschaft oder Kindern: auf Ärztin/Arzt oder Apotheke verweisen.
 ${brand().extraDraftRules}- Versprich kein Geld (Erstattung, Gutschrift, Rabatt). Schreib stattdessen, dass sich das Team meldet.
 - Unterschrift: "${brand().signature}".
@@ -103,7 +113,12 @@ agent_wants_human – entscheide nach diesen Regeln:
 - Sonst false. Beispiel: Eine normale Frage zum Bestellstatus, und Bestellung, Status und Sendungsnummer
   stehen im KONTEXT → false.
 
-FAQ (Beispiel-Richtlinien des Teams):
+${claimIngredients().length ? `ZUGELASSENE WIRKAUSSAGEN (EU-Verordnung 432/2012, Quelle her.one):
+<<<CLAIMS>>>
+${claimsForPrompt()}
+<<<ENDE_CLAIMS>>>
+
+` : ""}FAQ (Beispiel-Richtlinien des Teams):
 <<<FAQ>>>
 ${loadSupportFaq()}
 <<<ENDE_FAQ>>>`,

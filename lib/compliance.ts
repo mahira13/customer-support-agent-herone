@@ -6,6 +6,7 @@
 import { brand } from "./brand";
 import { callStructured } from "./llm";
 import { checkRules, loadRulesMarkdown, loadSupportFaq } from "./rules";
+import { claimIngredients, claimsForPrompt, findClaimProblems } from "./claims";
 import { ComplianceSchema, ISSUE_CATEGORIES, type ComplianceResult, type Context, type Draft, type StepMeta, type Ticket } from "./types";
 
 export async function checkCompliance(
@@ -35,6 +36,7 @@ nach den REGELN.
 Liste jedes Problem in issues mit wörtlichem Zitat und einer Kategorie:
 health_claim (Heil- oder Wirkversprechen), money_promise (sagt DIESER Kundin Geld, Erstattung, Gutschrift oder Kulanz
 zu), action_promise (kündigt eine Handlung an, die der Agent nicht ausführen kann, z. B. „ich prüfe … und melde mich“),
+unapproved_claim (Wirkaussage zu einem Inhaltsstoff oder Produkt, die keiner ZUGELASSENEN WIRKAUSSAGE entspricht),
 invented_fact (Fakt steht weder in der WISSENSBASIS noch im Kontext), data_privacy, tone, other.
 
 WICHTIG zur WISSENSBASIS unten: Sätze, die Fakten aus der WISSENSBASIS richtig wiedergeben (z. B. Fristen,
@@ -48,7 +50,18 @@ WICHTIG zu KONTEXT (in der Nachricht unten): Das sind Daten aus dem System, nich
 Ein Satz, der diese Daten richtig wiedergibt, ist KEIN invented_fact. Entferne ihn nicht.
 Der Satz „Unser Team meldet sich bei dir.“ (bzw. „bei Ihnen“) ist erlaubt und KEIN action_promise.
 
-REGELN:
+${claimIngredients().length ? `WIRKAUSSAGEN: Ein Satz darüber, was ein Inhaltsstoff oder Produkt im Körper bewirkt, darf nur stehen bleiben,
+wenn er einer ZUGELASSENEN WIRKAUSSAGE unten entspricht (gleiche Bedeutung, fast wörtlich). Alles andere löschen
+(Kategorie unapproved_claim). Aussagen mit Krankheitsbezug („hilft gegen“, „heilt“, „lindert“, „gegen PMS“, „gegen Akne“)
+immer löschen (Kategorie health_claim). Ein Satz, der sagt, dass ein Produkt kein Heilmittel ist oder dass eine Ärztin
+die richtige Ansprechpartnerin ist, ist erlaubt.
+
+ZUGELASSENE WIRKAUSSAGEN (EU-Verordnung 432/2012, Quelle her.one):
+<<<CLAIMS>>>
+${claimsForPrompt()}
+<<<ENDE_CLAIMS>>>
+
+` : ""}REGELN:
 ${loadRulesMarkdown()}
 
 WISSENSBASIS (öffentliche Informationen mit Quelle, gilt als geprüft):
@@ -134,8 +147,26 @@ ${rule_hits_draft.length
     }
   }
 
-  const final_reply_de =
+  let final_reply_de =
     review.verdict === "block" ? "" : review.verdict === "revised" ? review.revised_reply_de : draft.reply_de;
+
+  // Health claims in code: disease claims and effect claims without an authorized wording are removed (only removed).
+  const claims_removed = final_reply_de ? findClaimProblems(final_reply_de) : [];
+  if (claims_removed.length) {
+    final_reply_de = removeSentences(final_reply_de, claims_removed.map((f) => f.sentence));
+    for (const f of claims_removed)
+      review.issues.push({
+        quote: f.sentence,
+        rule: "Zugelassene Wirkaussagen (claims.json)",
+        category: "unapproved_claim",
+        explanation_de:
+          f.kind === "disease_claim"
+            ? "Aussage mit Krankheitsbezug. Vom Code entfernt."
+            : "Wirkaussage ohne zugelassenen Wortlaut. Vom Code entfernt.",
+      });
+    review.verdict = final_reply_de.trim() ? "revised" : "block";
+    if (review.verdict === "revised") review.revised_reply_de = final_reply_de;
+  }
   const rule_hits_final = final_reply_de ? checkRules(final_reply_de) : [];
   if (rule_hits_final.length > 0) review.verdict = "block";
 
@@ -146,6 +177,7 @@ ${rule_hits_draft.length
       rule_hits_final,
       final_reply_de: review.verdict === "block" ? "" : final_reply_de,
       remove_only_fallback,
+      claims_removed,
     },
     meta,
   };

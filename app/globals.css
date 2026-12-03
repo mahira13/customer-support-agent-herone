@@ -140,3 +140,13 @@ td.wrong { background: var(--team-soft); }
 .spinner { width: 14px; height: 14px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; display: inline-block; animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .run-cards .card + .card { margin-top: 0; }
+
+/* Vermeidbare Tickets */
+.avoid .group-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+.avoid table td { vertical-align: top; padding: 8px 10px 8px 0; }
+.nowrap { white-space: nowrap; }
+.avoid .big { font-size: 22px; font-weight: 650; letter-spacing: -.01em; }
+.avoid table { width: 100%; table-layout: fixed; }
+.avoid td:nth-child(1) { width: 56px; }
+.avoid td:nth-child(2) { width: 30%; }
+.avoid td:nth-child(3) { width: 250px; }

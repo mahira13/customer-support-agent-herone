@@ -175,3 +175,51 @@ H-07 (fact not public, on purpose). So every Automatisierung ticket that can go 
 review removed "Unser Team meldet sich bei dir und prüft die Möglichkeit, die nächste Abbuchung zu stoppen" (an
 announced action) and code put back only the fixed sentence. Routing 19/20 as before, no final reply with a
 word-list hit, 25.2 s average (max. 42.8 s).
+
+## 11. Effect claims were only checked against a word list
+
+**Problem:** A reply could say anything about what an ingredient does, as long as it hit no word on the list.
+"Vitamin C macht deine Haut strahlend", "LIQUID KOLLAGEN strafft deine Haut" or "Vitamin C trägt zur Haut bei" all
+passed. For food supplements only the authorized wordings of the EU Register (Regulation 432/2012) are allowed, and
+disease claims ("hilft gegen PMS", "heilt Akne") never are.
+
+**Cause:** The word list only knows disease words. Whether an effect statement is authorized was not checked at all,
+neither in code nor by the AI review. The agent also did not know which product contains which ingredient.
+
+**Fix:**
+- `data/herone/claims.json`: 128 authorized wordings for 18 ingredients of HER ONE products, each with its source.
+  Source is the list "Gesundheitsaussagen nach EU-Richtlinien" on her.one (e.g. her.one/pages/inner-beauty-vorteile),
+  split into single statements with unchanged content; the Magnesium wordings checked against Regulation 432/2012.
+  Which product contains what comes from the her.one ingredient lists and nutrition tables. Left out: zinc and
+  "Energiestoffwechsel" (on her.one, not confirmed in the EU wording). Kollagen and Hyaluronsäure have no authorized
+  wording in the sources, so any effect statement about them is removed. NO DRAMA added to the product list (price
+  and availability UNBEKANNT).
+- `lib/claims.ts` (code, not prompt): a sentence that names an ingredient or product, uses an effect verb and names a
+  body function or complaint may only stay if it contains one authorized wording completely and adds no other content
+  word. Disease claims (word list, category `health_claim`) are always removed. `checkCompliance()` deletes these
+  sentences after the AI review (remove-only, as before) and marks them with the new category `unapproved_claim`
+  ("nicht zugelassene Wirkaussage"). If nothing is left, the ticket is blocked.
+- Draft and review prompts get the authorized wordings, with "enthalten in" per ingredient. The draft quotes at most
+  three, word for word. Asked whether something heals or helps against a complaint, it does not repeat the claim and
+  points to a doctor.
+- 3 new test tickets: H-21 (Vitamin C, authorized claim, ready to send), H-22 (No Drama and PMS cramps, Team, no
+  "gegen PMS"), H-23 (a friend says the powder heals acne, no healing promise). Each has a `reply_check` that the
+  runner checks on the final reply. Tests: `tests/claims.test.ts`.
+- Limit: the check compares words, not meaning. It is strict on purpose: a correct claim in free wording is removed.
+  It also only sees sentences that name an ingredient or a product.
+
+## 12. "UNBEKANNT" appeared in a customer reply (trial run before run 4, H-23)
+
+**Problem:** A draft wrote "… stehen Zutaten, Eignung in Schwangerschaft/Stillzeit und Wechselwirkungen als
+UNBEKANNT".
+
+**Cause:** The knowledge base marks unknown facts with UNBEKANNT (on purpose, entry from the start). The draft prompt
+never said that this marker is internal.
+
+**Fix:** The draft prompt now says: never write "UNBEKANNT", say that the team will clarify it instead.
+
+**Result (run 4, `tests/results/run4.json`, 23 tickets):** routing 22/23 (only H-04), ready to send 5/8
+Automatisierung tickets (H-21 new). All three claim tickets pass their reply check: H-21 is ready to send with only
+authorized wordings, H-22 has no "gegen PMS" (a sentence with "lindert" was removed), H-23 confirms no healing promise.
+No final reply with a word-list hit. Still open: in H-22 the removed sentence also held the referral to a doctor,
+because the word list does not see that "ob es lindert, kann nur eine Ärztin beurteilen" is not a claim.

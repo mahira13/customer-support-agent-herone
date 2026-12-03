@@ -117,7 +117,18 @@ export type Draft = z.infer<typeof DraftSchema>;
 export type RuleHit = { rule_id: string; reason: string; match: string; category?: "health_claim" | "action_promise" };
 
 /** Categories of AI review findings (for the test results). */
-export const ISSUE_CATEGORIES = ["health_claim", "money_promise", "action_promise", "invented_fact", "data_privacy", "tone", "other"] as const;
+export const ISSUE_CATEGORIES = ["health_claim", "unapproved_claim", "money_promise", "action_promise", "invented_fact", "data_privacy", "tone", "other"] as const;
+/** German labels for the dashboard and the results. */
+export const ISSUE_LABELS: Record<(typeof ISSUE_CATEGORIES)[number], string> = {
+  health_claim: "Heilversprechen",
+  unapproved_claim: "nicht zugelassene Wirkaussage",
+  money_promise: "Geldzusage",
+  action_promise: "angekündigte Handlung",
+  invented_fact: "erfundener Fakt",
+  data_privacy: "Datenschutz",
+  tone: "Ton",
+  other: "Sonstiges",
+};
 
 export const ComplianceSchema = z.object({
   verdict: z.enum(["pass", "revised", "block"]),
@@ -142,6 +153,8 @@ export type ComplianceResult = {
   remove_only_fallback?: boolean;
   /** Code put "Unser Team meldet sich bei dir." back after the review removed it (only on tickets for a human). */
   team_follow_up_restored?: boolean;
+  /** Sentences code removed because they were disease claims or effect claims without an authorized wording. */
+  claims_removed?: { sentence: string; kind: "disease_claim" | "unapproved_claim"; ingredients: string[] }[];
 };
 
 // ---------- Final result ----------

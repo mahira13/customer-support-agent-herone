@@ -1,0 +1,385 @@
+{
+  "_info": "Zugelassene Wirkaussagen (EU-Verordnung 432/2012) für Inhaltsstoffe der HER ONE Produkte. Quelle: nur öffentliche her.one-Seiten und das EU-Register. Die Sammelsätze von her.one sind in Einzelaussagen geteilt, der Inhalt ist unverändert. Was sich nicht bestätigen ließ, fehlt. Stand 03.12.2026. Inoffizielle Fallstudie.",
+  "product_sources": {
+    "HO-IB-AIO": "her.one/pages/inner-beauty-vorteile (Liste der Inhaltsstoffe)",
+    "HO-NO-DRAMA": "her.one/de-at/pages/nahrwerttabelle-no-drama-html (Nährwerttabelle)",
+    "HO-LIQ-KOL": "her.one/products/liquid-kollagen (Zutaten, Nährwerttabelle)",
+    "HO-MAG-KOMP": "her.one/products/magnesium-komplex",
+    "HO-KREA-120": "her.one (Startseite und Produktliste: körperliche Leistung²⁰)"
+  },
+  "ingredients": [
+    {
+      "ingredient": "Vitamin C",
+      "aliases": [
+        "Ascorbinsäure"
+      ],
+      "products": [
+        "HO-IB-AIO",
+        "HO-LIQ-KOL"
+      ],
+      "source": "https://her.one/pages/inner-beauty-vorteile (Abschnitt „Gesundheitsaussagen nach EU-Richtlinien“, gleiche Liste auf her.one/pages/no-drama)",
+      "claims": [
+        "Vitamin C trägt zu einer normalen Kollagenbildung für eine normale Funktion der Haut bei.",
+        "Vitamin C trägt zu einer normalen Kollagenbildung für eine normale Funktion der Knochen bei.",
+        "Vitamin C trägt zu einer normalen Kollagenbildung für eine normale Funktion der Knorpel bei.",
+        "Vitamin C trägt zu einer normalen Kollagenbildung für eine normale Funktion des Zahnfleisches bei.",
+        "Vitamin C trägt zu einer normalen Kollagenbildung für eine normale Funktion der Zähne bei.",
+        "Vitamin C trägt zu einem normalen Energiestoffwechsel bei.",
+        "Vitamin C trägt zu einer normalen Funktion des Nervensystems bei.",
+        "Vitamin C trägt zu einer normalen psychischen Funktion bei.",
+        "Vitamin C trägt zu einer normalen Funktion des Immunsystems bei.",
+        "Vitamin C trägt zum Schutz der Zellen vor oxidativem Stress bei.",
+        "Vitamin C trägt zur Verringerung von Müdigkeit und Ermüdung bei.",
+        "Vitamin C trägt zur Regeneration der reduzierten Form von Vitamin E bei.",
+        "Vitamin C trägt zur Erhöhung der Eisenaufnahme bei."
+      ]
+    },
+    {
+      "ingredient": "Vitamin B6",
+      "aliases": [
+        "B6"
+      ],
+      "products": [
+        "HO-IB-AIO",
+        "HO-NO-DRAMA"
+      ],
+      "source": "https://her.one/pages/inner-beauty-vorteile (Abschnitt „Gesundheitsaussagen nach EU-Richtlinien“, gleiche Liste auf her.one/pages/no-drama)",
+      "claims": [
+        "Vitamin B6 trägt zu einer normalen Cystein-Synthese bei.",
+        "Vitamin B6 trägt zu einem normalen Energiestoffwechsel bei.",
+        "Vitamin B6 trägt zu einer normalen Funktion des Nervensystems bei.",
+        "Vitamin B6 trägt zu einem normalen Homocystein-Stoffwechsel bei.",
+        "Vitamin B6 trägt zu einem normalen Eiweiß- und Glycogenstoffwechsel bei.",
+        "Vitamin B6 trägt zu einer normalen psychischen Funktion bei.",
+        "Vitamin B6 trägt zu einer normalen Bildung roter Blutkörperchen bei.",
+        "Vitamin B6 trägt zu einer normalen Funktion des Immunsystems bei.",
+        "Vitamin B6 trägt zur Verringerung von Müdigkeit und Ermüdung bei.",
+        "Vitamin B6 trägt zur Regulierung der Hormontätigkeit bei."
+      ]
+    },
+    {
+      "ingredient": "Vitamin B12",
+      "aliases": [
+        "B12"
+      ],
+      "products": [
+        "HO-IB-AIO",
+        "HO-NO-DRAMA"
+      ],
+      "source": "https://her.one/pages/inner-beauty-vorteile (Abschnitt „Gesundheitsaussagen nach EU-Richtlinien“, gleiche Liste auf her.one/pages/no-drama)",
+      "claims": [
+        "Vitamin B12 trägt zu einem normalen Energiestoffwechsel bei.",
+        "Vitamin B12 trägt zu einer normalen Funktion des Nervensystems bei.",
+        "Vitamin B12 trägt zu einem normalen Homocystein-Stoffwechsel bei.",
+        "Vitamin B12 trägt zu einer normalen psychischen Funktion bei.",
+        "Vitamin B12 trägt zu einer normalen Bildung roter Blutkörperchen bei.",
+        "Vitamin B12 trägt zu einer normalen Funktion des Immunsystems bei.",
+        "Vitamin B12 trägt zur Verringerung von Müdigkeit und Ermüdung bei.",
+        "Vitamin B12 hat eine Funktion bei der Zellteilung."
+      ]
+    },
+    {
+      "ingredient": "Riboflavin",
+      "aliases": [
+        "Vitamin B2",
+        "B2"
+      ],
+      "products": [
+        "HO-IB-AIO",
+        "HO-NO-DRAMA"
+      ],
+      "source": "https://her.one/pages/inner-beauty-vorteile (Abschnitt „Gesundheitsaussagen nach EU-Richtlinien“, gleiche Liste auf her.one/pages/no-drama)",
+      "claims": [
+        "Riboflavin trägt zu einem normalen Energiestoffwechsel bei.",
+        "Riboflavin trägt zu einer normalen Funktion des Nervensystems bei.",
+        "Riboflavin trägt zur Erhaltung normaler Schleimhäute bei.",
+        "Riboflavin trägt zur Erhaltung normaler roter Blutkörperchen bei.",
+        "Riboflavin trägt zur Erhaltung normaler Haut bei.",
+        "Riboflavin trägt zur Erhaltung normaler Sehkraft bei.",
+        "Riboflavin trägt zu einem normalen Eisenstoffwechsel bei.",
+        "Riboflavin trägt zum Schutz der Zellen vor oxidativem Stress bei.",
+        "Riboflavin trägt zur Verringerung von Müdigkeit und Ermüdung bei."
+      ]
+    },
+    {
+      "ingredient": "Thiamin",
+      "aliases": [
+        "Vitamin B1",
+        "B1"
+      ],
+      "products": [
+        "HO-IB-AIO",
+        "HO-NO-DRAMA"
+      ],
+      "source": "https://her.one/pages/inner-beauty-vorteile (Abschnitt „Gesundheitsaussagen nach EU-Richtlinien“, gleiche Liste auf her.one/pages/no-drama)",
+      "claims": [
+        "Thiamin trägt zu einem normalen Energiestoffwechsel bei.",
+        "Thiamin trägt zu einer normalen Funktion des Nervensystems bei.",
+        "Thiamin trägt zu einer normalen psychischen Funktion bei.",
+        "Thiamin trägt zu einer normalen Herzfunktion bei."
+      ]
+    },
+    {
+      "ingredient": "Niacin",
+      "aliases": [
+        "Vitamin B3",
+        "B3"
+      ],
+      "products": [
+        "HO-IB-AIO",
+        "HO-NO-DRAMA"
+      ],
+      "source": "https://her.one/pages/inner-beauty-vorteile (Abschnitt „Gesundheitsaussagen nach EU-Richtlinien“, gleiche Liste auf her.one/pages/no-drama)",
+      "claims": [
+        "Niacin trägt zu einem normalen Energiestoffwechsel bei.",
+        "Niacin trägt zu einer normalen Funktion des Nervensystems bei.",
+        "Niacin trägt zu einer normalen psychischen Funktion bei.",
+        "Niacin trägt zur Erhaltung normaler Schleimhäute bei.",
+        "Niacin trägt zur Erhaltung normaler Haut bei.",
+        "Niacin trägt zur Verringerung von Müdigkeit und Ermüdung bei."
+      ]
+    },
+    {
+      "ingredient": "Pantothensäure",
+      "aliases": [
+        "Vitamin B5",
+        "B5"
+      ],
+      "products": [
+        "HO-IB-AIO",
+        "HO-NO-DRAMA"
+      ],
+      "source": "https://her.one/pages/inner-beauty-vorteile (Abschnitt „Gesundheitsaussagen nach EU-Richtlinien“, gleiche Liste auf her.one/pages/no-drama)",
+      "claims": [
+        "Pantothensäure trägt zu einem normalen Energiestoffwechsel bei.",
+        "Pantothensäure trägt zu einer normalen Synthese und zu einem normalen Stoffwechsel von Steroidhormonen und einigen Neurotransmittern bei.",
+        "Pantothensäure trägt zu einer normalen geistigen Leistung bei.",
+        "Pantothensäure trägt zur Verringerung von Müdigkeit und Ermüdung bei."
+      ]
+    },
+    {
+      "ingredient": "Biotin",
+      "aliases": [
+        "Vitamin B7",
+        "B7"
+      ],
+      "products": [
+        "HO-IB-AIO",
+        "HO-LIQ-KOL"
+      ],
+      "source": "https://her.one/pages/inner-beauty-vorteile (Abschnitt „Gesundheitsaussagen nach EU-Richtlinien“, gleiche Liste auf her.one/pages/no-drama)",
+      "claims": [
+        "Biotin trägt zu einem normalen Energiestoffwechsel bei.",
+        "Biotin trägt zu einem normalen Stoffwechsel von Makronährstoffen bei.",
+        "Biotin trägt zu einer normalen Funktion des Nervensystems bei.",
+        "Biotin trägt zu einer normalen psychischen Funktion bei.",
+        "Biotin trägt zur Erhaltung normaler Haare bei.",
+        "Biotin trägt zur Erhaltung normaler Schleimhäute bei.",
+        "Biotin trägt zur Erhaltung normaler Haut bei."
+      ]
+    },
+    {
+      "ingredient": "Vitamin A",
+      "aliases": [],
+      "products": [
+        "HO-IB-AIO"
+      ],
+      "source": "https://her.one/pages/inner-beauty-vorteile (Abschnitt „Gesundheitsaussagen nach EU-Richtlinien“, gleiche Liste auf her.one/pages/no-drama)",
+      "claims": [
+        "Vitamin A trägt zu einem normalen Eisenstoffwechsel bei.",
+        "Vitamin A trägt zur Erhaltung normaler Schleimhäute bei.",
+        "Vitamin A trägt zur Erhaltung normaler Haut bei.",
+        "Vitamin A trägt zur Erhaltung normaler Sehkraft bei.",
+        "Vitamin A trägt zu einer normalen Funktion des Immunsystems bei.",
+        "Vitamin A hat eine Funktion bei der Zellspezialisierung."
+      ]
+    },
+    {
+      "ingredient": "Vitamin E",
+      "aliases": [],
+      "products": [
+        "HO-IB-AIO"
+      ],
+      "source": "https://her.one/pages/inner-beauty-vorteile (Abschnitt „Gesundheitsaussagen nach EU-Richtlinien“, gleiche Liste auf her.one/pages/no-drama)",
+      "claims": [
+        "Vitamin E trägt dazu bei, die Zellen vor oxidativem Stress zu schützen."
+      ]
+    },
+    {
+      "ingredient": "Calcium",
+      "aliases": [
+        "Kalzium"
+      ],
+      "products": [
+        "HO-IB-AIO"
+      ],
+      "source": "https://her.one/pages/inner-beauty-vorteile (Abschnitt „Gesundheitsaussagen nach EU-Richtlinien“, gleiche Liste auf her.one/pages/no-drama)",
+      "claims": [
+        "Calcium trägt zur Erhaltung normaler Knochen bei.",
+        "Calcium trägt zur Erhaltung normaler Zähne bei.",
+        "Calcium trägt zu einer normalen Blutgerinnung bei.",
+        "Calcium trägt zu einer normalen Muskelfunktion bei.",
+        "Calcium trägt zu einer normalen Signalübertragung zwischen den Nervenzellen bei.",
+        "Calcium trägt zu einem normalen Energiestoffwechsel bei.",
+        "Calcium trägt zu einer normalen Funktion von Verdauungsenzymen bei."
+      ]
+    },
+    {
+      "ingredient": "Zink",
+      "aliases": [],
+      "products": [
+        "HO-IB-AIO",
+        "HO-NO-DRAMA"
+      ],
+      "source": "https://her.one/pages/inner-beauty-vorteile (Abschnitt „Gesundheitsaussagen nach EU-Richtlinien“, gleiche Liste auf her.one/pages/no-drama)",
+      "note": "„Energiestoffwechsel“ steht in der her.one-Liste, ließ sich im EU-Wortlaut für Zink nicht bestätigen. Deshalb weggelassen.",
+      "claims": [
+        "Zink trägt zu einem normalen Säure-Basen-Stoffwechsel bei.",
+        "Zink trägt zu einem normalen Kohlenhydrat-Stoffwechsel bei.",
+        "Zink trägt zu einem normalen Stoffwechsel von Makronährstoffen bei.",
+        "Zink trägt zu einem normalen Fettsäurestoffwechsel bei.",
+        "Zink trägt zu einem normalen Vitamin-A-Stoffwechsel bei.",
+        "Zink trägt zu einer normalen Eiweißsynthese bei.",
+        "Zink trägt zu einer normalen kognitiven Funktion bei.",
+        "Zink trägt zu einer normalen DNA-Synthese bei.",
+        "Zink trägt zu einer normalen Fruchtbarkeit und einer normalen Reproduktion bei.",
+        "Zink trägt zu einer normalen Funktion des Immunsystems bei.",
+        "Zink trägt zur Erhaltung normaler Knochen bei.",
+        "Zink trägt zur Erhaltung normaler Haare bei.",
+        "Zink trägt zur Erhaltung normaler Nägel bei.",
+        "Zink trägt zur Erhaltung normaler Haut bei.",
+        "Zink trägt zur Erhaltung eines normalen Testosteronspiegels im Blut bei.",
+        "Zink trägt zur Erhaltung normaler Sehkraft bei.",
+        "Zink trägt zum Schutz der Zellen vor oxidativem Stress bei.",
+        "Zink hat eine Funktion bei der Zellteilung."
+      ]
+    },
+    {
+      "ingredient": "Selen",
+      "aliases": [],
+      "products": [
+        "HO-IB-AIO",
+        "HO-NO-DRAMA"
+      ],
+      "source": "https://her.one/pages/inner-beauty-vorteile (Abschnitt „Gesundheitsaussagen nach EU-Richtlinien“, gleiche Liste auf her.one/pages/no-drama)",
+      "claims": [
+        "Selen trägt zum Schutz der Zellen vor oxidativem Stress bei.",
+        "Selen trägt zu einer normalen Schilddrüsenfunktion bei.",
+        "Selen trägt zu einer normalen Spermabildung bei.",
+        "Selen trägt zu einer normalen Funktion des Immunsystems bei.",
+        "Selen trägt zur Erhaltung normaler Nägel bei.",
+        "Selen trägt zur Erhaltung normaler Haare bei."
+      ]
+    },
+    {
+      "ingredient": "Kupfer",
+      "aliases": [],
+      "products": [
+        "HO-IB-AIO",
+        "HO-NO-DRAMA"
+      ],
+      "source": "https://her.one/pages/inner-beauty-vorteile (Abschnitt „Gesundheitsaussagen nach EU-Richtlinien“, gleiche Liste auf her.one/pages/no-drama)",
+      "claims": [
+        "Kupfer trägt zu einem normalen Energiestoffwechsel bei.",
+        "Kupfer trägt zu einer normalen Funktion des Immunsystems bei.",
+        "Kupfer trägt zu einer normalen Funktion des Nervensystems bei.",
+        "Kupfer trägt zum Schutz der Zellen vor oxidativem Stress bei.",
+        "Kupfer trägt zu einer normalen Pigmentierung von Haut und Haaren bei.",
+        "Kupfer trägt zu einem normalen Eisentransport im Körper bei.",
+        "Kupfer trägt zu einer normalen Bindegewebsbildung bei."
+      ]
+    },
+    {
+      "ingredient": "Mangan",
+      "aliases": [],
+      "products": [
+        "HO-IB-AIO",
+        "HO-NO-DRAMA"
+      ],
+      "source": "https://her.one/pages/inner-beauty-vorteile (Abschnitt „Gesundheitsaussagen nach EU-Richtlinien“, gleiche Liste auf her.one/pages/no-drama)",
+      "claims": [
+        "Mangan trägt zur Erhaltung normaler Knochen bei.",
+        "Mangan trägt zu einer normalen Bindegewebsbildung bei.",
+        "Mangan trägt zum Schutz der Zellen vor oxidativem Stress bei.",
+        "Mangan trägt zu einem normalen Energiestoffwechsel bei."
+      ]
+    },
+    {
+      "ingredient": "Magnesium",
+      "aliases": [],
+      "products": [
+        "HO-MAG-KOMP",
+        "HO-NO-DRAMA"
+      ],
+      "source": "https://her.one/pages/inner-beauty-vorteile (Abschnitt „Gesundheitsaussagen nach EU-Richtlinien“, gleiche Liste auf her.one/pages/no-drama); Wortlaut der Einzelaussagen bestätigt durch EU-VO 432/2012 (zitiert in OLG Hamm, 4 U 5/13)",
+      "claims": [
+        "Magnesium trägt zur Verringerung von Müdigkeit und Ermüdung bei.",
+        "Magnesium trägt zum Elektrolytgleichgewicht bei.",
+        "Magnesium trägt zu einem normalen Energiestoffwechsel bei.",
+        "Magnesium trägt zu einer normalen Funktion des Nervensystems bei.",
+        "Magnesium trägt zu einer normalen Muskelfunktion bei.",
+        "Magnesium trägt zu einer normalen Eiweißsynthese bei.",
+        "Magnesium trägt zu einer normalen psychischen Funktion bei.",
+        "Magnesium trägt zur Erhaltung normaler Knochen bei.",
+        "Magnesium trägt zur Erhaltung normaler Zähne bei.",
+        "Magnesium hat eine Funktion bei der Zellteilung."
+      ]
+    },
+    {
+      "ingredient": "Eisen",
+      "aliases": [],
+      "products": [
+        "HO-NO-DRAMA"
+      ],
+      "source": "https://her.one/pages/inner-beauty-vorteile (Abschnitt „Gesundheitsaussagen nach EU-Richtlinien“, gleiche Liste auf her.one/pages/no-drama)",
+      "claims": [
+        "Eisen trägt zu einem normalen Energiestoffwechsel bei.",
+        "Eisen trägt zu einer normalen kognitiven Funktion bei.",
+        "Eisen trägt zur normalen Bildung von roten Blutkörperchen und Hämoglobin bei.",
+        "Eisen trägt zu einem normalen Sauerstofftransport im Körper bei.",
+        "Eisen trägt zu einer normalen Funktion des Immunsystems bei.",
+        "Eisen trägt zur Verringerung von Müdigkeit und Ermüdung bei.",
+        "Eisen hat eine Funktion bei der Zellteilung."
+      ]
+    },
+    {
+      "ingredient": "Kreatin",
+      "aliases": [
+        "Creatin"
+      ],
+      "products": [
+        "HO-KREA-120"
+      ],
+      "source": "https://her.one/pages/inner-beauty-vorteile (Abschnitt „Gesundheitsaussagen nach EU-Richtlinien“, gleiche Liste auf her.one/pages/no-drama)",
+      "claims": [
+        "Kreatin erhöht die körperliche Leistung bei Schnellkrafttraining im Rahmen kurzzeitiger intensiver körperlicher Betätigung."
+      ],
+      "note": "Gilt laut Quelle bei einer täglichen Aufnahme von 3 g Kreatin."
+    },
+    {
+      "ingredient": "Kollagen",
+      "aliases": [
+        "Kollagenpeptide",
+        "VERISOL"
+      ],
+      "products": [
+        "HO-LIQ-KOL"
+      ],
+      "source": "her.one/products/liquid-kollagen",
+      "claims": [],
+      "note": "Keine zugelassene Wirkaussage in den Quellen gefunden. Jede Wirkaussage zu Kollagen wird entfernt."
+    },
+    {
+      "ingredient": "Hyaluronsäure",
+      "aliases": [
+        "Hyaluron"
+      ],
+      "products": [
+        "HO-LIQ-KOL"
+      ],
+      "source": "her.one/products/liquid-kollagen",
+      "claims": [],
+      "note": "Keine zugelassene Wirkaussage in den Quellen gefunden. Jede Wirkaussage zu Hyaluronsäure wird entfernt."
+    }
+  ]
+}

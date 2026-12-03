@@ -12,14 +12,14 @@ import { routeTicket } from "@/lib/routing";
 
 export const dynamic = "force-dynamic";
 
-export type TestRunRow = { id: string; topic: string; expected: string; actual: string; ok: boolean; fraud: boolean; ready: boolean; secs: number; note: string };
+export type TestRunRow = { id: string; topic: string; expected: string; actual: string; ok: boolean; fraud: boolean; ready: boolean; secs: number; note: string; claims_removed: number };
 export type TestRun = {
   name: string;
   summary: { model: string; date: string; tickets: number; correct: number; accuracy: number; avg_seconds: number; ready_to_send: number; ready_to_send_automation: number; automation_tickets: number };
   rows: TestRunRow[];
 };
 
-type RawRow = Omit<TestRunRow, "ready" | "note"> & { ready?: boolean; detail?: { status?: string } };
+type RawRow = Omit<TestRunRow, "ready" | "note" | "claims_removed"> & { claims_removed?: number; ready?: boolean; detail?: { status?: string } };
 
 /** tests/results/run1.json, run2.json, … written by `npm run eval -- --out …`. */
 function loadTestRuns(): TestRun[] {
@@ -46,6 +46,7 @@ function loadTestRuns(): TestRun[] {
         id: r.id, topic: r.topic, expected: r.expected, actual: r.actual, ok: r.ok, fraud: r.fraud, secs: r.secs,
         ready: r.ready ?? r.detail?.status === "ready_to_send",
         note: notes.get(r.id) ?? "",
+        claims_removed: r.claims_removed ?? 0,
       }));
       const auto = rows.filter((r) => r.expected === "Automatisierung");
       const summary = {
@@ -56,6 +57,43 @@ function loadTestRuns(): TestRun[] {
       };
       return { name: f.replace(".json", ""), summary, rows };
     });
+}
+
+const LEVERS = {
+  tracking: "Tracking-Link in der Versandmail",
+  portal: "Self-Service im Abo-Portal",
+  faq: "FAQ",
+  product_page: "Klarere Produktseite",
+  none: "Nicht vermeidbar",
+} as const;
+export type Lever = keyof typeof LEVERS;
+export type Avoidance = {
+  total: number;
+  avoidable: number;
+  levers: { lever: Lever; label: string; count: number }[];
+  groups: { group: string; total: number; avoidable: number; tickets: { id: string; topic: string; lever: Lever; how: string }[] }[];
+};
+
+/** Which test tickets self-service could have prevented (tests/herone_tickets.json, field "avoid"). */
+function loadAvoidance(): Avoidance | null {
+  type T = { id: string; avoid?: { group: string; lever: Lever; how: string }; topic?: string };
+  const list = (listTickets() as unknown as T[]).filter((t) => t.avoid);
+  if (!list.length) return null;
+  const groups = new Map<string, Avoidance["groups"][number]>();
+  for (const t of list) {
+    const g = groups.get(t.avoid!.group) ?? { group: t.avoid!.group, total: 0, avoidable: 0, tickets: [] };
+    g.total++;
+    if (t.avoid!.lever !== "none") g.avoidable++;
+    g.tickets.push({ id: t.id, topic: t.topic ?? "", lever: t.avoid!.lever, how: t.avoid!.how });
+    groups.set(g.group, g);
+  }
+  const count = (l: Lever) => list.filter((t) => t.avoid!.lever === l).length;
+  return {
+    total: list.length,
+    avoidable: list.filter((t) => t.avoid!.lever !== "none").length,
+    levers: (Object.keys(LEVERS) as Lever[]).map((lever) => ({ lever, label: LEVERS[lever], count: count(lever) })),
+    groups: [...groups.values()].sort((a, b) => b.avoidable / b.total - a.avoidable / a.total || b.total - a.total),
+  };
 }
 
 export async function GET() {
@@ -90,6 +128,7 @@ export async function GET() {
       return { ticket, result };
     }),
     test_runs: loadTestRuns(),
+    avoidance: loadAvoidance(),
     // Hidden unless SHOW_INBOUND_EMAIL=true (the address in .env may still belong to another demo).
     inbound_address: process.env.SHOW_INBOUND_EMAIL === "true" ? process.env.INBOUND_EMAIL_ADDRESS || null : null,
     github_url: process.env.GITHUB_URL || null,

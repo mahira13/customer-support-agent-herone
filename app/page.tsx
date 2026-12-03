@@ -5,7 +5,8 @@ import Link from "next/link";
 import type { AgentResult, ComplianceResult, Context, Draft, FinalStatus, RuleHit, StepMeta, Ticket, Triage } from "@/lib/types";
 import type { StoredStep, StoredTicket } from "@/lib/store";
 import type { RouteDecision } from "@/lib/routing";
-import type { TestRun } from "@/app/api/inbox/route";
+import type { Avoidance, Lever, TestRun } from "@/app/api/inbox/route";
+import { ISSUE_LABELS } from "@/lib/types";
 import { removedParts } from "@/lib/removed";
 
 // ---------- data from /api/inbox ----------
@@ -16,14 +17,22 @@ type InboxData = {
   live_error: boolean;
   examples: { ticket: Ticket; result: AgentResult | null }[];
   test_runs: TestRun[];
+  avoidance: Avoidance | null;
   inbound_address: string | null;
   model: string;
   live_enabled: boolean;
   max_body_chars: number;
 };
 
-type Tab = "try" | "examples" | "results";
+type Tab = "try" | "examples" | "results" | "avoid";
 const ROUTES = ["Automatisierung", "Service-Partner", "Team"] as const;
+const LEVER_LABEL: Record<Lever, string> = {
+  tracking: "Tracking-Link in der Versandmail",
+  portal: "Self-Service im Abo-Portal",
+  faq: "FAQ",
+  product_page: "Klarere Produktseite",
+  none: "Nicht vermeidbar",
+};
 const ROUTE_CLASS: Record<string, string> = { Automatisierung: "auto", "Service-Partner": "partner", Team: "team" };
 
 // One shape for the result card, built from a saved example or from a live ticket's steps.
@@ -252,7 +261,7 @@ function ResultCard({ v, wordListExamples }: { v: View; wordListExamples: string
           {v.compliance && v.compliance.review.issues.length > 0 && (
             <>
               <dt>Hinweise der KI-Prüfung</dt>
-              <dd><ul className="checks">{v.compliance.review.issues.map((x, i) => <li key={i}>„{x.quote}“ <span className="muted">{x.explanation_de}</span></li>)}</ul></dd>
+              <dd><ul className="checks">{v.compliance.review.issues.map((x, i) => <li key={i}>„{x.quote}“ <span className="chip neutral small">{ISSUE_LABELS[x.category as keyof typeof ISSUE_LABELS] ?? x.category}</span> <span className="muted">{x.explanation_de}</span></li>)}</ul></dd>
             </>
           )}
         </dl>
@@ -398,7 +407,7 @@ function TryTab({ data, onSent }: { data: InboxData; onSent: () => void }) {
 
 function ResultsTab({ runs }: { runs: TestRun[] }) {
   const slots = runs.length ? runs : [undefined];
-  const ids = runs[0]?.rows.map((r) => r.id) ?? [];
+  const ids = [...new Set(runs.flatMap((run) => run.rows.map((r) => r.id)))].sort((a, b) => a.localeCompare(b, "de", { numeric: true }));
   return (
     <div className="results">
       <div className="run-cards">
@@ -428,7 +437,7 @@ function ResultsTab({ runs }: { runs: TestRun[] }) {
             <tbody>
               {ids.map((id) => {
                 const cells = runs.map((run) => run.rows.find((r) => r.id === id));
-                const a = cells[0];
+                const a = cells.find(Boolean);
                 return (
                   <tr key={id}>
                     <td>{id}</td>
@@ -436,7 +445,7 @@ function ResultsTab({ runs }: { runs: TestRun[] }) {
                     <td><RouteChip route={a?.expected} small /></td>
                     {cells.map((r, i) => (
                       <td key={i} className={r && !r.ok ? "wrong" : ""}>
-                        {r ? <><RouteChip route={r.actual} small /> {r.ok ? "✓" : "✗"} <span className="muted small">{r.secs.toFixed(0)} s{r.ready ? " · sendefertig" : ""}{r.fraud ? " · Betrugsflag" : ""}</span></> : <span className="muted">offen</span>}
+                        {r ? <><RouteChip route={r.actual} small /> {r.ok ? "✓" : "✗"} <span className="muted small">{r.secs.toFixed(0)} s{r.ready ? " · sendefertig" : ""}{r.fraud ? " · Betrugsflag" : ""}{r.claims_removed ? " · Wirkaussage entfernt" : ""}</span></> : <span className="muted">offen</span>}
                       </td>
                     ))}
                   </tr>
@@ -447,6 +456,44 @@ function ResultsTab({ runs }: { runs: TestRun[] }) {
         </div>
       )}
       <p><Link href="/fixes">Was wir gefunden und behoben haben (FIXES.md) →</Link></p>
+    </div>
+  );
+}
+
+function AvoidTab({ a }: { a: Avoidance }) {
+  return (
+    <div className="avoid">
+      <div className="card">
+        <div className="big">{a.avoidable} von {a.total} Tickets wären mit Self-Service vermeidbar.</div>
+        <div className="chips">
+          {a.levers.filter((l) => l.count > 0).map((l) => (
+            <span key={l.lever} className={`chip ${l.lever === "none" ? "neutral" : "ok"}`}>{l.label}: {l.count}</span>
+          ))}
+        </div>
+        <p className="muted small">
+          Basis sind {a.total} Test-Tickets, keine echten Zahlen. Mit einem Gorgias-Export würde dieselbe Auswertung auf echten Tickets laufen.
+        </p>
+      </div>
+      {a.groups.map((g) => (
+        <div key={g.group} className="card">
+          <div className="group-head">
+            <strong>{g.group}</strong>
+            <span className="muted small">{g.avoidable} von {g.total} vermeidbar</span>
+          </div>
+          <table>
+            <tbody>
+              {g.tickets.map((t) => (
+                <tr key={t.id}>
+                  <td className="nowrap">{t.id}</td>
+                  <td>{t.topic}</td>
+                  <td className="nowrap"><span className={`chip ${t.lever === "none" ? "neutral" : "ok"}`}>{LEVER_LABEL[t.lever]}</span></td>
+                  <td className="muted small">{t.how}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ))}
     </div>
   );
 }
@@ -495,11 +542,13 @@ export default function Page() {
         <button role="tab" aria-selected={tab === "try"} onClick={() => setTab("try")}>Ausprobieren</button>
         <button role="tab" aria-selected={tab === "examples"} onClick={() => setTab("examples")}>Beispiele ({exampleCount})</button>
         <button role="tab" aria-selected={tab === "results"} onClick={() => setTab("results")}>Testergebnisse</button>
+        {data.avoidance && <button role="tab" aria-selected={tab === "avoid"} onClick={() => setTab("avoid")}>Vermeidbare Tickets</button>}
       </nav>
 
       {tab === "try" && <TryTab data={data} onSent={load} />}
       {tab === "examples" && <ExamplesTab data={data} />}
       {tab === "results" && <ResultsTab runs={data.test_runs} />}
+      {tab === "avoid" && data.avoidance && <AvoidTab a={data.avoidance} />}
     </main>
   );
 }
