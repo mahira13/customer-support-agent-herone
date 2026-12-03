@@ -11,6 +11,7 @@ import { ISSUE_LABELS } from "@/lib/types";
 import { removedParts } from "@/lib/removed";
 import { serviceCost, type CostInputs, type Metrics, type Source } from "@/lib/metrics";
 import { matchesQuery, USERS, type Knowledge, type User } from "@/lib/knowledge-view";
+import type { Fit, GorgiasRow } from "@/lib/gorgias";
 
 // ---------- data from /api/inbox ----------
 
@@ -23,6 +24,7 @@ type InboxData = {
   messy: { runs: TestRun[]; tickets: { ticket: Ticket & { messy_kind: string; topic: string; why_expected: string; expected_route?: string }; result: AgentResult | null }[] };
   avoidance: Avoidance | null;
   knowledge: Knowledge;
+  gorgias: { note: string; rows: GorgiasRow[] };
   metrics: Metrics;
   inbound_address: string | null;
   model: string;
@@ -30,7 +32,7 @@ type InboxData = {
   max_body_chars: number;
 };
 
-type Tab = "try" | "examples" | "results" | "avoid" | "knowledge" | "metrics";
+type Tab = "try" | "examples" | "results" | "avoid" | "knowledge" | "gorgias" | "metrics";
 const ROUTES = ["Automatisierung", "Service-Partner", "Team"] as const;
 const LEVER_LABEL: Record<Lever, string> = LEVERS;
 const ROUTE_CLASS: Record<string, string> = { Automatisierung: "auto", "Service-Partner": "partner", Team: "team" };
@@ -654,6 +656,38 @@ function KnowledgeTab({ k }: { k: Knowledge }) {
   );
 }
 
+// ---------- Gorgias ----------
+
+const FIT_TONE: Record<Fit, string> = { nativ: "ok", "nativ, aber grober": "neutral", "nur über HTTP-Integration": "warn" };
+
+function GorgiasTab({ g }: { g: { note: string; rows: GorgiasRow[] } }) {
+  const groups = [...new Set(g.rows.map((r) => r.group))];
+  return (
+    <div className="gorgias">
+      <div className="concept-banner"><strong>{g.note}.</strong> So würde jeder Teil des Agenten in Gorgias abgebildet. Nichts davon ist in einem Gorgias-Konto eingerichtet oder ausprobiert.</div>
+      {groups.map((group) => (
+        <div className="card" key={group}>
+          <h2>{group}</h2>
+          <table className="knowledge-table">
+            <thead><tr><th>Teil</th><th>Hier im Projekt</th><th>In Gorgias</th><th>Wie</th><th>Abdeckung</th></tr></thead>
+            <tbody>
+              {g.rows.filter((r) => r.group === group).map((r) => (
+                <tr key={r.part}>
+                  <td>{r.part}</td>
+                  <td className="small"><code>{r.ours}</code></td>
+                  <td>{r.gorgias}</td>
+                  <td className="small">{r.how}</td>
+                  <td><span className={`chip ${FIT_TONE[r.fit]}`}>{r.fit}</span></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 // ---------- Kennzahlen ----------
 
 function Tag({ s }: { s: Source }) {
@@ -823,6 +857,7 @@ export default function Page() {
         <button role="tab" aria-selected={tab === "results"} onClick={() => setTab("results")}>Testergebnisse</button>
         {data.avoidance && <button role="tab" aria-selected={tab === "avoid"} onClick={() => setTab("avoid")}>Vermeidbare Tickets</button>}
         <button role="tab" aria-selected={tab === "knowledge"} onClick={() => setTab("knowledge")}>Wissensdatenbank</button>
+        <button role="tab" aria-selected={tab === "gorgias"} onClick={() => setTab("gorgias")}>Gorgias</button>
         <button role="tab" aria-selected={tab === "metrics"} onClick={() => setTab("metrics")}>Kennzahlen</button>
       </nav>
 
@@ -831,6 +866,7 @@ export default function Page() {
       {tab === "results" && <ResultsTab runs={data.test_runs} messy={data.messy} />}
       {tab === "avoid" && data.avoidance && <AvoidTab a={data.avoidance} />}
       {tab === "knowledge" && <KnowledgeTab k={data.knowledge} />}
+      {tab === "gorgias" && <GorgiasTab g={data.gorgias} />}
       {tab === "metrics" && <MetricsTab m={data.metrics} />}
     </main>
   );

@@ -11,6 +11,7 @@ import { loadTestRuns } from "@/lib/test-runs";
 import { buildMetrics } from "@/lib/metrics";
 import { buildAvoidance } from "@/lib/avoidance";
 import { buildKnowledge } from "@/lib/knowledge";
+import { GORGIAS_NOTE, gorgiasMapping } from "@/lib/gorgias";
 
 export const dynamic = "force-dynamic";
 
@@ -70,6 +71,8 @@ export async function GET() {
     avoidance,
     // Same files the bot reads (FAQ + claims list), parsed for the "Wissensdatenbank" tab. No copy.
     knowledge: buildKnowledge(),
+    // Concept: how each part would map to Gorgias (lib/gorgias.ts). Not tested in Gorgias.
+    gorgias: { note: GORGIAS_NOTE, rows: gorgiasMapping() },
     metrics: buildMetrics(testRuns, saved, avoidance && { avoidable: avoidance.avoidable, total: avoidance.total }),
     // Hidden unless SHOW_INBOUND_EMAIL=true (the address in .env may still belong to another demo).
     inbound_address: process.env.SHOW_INBOUND_EMAIL === "true" ? process.env.INBOUND_EMAIL_ADDRESS || null : null,

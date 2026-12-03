@@ -711,3 +711,28 @@ Tests (`tests/knowledge.test.ts`):
 - parsing of source and UNBEKANNT
 - search
 - the page imports no file-reading code
+
+## 36. Gorgias mapping (concept)
+
+**Problem:** It was not written down how the agent would run inside Gorgias, the helpdesk named in the job ad.
+
+**Cause:** The project only had its own dashboard and Sheet.
+
+**Fix:**
+- `lib/gorgias.ts` maps each part to Gorgias, in 16 rows. The routes, code flags and fixed sentences come from the code itself:
+  - routes → tags and views
+  - fixed sentences and the FAQ → macros
+  - code rules (fraud, health, other customer, manipulation) → rules
+  - Service-Partner and Team → team assignment
+  - the claims check → HTTP integration on "Ticket message created", with the checked draft posted as an internal note via the API
+  - the order email check → the Shopify sidebar plus our own check
+- Each row states its fit: native, native but cruder, or only through the HTTP integration.
+- New tab "Gorgias" and README section "Gorgias-Abbildung" (the table is generated from the same data). Both are marked "Konzept, nicht in Gorgias getestet".
+- The Gorgias terms come from Gorgias' docs and integration guides, checked 03.12.2026. Nothing was set up in a Gorgias account.
+
+Tests (`tests/gorgias.test.ts`):
+- every route has a tag and a view
+- every code flag has exactly one rule
+- the macro texts are the code's fixed sentences
+- the claims check runs only through the HTTP integration
+- the README lists every row and is marked as a concept

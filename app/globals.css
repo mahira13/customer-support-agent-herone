@@ -175,3 +175,6 @@ td.wrong { background: var(--team-soft); }
 .knowledge-table th, .knowledge-table td { text-align: left; vertical-align: top; padding: 6px 8px; border-top: 1px solid #e5e5e5; }
 .knowledge-table tr.unknown td { background: #fffbea; }
 .used-by { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+
+/* Gorgias (concept) */
+.concept-banner { border: 2px dashed #c58a00; background: #fff8e6; padding: 10px 14px; border-radius: 8px; margin: 12px 0; }

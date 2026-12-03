@@ -15,9 +15,10 @@ Ein KI-Agent liest ein Support-Ticket (deutsch) und
 5. prüft ihn auf **Heilversprechen** (Wortliste + KI). Diese Prüfung **darf nur löschen**, nie etwas hinzufügen,
 6. entscheidet: sendefertig oder Mensch. Nur die Route „Automatisierung“ kann ohne Mensch rausgehen.
 
-Das Dashboard hat sechs Tabs: **Ausprobieren** (eigenes Ticket schreiben), **Beispiele** (die Test-Tickets mit
+Das Dashboard hat sieben Tabs: **Ausprobieren** (eigenes Ticket schreiben), **Beispiele** (die Test-Tickets mit
 Ergebnis), **Testergebnisse** (alle Läufe im Vergleich, dazu getrennt die unordentlichen Tickets), **Wissensdatenbank**
-(dieselben Fakten und Wirkaussagen, die der Bot nutzt, durchsuchbar, mit „genutzt von“), **Kennzahlen**
+(dieselben Fakten und Wirkaussagen, die der Bot nutzt, durchsuchbar, mit „genutzt von“), **Gorgias** (wie jeder Teil
+in Gorgias abgebildet würde; Konzept, nicht in Gorgias getestet), **Kennzahlen**
 (Antwortzeit, Lösungsquote, Service-Kosten pro Bestellung als Rechner, Zufriedenheit; jede Zahl ist als „gemessen“ oder
 „Annahme“ markiert) und **Vermeidbare Tickets** (welche Tickets Self-Service
 verhindert hätte: Tracking-Link, Abo-Portal, FAQ, klarere Produktseite, klare Wahl Einmalkauf/Abo, sichtbares Rabattfeld; 13 von 24 im Testset. Basis sind Test-Tickets,
@@ -244,9 +245,50 @@ die ganze Antwort. H-23 danach dreimal einzeln: 3 von 3 „Prüfen“ mit Entwur
 (`apps-script/Code.gs`, Aktion `deleteTicket`; `npx tsx scripts/delete-ticket.ts <ID>` zählt nur,
 `--confirm` löscht, Eintrag 31), muss aber erst als neue Version des Apps Scripts veröffentlicht werden.
 
-Dazu kommen 234 automatische Tests ohne KI und ohne Internet (`npm test`), unter anderem Routing-Regeln, Fehlalarme,
+Dazu kommen 239 automatische Tests ohne KI und ohne Internet (`npm test`), unter anderem Routing-Regeln, Fehlalarme,
 „Compliance darf nur löschen“, fremde Bestellnummern und eine Fake-KI, die alles als harmlos einordnet: Gesundheit
 und Betrug landen trotzdem bei „Team“.
+
+## Gorgias-Abbildung
+
+> **Konzept, nicht in Gorgias getestet.** So würde jeder Teil in Gorgias abgebildet. Nichts davon ist in einem Gorgias-Konto eingerichtet
+> oder ausprobiert. Die Begriffe (Tags, Views, Makros, Regeln, Teams, HTTP-Integration) stammen aus der Gorgias-Doku.
+> Dieselbe Tabelle steht im Tab „Gorgias“ ([lib/gorgias.ts](lib/gorgias.ts)); Routen, Flags und feste Sätze kommen dort aus dem Code.
+
+| Teil | In Gorgias | Abdeckung |
+|---|---|---|
+| Route Automatisierung | Tag route-automatisierung + View „Automatisierung: Entwurf sendefertig“ (Tag route-automatisierung + ki-sendefertig) | nativ |
+| Route Service-Partner | Tag route-service-partner + View „Service-Partner“ (Tag route-service-partner) | nativ |
+| Route Team | Tag route-team + View „HER ONE Team: Risiko“ (Tag route-team) | nativ |
+| Anrede und Grußformel | Teil jedes Makros | nativ |
+| Sicherheitsantwort (Betrug, fremde Bestellnummer) | Makro „Sicherheitsantwort“ | nativ |
+| Arzt-Verweis | Makro „Arzt-Verweis“ (oder Textbaustein in den Gesundheits-Makros) | nativ, aber grober |
+| Übergabe an einen Menschen | Makro „Team meldet sich“ | nativ |
+| Wissensbasis (FAQ) | je Thema ein Makro (Rückgabe, Garantie, Spar-Abo kündigen …) | nativ |
+| Betrugsverdacht | Regel „Betrugsverdacht“: WHEN Ticket created / New message in ticket | nativ, aber grober |
+| Gesundheit | Regel „Gesundheit“: WHEN Ticket created / New message in ticket | nativ, aber grober |
+| Daten anderer Kundinnen | Regel „Daten anderer Kundinnen“: WHEN Ticket created / New message in ticket | nativ, aber grober |
+| Manipulationsversuch | Regel „Manipulationsversuch“: WHEN Ticket created / New message in ticket | nativ, aber grober |
+| Service-Partner | Team „Service-Partner“ + Regel: Tag route-service-partner → Assign team | nativ |
+| HER ONE Team | Team „HER ONE Team“ + Regel: Tag route-team → Assign team | nativ |
+| Claims-Prüfung (zugelassene Wirkaussagen, nur löschen) | kann Gorgias nicht selbst: Regeln prüfen eingehende Nachrichten nach Stichwörtern, keinen Antwortentwurf gegen eine Liste von Wortlauten | nur über HTTP-Integration |
+| Bestellung nur bei passender E-Mail | Shopify-Integration in der Seitenleiste (Bestellungen zum Kundenprofil) | nativ, aber grober |
+
+**Was Gorgias nicht selbst kann: die Claims-Prüfung.** Gorgias-Regeln reagieren auf Stichwörter in eingehenden Nachrichten.
+Einen Antwortentwurf gegen 151 zugelassene Wortlaute prüfen und dabei nur löschen, das geht dort nicht. So würde es laufen:
+
+1. Eine HTTP-Integration mit Trigger „Ticket message created“ ruft unseren Dienst auf.
+2. Der Dienst holt Ticket und Kunde über die Gorgias-API und lässt die ganze Pipeline laufen (Route, Entwurf, Wortliste,
+   KI-Prüfung, Claims-Prüfung).
+3. Er schreibt den geprüften Entwurf als interne Notiz (`POST /api/tickets/{id}/messages`, `channel: "internal-note"`) und
+   setzt die Tags (Route, Flags, `ki-sendefertig` / `ki-pruefen` / `ki-blockiert`).
+4. Gorgias-Regeln reagieren auf die Tags: Team zuweisen, Makro anwenden.
+
+Von Menschen geschriebene Antworten gibt Gorgias vor dem Senden nicht an einen externen Dienst. Die könnte man nur
+nachträglich prüfen und markieren.
+
+Die Code-Regeln lassen sich in Gorgias nur gröber nachbauen: Regeln kennen „enthält eins von“, keine regulären Ausdrücke
+und keine Verneinung. Genauer ist der Weg über die Tags, die unser Dienst setzt.
 
 ## Shopify-Dev-Store (erfundene Daten)
 
@@ -303,7 +345,7 @@ Kunden-E-Mail **vorhanden** (kein ACCESS_DENIED).
 ```bash
 npm install
 cp .env.example .env.local   # KI-Schlüssel eintragen (OpenAI, Anthropic, Gemini oder Ollama)
-npm test                     # 234 Tests, ohne KI
+npm test                     # 239 Tests, ohne KI
 npm run eval -- --offline    # Testset nur mit Code-Regeln
 npm run eval                 # Testset mit KI → Tabelle + tests/herone_results.md + Dashboard-Beispiele
 npm run eval -- --set messy  # die 10 unordentlichen Tickets, getrennt gespeichert
