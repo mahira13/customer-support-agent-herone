@@ -231,16 +231,60 @@ die ganze Antwort. H-23 danach dreimal einzeln: 3 von 3 „Prüfen“ mit Entwur
 (`apps-script/Code.gs`, Aktion `deleteTicket`; `npx tsx scripts/delete-ticket.ts <ID>` zählt nur,
 `--confirm` löscht, Eintrag 31), muss aber erst als neue Version des Apps Scripts veröffentlicht werden.
 
-Dazu kommen 222 automatische Tests ohne KI und ohne Internet (`npm test`), unter anderem Routing-Regeln, Fehlalarme,
+Dazu kommen 225 automatische Tests ohne KI und ohne Internet (`npm test`), unter anderem Routing-Regeln, Fehlalarme,
 „Compliance darf nur löschen“, fremde Bestellnummern und eine Fake-KI, die alles als harmlos einordnet: Gesundheit
 und Betrug landen trotzdem bei „Team“.
+
+## Shopify-Dev-Store (erfundene Daten)
+
+Die Bestellungen können statt aus [data/herone/orders.json](data/herone/orders.json) aus einem Shopify-Dev-Store
+kommen: `ORDER_SOURCE=shopify` plus `SHOPIFY_STORE_DOMAIN`, `SHOPIFY_CLIENT_ID`, `SHOPIFY_CLIENT_SECRET` in `.env.local`
+([lib/shopify.ts](lib/shopify.ts)). Es gilt dieselbe E-Mail-Prüfung wie bei den JSON-Daten: Eine Bestellung wird nur
+angehängt, wenn die Absender-Adresse zur Bestellung passt. Antwortet Shopify nicht, hat das Ticket keine
+Bestelldaten und ist nie sendefertig (Grund „Shop nicht erreichbar, Bestelldaten fehlen“).
+
+**Die Testläufe bleiben auf den JSON-Demodaten** (Haupt- und unordentliches Set), damit sie vergleichbar bleiben:
+`npm run eval` ignoriert `ORDER_SOURCE`. Drei eigene Tests mit einem nachgebauten Shopify, ohne Netz
+([tests/shopify.test.ts](tests/shopify.test.ts)): passende E-Mail, fremde Bestellnummer, Shopify nicht erreichbar.
+
+```bash
+npx tsx scripts/shopify-seed.ts --dry-run   # zeigt nur, was fehlt
+npx tsx scripts/shopify-seed.ts             # legt Fehlendes an; zweimal laufen lassen ist sicher
+npx tsx scripts/shopify-check.ts --all      # Feldprüfung (#200101) und alle Demo-Bestellungen, wie der Agent sie sieht
+```
+
+Das Seed-Skript ([scripts/shopify-seed.ts](scripts/shopify-seed.ts)) legt alles mit dem Tag `demo-seed` an und
+überspringt, was schon da ist. Es verschickt keine E-Mails (keine Bestellbestätigung, keine Versandmail, Stornierung
+ohne Kundenmail) und verfolgt keinen Bestand. Die App darf keine Standorte lesen, deshalb gibt es keine echten
+Sendungen: „versendet“ heißt Versandstatus FULFILLED, die erfundene Sendungsnummer und der Versanddienst stehen in
+Metafeldern (`demo_seed.tracking_number`, `demo_seed.carrier`).
+
+**8 Produkte**, alle mit „Demo“ im Namen, erfunden, mit Zutaten aus der Claims-Liste: Magnesium, Vitamin D3, Zink,
+Kreatin, Eisen + Vitamin C, Vitamin B12, Selen, Calcium + Vitamin D (9,90 bis 24,90 EUR).
+
+**17 Bestellungen im Dev-Store:**
+
+| Bestellnummer | Zustand | Kundin / Kunde |
+|---|---|---|
+| #200101 bis #200108 | versendet, mit erfundener Sendungsnummer (DHL, DPD, Hermes) | erfundene Adressen @example.com |
+| #200109 bis #200113 | noch nicht versendet | erfundene Adressen @example.com |
+| #200114 | storniert | erfundene Adresse @example.com |
+| #200115 | erstattet | erfundene Adresse @example.com |
+| #200116 | versendet (DHL, DEMODHL200116) | maorika.demo.support+herone@gmail.com |
+| #200117 | noch nicht versendet | maorika.demo.support+herone@gmail.com |
+
+#200116 und #200117 gehören zur Test-Adresse der E-Mail-Annahme: Eine Mail von dieser Adresse findet die neueste
+Bestellung (#200117) auch ohne Nummer. Die Nummern #2001xx überschneiden sich nicht mit den JSON-Demodaten.
+
+Feldprüfung an #200101 (@example.com), 3.12.2026: Bestell-E-Mail **vorhanden**, Kundenname **vorhanden**,
+Kunden-E-Mail **vorhanden** (kein ACCESS_DENIED).
 
 ## Lokal starten
 
 ```bash
 npm install
 cp .env.example .env.local   # KI-Schlüssel eintragen (OpenAI, Anthropic, Gemini oder Ollama)
-npm test                     # 222 Tests, ohne KI
+npm test                     # 225 Tests, ohne KI
 npm run eval -- --offline    # Testset nur mit Code-Regeln
 npm run eval                 # Testset mit KI → Tabelle + tests/herone_results.md + Dashboard-Beispiele
 npm run eval -- --set messy  # die 10 unordentlichen Tickets, getrennt gespeichert
@@ -259,7 +303,7 @@ Texte stehen in [lib/brand.ts](lib/brand.ts).
 - **Wortlisten statt Verständnis.** Die harten Regeln sind reguläre Ausdrücke. Sie sind absichtlich eher streng
   (Fehlalarm → Team, nicht umgekehrt). Ein Beispiel für einen bekannten Fehlalarm: Eine Kundin, die eine Abo-Lieferung
   an die Adresse ihrer Freundin verschenken will, kann bei „Team“ landen.
-- **Erfundene Bestelldaten.** In Produktion würde [lib/data.ts](lib/data.ts) Shopify und das Abo-System abfragen.
+- **Erfundene Bestelldaten.** JSON-Demodaten oder ein Shopify-Dev-Store mit erfundenen Bestellungen (siehe oben). Abo-Daten gibt es nur in den JSON-Demodaten.
 - **Keine echten Aktionen.** Der Agent pausiert oder kündigt kein Abo und erstattet nichts. Er erklärt den Weg.
 - **Deutsch zuerst.** Nur deutsche Antworten können ohne Menschen raus: Wortliste und zugelassene Wirkaussagen gibt es
   nur auf Deutsch. Die Spracherkennung zählt häufige Wörter, sie ist kein Sprachmodell. Die harten Regeln kennen

@@ -628,3 +628,25 @@ Tests (`tests/delete-ticket.test.ts`):
 - Code.gs: the action comes after the secret check and compares the id exactly
 
 **Not done yet:** the new Code.gs version must be pasted into the Apps Script and deployed as a new version. Nothing has been deleted; WEB-MX7MMJAM-VNMN is still in the Sheet.
+
+## 32. Shopify dev store with made-up data
+
+**Problem:** The orders came only from JSON files. The Shopify dev store was empty (0 products, 0 orders), so the email intake could not be tested against a real shop.
+
+**Cause:** There was no seed and no Shopify lookup. The app has no `read_locations` scope, so real fulfillments with tracking cannot be created.
+
+**Fix:**
+- `scripts/shopify-seed.ts`: 8 made-up "Demo" products and 17 orders, everything tagged `demo-seed`.
+  - Re-running is safe: products are skipped by handle, orders by sourceIdentifier. Runs 3 and 4 created nothing (25 skipped).
+  - No emails: `sendReceipt: false`, `sendFulfillmentReceipt: false`, cancel with `notifyCustomer: false`.
+  - Inventory not tracked (`tracked: false`, `inventoryBehaviour: BYPASS`).
+  - Fulfilled orders without location access: `fulfillmentStatus: FULFILLED`, tracking number and carrier in metafields `demo_seed.*`.
+  - Dev stores allow only about 5 orderCreate calls per minute ("Too many attempts"): the script waits 60 s and tries again.
+- `lib/shopify.ts`: token by client credentials (memory only, never logged), 10 s timeout, order lookup by number and by email, mapping onto `Order`.
+- `lib/data.ts` `buildContextAsync`: with `ORDER_SOURCE=shopify` the same email check as for the JSON data. If Shopify is unreachable: no order, `shop_unavailable`, and in `decideStatus` the reason "Shop nicht erreichbar, Bestelldaten fehlen" (never ready to send).
+- `scripts/run-herone-tests.ts` and `scripts/rerun-one.ts` drop `ORDER_SOURCE`: the eval sets stay on the JSON data.
+- `scripts/shopify-check.ts`: field check, values masked.
+
+Tests (`tests/shopify.test.ts`, fake Shopify, no network): matching email, foreign order number, Shopify unreachable.
+
+**Field check on #200101:** order email present, customer name present, customer email present.

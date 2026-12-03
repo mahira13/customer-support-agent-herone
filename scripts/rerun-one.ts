@@ -5,6 +5,8 @@
 //   npx tsx scripts/rerun-one.ts H-07
 import "./load-env";
 process.env.BRAND ||= "herone";
+// The eval sets always use the JSON demo data (data/herone/orders.json), never the Shopify dev store: runs stay comparable.
+delete process.env.ORDER_SOURCE;
 
 import { getTicket } from "@/lib/data";
 import { runAgent } from "@/lib/pipeline";

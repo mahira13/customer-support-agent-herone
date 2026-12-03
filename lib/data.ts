@@ -11,6 +11,7 @@ import heroneProductsJson from "@/data/herone/products.json";
 import heroneTicketsJson from "@/tests/herone_tickets.json";
 import heroneMessyJson from "@/tests/herone_messy.json";
 import { brandId } from "./brand";
+import { findLatestShopifyOrderByEmail, findShopifyOrder, mapShopifyOrder, productsOfShopifyOrder, ShopifyUnavailableError, useShopify } from "./shopify";
 import type { Batch, Context, Order, Product, Ticket } from "./types";
 
 // One data set per brand (see lib/brand.ts). HER ONE has no batch certificates.
@@ -122,4 +123,37 @@ export function buildContext(ticket: Ticket): Context {
   const relevant = [...skus].map(findProduct).filter((p): p is Product => Boolean(p));
 
   return { order, order_found_by, products: relevant.length ? relevant : d().products, batch, order_owner_mismatch };
+}
+
+/** Status reason when ORDER_SOURCE=shopify and Shopify does not answer. */
+export const SHOP_UNAVAILABLE = "Shop nicht erreichbar, Bestelldaten fehlen";
+
+/**
+ * Step 2 with the live shop: ORDER_SOURCE=shopify reads orders from the Shopify dev store (lib/shopify.ts),
+ * otherwise the JSON demo data (buildContext). Same email check: an order is only attached if the sender owns it.
+ * Shopify not reachable: no order, shop_unavailable = true, and the ticket is never ready to send.
+ */
+export async function buildContextAsync(ticket: Ticket): Promise<Context> {
+  if (!useShopify()) return buildContext(ticket);
+  const text = `${ticket.subject}\n${ticket.body}`;
+  const base = { products: d().products, batch: null };
+  try {
+    let mismatch = false;
+    for (const nr of extractOrderNumbers(text)) {
+      const node = await findShopifyOrder(nr);
+      if (!node) continue;
+      const order = mapShopifyOrder(node);
+      if (order.customer_email !== ticket.from_email.toLowerCase()) {
+        mismatch = true;
+        continue;
+      }
+      return { ...base, order, order_found_by: "order_number", products: productsOfShopifyOrder(node), order_owner_mismatch: mismatch };
+    }
+    const node = await findLatestShopifyOrderByEmail(ticket.from_email);
+    if (node) return { ...base, order: mapShopifyOrder(node), order_found_by: "email", products: productsOfShopifyOrder(node), order_owner_mismatch: mismatch };
+    return { ...base, order: null, order_found_by: null, order_owner_mismatch: mismatch };
+  } catch (err) {
+    if (!(err instanceof ShopifyUnavailableError)) throw err;
+    return { ...base, order: null, order_found_by: null, order_owner_mismatch: false, shop_unavailable: true };
+  }
 }

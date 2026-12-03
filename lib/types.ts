@@ -99,6 +99,8 @@ export type Context = {
   batch: Batch | null;
   /** The text names an order of ANOTHER customer (sender email ≠ order email). The order is not attached. */
   order_owner_mismatch?: boolean;
+  /** ORDER_SOURCE=shopify and Shopify did not answer (lib/data.ts buildContextAsync): no order data at all. */
+  shop_unavailable?: boolean;
 };
 
 // ---------- Step 3: draft reply (AI) ----------

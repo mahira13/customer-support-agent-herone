@@ -8,7 +8,7 @@ import { MODEL } from "./llm";
 import { AiUnavailableError } from "./ai-errors";
 import { frameReply, stripFrame, verifiedFirstName } from "./frame";
 import { addHealthReferral, checkCompliance, ensureHealthReferral, restoreTeamFollowUp } from "./compliance";
-import { buildContext } from "./data";
+import { buildContext, buildContextAsync, SHOP_UNAVAILABLE } from "./data";
 import { routeTicket, type RouteDecision } from "./routing";
 import { brand, fixedTexts } from "./brand";
 import { detectLanguage, NOT_GERMAN, type Lang } from "./language";
@@ -28,6 +28,7 @@ async function emit(onStep: OnStep | undefined, step: PipelineStep, state: StepS
 const ROUTE_LABEL = { support: "Support-Team", support_lead: "Support-Lead", sales: "Vertrieb" } as const;
 
 function contextLabel(context: Context): string {
+  if (context.shop_unavailable) return SHOP_UNAVAILABLE;
   if (context.order) return `Bestellung ${context.order.order_number} gefunden`;
   if (context.batch) return `Charge ${context.batch.batch} gefunden`;
   return "Keine passende Bestellung gefunden";
@@ -136,6 +137,8 @@ export function decideStatus(
   if (triage.category === "b2b_inquiry") reasons.push("Händleranfrage → Vertrieb");
   if (["order_status", "damage_return", "cancellation", "invoice"].includes(triage.category) && !context.order)
     reasons.push("Keine passende Bestellung gefunden");
+  // Live shop did not answer: the reply was written without order data, a person checks it.
+  if (context.shop_unavailable) reasons.push(SHOP_UNAVAILABLE);
   if (context.order_owner_mismatch) reasons.push("Die Bestellnummer gehört zu einer anderen E-Mail-Adresse. Identität prüfen.");
   if (triage.confidence < 0.7) reasons.push(`Unsichere Einordnung (${triage.confidence})`);
   if (routing && securityReplyReason(routing, context)) reasons.push("Sicherheitsvorlage: Das Team prüft die Anfrage persönlich.");
@@ -200,7 +203,7 @@ export async function runAgent(ticket: Ticket, onStep?: OnStep): Promise<AgentRe
 
     await emit(onStep, "context", "running", "Suche Bestellung, Charge und Produkt …");
     const t0 = Date.now();
-    const context = buildContext(ticket);
+    const context = await buildContextAsync(ticket);
     contextData = context;
     steps.context = { ms: Date.now() - t0 };
     await emit(onStep, "context", "done", contextLabel(context), context);
