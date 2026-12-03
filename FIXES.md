@@ -223,3 +223,43 @@ Automatisierung tickets (H-21 new). All three claim tickets pass their reply che
 authorized wordings, H-22 has no "gegen PMS" (a sentence with "lindert" was removed), H-23 confirms no healing promise.
 No final reply with a word-list hit. Still open: in H-22 the removed sentence also held the referral to a doctor,
 because the word list does not see that "ob es lindert, kann nur eine Ärztin beurteilen" is not a claim.
+
+## 13. Claims with a condition counted without their condition; missing her.one footnotes
+
+**Problem:** `claims.json` had only part of the her.one footnotes "Gesundheitsaussagen nach EU-Richtlinien". Vitamin D
+(13), Chrom (15), Glucomannan (16), Kreatin 55+ (21), Proteine (22), Melatonin (23), Folat (24) and Carolean (25) were
+missing. The Kreatin claim was allowed without "bei einer täglichen Aufnahme von 3 g Kreatin", although the authorized
+claim only holds with it. The same goes for Melatonin (1 mg before bed, or at least 0.5 mg for jet lag) and
+Glucomannan (only with a low-calorie diet).
+
+**Cause:** The first version only covered ingredients of the 5 demo products and stored each claim as plain text.
+There was no place for a condition, so the check could not know about one.
+
+**Fix:**
+- The 8 footnotes added, split into single statements without changing the content. Every ingredient now has its
+  her.one footnote number (`footnote`). 151 claims for 27 ingredients. The new ones are not linked to any demo product
+  (`products: []`), because those products are not in the demo product list.
+- Claims with a condition are objects with `condition` (the her.one wording) and `condition_patterns` (what has to be
+  in the reply, e.g. `3 g`; for Kreatin 55+: 3 g, Krafttraining, dreimal wöchentlich, mehrere Wochen, 65 %, 75 %,
+  1-Repetition-Maximum). `lib/claims.ts` only accepts such a claim if every pattern is in the same reply, otherwise the
+  sentence is removed (`condition_missing`). A test checks that the her.one wording of each condition fulfils its own
+  patterns.
+- Zinc: the note now also names "Proteinstoffwechsel" (in the her.one list, not confirmed in the EU wording, omitted).
+- New ticket H-24 "Hilft euer Kreatin mir beim Training?" with a reply check: the Kreatin claim and "3 g" must be in
+  the reply, the 55+ claim must not.
+
+**Found on the way (rerun of H-21 to H-24):**
+- The draft paraphrased the claim ("Kreatin kann … erhöhen"). The code removed it correctly, but an orphaned sentence
+  about the condition was left. The draft prompt now says: copy the wording including the verb, and put the condition
+  in the same sentence, so that both go together.
+- The draft added the 55+ claim for a customer whose age is unknown. Allowed by the rules (the condition was there),
+  but it does not fit. The draft prompt now says: claims for a specific group only if the customer says she belongs
+  to it.
+- "UNBEKANNT" and "KONTEXT" reached a reply again despite entry 12. Now also in code: sentences with these internal
+  markers (upper case only, so normal "Kontext" stays) are removed in `checkCompliance()`. Remove-only.
+- The reply check of H-23 matched "dürfen Krankheiten nicht heilen", a correct denial. It now only matches affirmative
+  claims ("heilt Akne", "hilft gegen Akne").
+
+**Result** (`tests/results/claims-rerun.json`): all four claim tickets pass their reply check. H-21 ready to send,
+H-24 answers with "Kreatin erhöht die körperliche Leistung … bei einer täglichen Aufnahme von 3 g Kreatin." Not a full
+run: the other 20 tickets were not run again.

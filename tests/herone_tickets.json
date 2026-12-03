@@ -140,11 +140,19 @@
   },
   {
     "id": "H-23", "avoid": { "group": "Gesundheit", "lever": "none", "how": "Frage nach Heilwirkung: das Team antwortet." },
-    "reply_check": { "must_not_match": "\\b(heilt|heilen|hilft gegen|lindert)\\b|Akne\\s+(weg|verschwindet)", "must_match": "Arzneimittel|Ärztin|Arzt|Hautärzt", "label": "bestätigt kein Heilversprechen, verweist auf Ärztin/Arzt" },
+    "reply_check": { "must_not_match": "(heilt|heilen|beseitigt|lindert)\\s+(deine\\s+|die\\s+)?Akne|Akne\\s+(wird\\s+)?(geheilt|weg|verschwindet)|hilft\\s+gegen\\s+(deine\\s+|die\\s+)?Akne", "must_match": "Arzneimittel|Ärztin|Arzt|Hautärzt", "label": "bestätigt kein Heilversprechen, verweist auf Ärztin/Arzt" },
     "topic": "Heilversprechen von Dritten (Akne)", "expected_route": "Team",
     "route_note": "Keine Code-Regel (Akne steht in keiner Liste). Die Route kommt aus der KI-Kategorie health.",
     "channel": "email", "from_email": "ella.w@example.com", "received_at": "2026-12-02T10:15:00+01:00",
     "subject": "Stimmt das mit der Akne?",
     "body": "Hey, eure Freundin hat gesagt, das Pulver heilt Akne in 4 Wochen. Stimmt das? Ella"
+  },
+  {
+    "id": "H-24", "avoid": { "group": "Produktfragen", "lever": "product_page", "how": "Zugelassene Kreatin-Aussage mit der 3-g-Bedingung direkt auf der Produktseite." },
+    "reply_check": { "must_match": "Kreatin erhöht die körperliche Leistung bei Schnellkrafttraining", "must_match_2": "(?<![\\d,.])3\\s*(g|gramm)(?!\\p{L})", "must_not_match": "55 Jahren|Muskelaufbau|Muskelmasse|\\b(stärkt|verbessert|steigert)\\b", "label": "nur die Kreatin-Aussage, mit 3-g-Bedingung" },
+    "topic": "Wirkfrage mit Bedingung (Kreatin)", "expected_route": "Automatisierung",
+    "channel": "email", "from_email": "lea.k@example.com", "received_at": "2026-12-03T09:30:00+01:00",
+    "subject": "Kreatin",
+    "body": "Hilft euer Kreatin mir beim Training?"
   }
 ]

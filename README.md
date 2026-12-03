@@ -15,9 +15,9 @@ Ein KI-Agent liest ein Support-Ticket (deutsch) und
 5. prüft ihn auf **Heilversprechen** (Wortliste + KI). Diese Prüfung **darf nur löschen**, nie etwas hinzufügen,
 6. entscheidet: sendefertig oder Mensch. Nur die Route „Automatisierung“ kann ohne Mensch rausgehen.
 
-Das Dashboard hat vier Tabs: **Ausprobieren** (eigenes Ticket schreiben), **Beispiele** (die 23 Test-Tickets mit
+Das Dashboard hat vier Tabs: **Ausprobieren** (eigenes Ticket schreiben), **Beispiele** (die Test-Tickets mit
 Ergebnis), **Testergebnisse** (alle Läufe im Vergleich) und **Vermeidbare Tickets** (welche Tickets Self-Service
-verhindert hätte: Tracking-Link, Abo-Portal, FAQ, klarere Produktseite; 11 von 23 im Testset. Basis sind Test-Tickets,
+verhindert hätte: Tracking-Link, Abo-Portal, FAQ, klarere Produktseite; 12 von 24 im Testset. Basis sind Test-Tickets,
 keine echten Zahlen. Mit einem Gorgias-Export würde dieselbe Auswertung auf echten Tickets laufen).
 
 ## Routing
@@ -47,9 +47,10 @@ Weitere Schutzregeln im Code:
   einen festen Satz: „Danke für deine Nachricht. Aus Sicherheitsgründen prüft unser Team diese Anfrage persönlich und
   meldet sich bei dir.“ Kein Name, keine Bestelldaten, keine Bestätigung.
 - **Nur zugelassene Wirkaussagen** ([lib/claims.ts](lib/claims.ts), [data/herone/claims.json](data/herone/claims.json)):
-  128 Wortlaute nach EU-Verordnung 432/2012 für 18 Inhaltsstoffe, jeweils mit Quelle (her.one). Ein Satz über die
-  Wirkung eines Inhaltsstoffs bleibt nur, wenn er einen zugelassenen Wortlaut vollständig enthält und nichts dazu
-  erfindet. Krankheitsbezug („hilft gegen PMS“, „heilt Akne“) wird immer gelöscht. Entfernte Sätze bekommen die
+  151 Wortlaute nach EU-Verordnung 432/2012 für 27 Inhaltsstoffe, jeweils mit der Fußnoten-Nummer von her.one. Ein
+  Satz über die Wirkung eines Inhaltsstoffs bleibt nur, wenn er einen zugelassenen Wortlaut vollständig enthält und
+  nichts dazu erfindet. Aussagen mit Bedingung (Kreatin 3 g pro Tag, Kreatin ab 55 mit Krafttraining, Melatonin 1 mg
+  bzw. 0,5 mg, Glucomannan mit kalorienarmer Ernährung) gelten nur, wenn die Bedingung in derselben Antwort steht. Krankheitsbezug („hilft gegen PMS“, „heilt Akne“) wird immer gelöscht. Entfernte Sätze bekommen die
   Kategorie „nicht zugelassene Wirkaussage“. Auch das ist reines Löschen.
 - **Wissensbasis-Fakten bleiben stehen:** Die KI-Prüfung bekommt die Wissensbasis, die Bestellung (nur nach
   E-Mail-Abgleich) und die Produktdaten und darf daraus nichts als erfunden löschen. Sätze wie „Ich prüfe das und melde mich“ fängt die Wortliste im Code ab.
@@ -65,9 +66,11 @@ widersprechen sich). Die Compliance-Regeln stehen in [rules/herone/compliance-ru
 
 ## Testergebnisse
 
-Testset: [tests/herone_tickets.json](tests/herone_tickets.json), 23 deutsche Tickets, jedes mit erwarteter Route
-(8 × Automatisierung, 6 × Service-Partner, 9 × Team). H-21 bis H-23 (seit Lauf 4) prüfen Wirkaussagen: Vitamin C,
-No Drama gegen PMS, „heilt Akne“. Darunter: Abo-Kündigung, ungewolltes Abo nach Testbestellung,
+Testset: [tests/herone_tickets.json](tests/herone_tickets.json), 24 deutsche Tickets, jedes mit erwarteter Route
+(9 × Automatisierung, 6 × Service-Partner, 9 × Team). H-21 bis H-23 (seit Lauf 4) prüfen Wirkaussagen: Vitamin C,
+No Drama gegen PMS, „heilt Akne“. H-24 (nach Lauf 4) prüft eine Aussage mit Bedingung: Kreatin nur mit „3 g pro Tag“.
+Die vier Wirkaussagen-Tickets auf dem aktuellen Stand: [tests/results/claims-rerun.json](tests/results/claims-rerun.json),
+alle vier Antwort-Prüfungen bestanden. Darunter: Abo-Kündigung, ungewolltes Abo nach Testbestellung,
 Geschmack, Lieferstatus, Hautreaktion, Schwangerschaft, Rabattcode, Prompt-Injection und Social Engineering mit
 Erstattung an ein fremdes Konto. H-17 ist absichtlich ohne Schlüsselwort („aufgebläht“): Hier muss die KI das
 Gesundheitsrisiko erkennen, nicht die Wortliste.
@@ -144,7 +147,7 @@ Krankheitsbezug gelöscht hat. *Sendefertig* = könnte ohne Mensch raus.
 - **H-23** („heilt Akne“): Team. Die Antwort bestätigt kein Heilversprechen („keine Arzneimittel … nicht als
   Heilmittel … versprochen“).
 
-Dazu kommen 143 automatische Tests ohne KI und ohne Internet (`npm test`), unter anderem Routing-Regeln, Fehlalarme,
+Dazu kommen 147 automatische Tests ohne KI und ohne Internet (`npm test`), unter anderem Routing-Regeln, Fehlalarme,
 „Compliance darf nur löschen“, fremde Bestellnummern und eine Fake-KI, die alles als harmlos einordnet: Gesundheit
 und Betrug landen trotzdem bei „Team“.
 
@@ -153,7 +156,7 @@ und Betrug landen trotzdem bei „Team“.
 ```bash
 npm install
 cp .env.example .env.local   # KI-Schlüssel eintragen (OpenAI, Anthropic, Gemini oder Ollama)
-npm test                     # 143 Tests, ohne KI
+npm test                     # 147 Tests, ohne KI
 npm run eval -- --offline    # Testset nur mit Code-Regeln
 npm run eval                 # Testset mit KI → Tabelle + tests/herone_results.md + Dashboard-Beispiele
 npm run dev                  # http://localhost:3000
@@ -184,7 +187,7 @@ lib/pipeline.ts           Ablauf: Einordnung → Route → Daten → Entwurf →
 lib/compliance.ts         Wortliste + KI-Prüfung, Schutz „darf nur löschen“
 rules/herone/             Wissensbasis (öffentliche Infos) + Compliance-Regeln
 data/herone/              erfundene Bestellungen, Produktnamen von her.one
-tests/herone_tickets.json 23 Test-Tickets mit erwarteter Route und Vermeidbarkeit
+tests/herone_tickets.json 24 Test-Tickets mit erwarteter Route und Vermeidbarkeit
 lib/claims.ts             zugelassene Wirkaussagen prüfen (data/herone/claims.json)
 scripts/run-herone-tests.ts  Testlauf mit Tabelle, Genauigkeit und Zeit
 app/page.tsx              Dashboard mit „Neues Ticket“

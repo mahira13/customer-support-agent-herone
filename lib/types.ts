@@ -154,7 +154,7 @@ export type ComplianceResult = {
   /** Code put "Unser Team meldet sich bei dir." back after the review removed it (only on tickets for a human). */
   team_follow_up_restored?: boolean;
   /** Sentences code removed because they were disease claims or effect claims without an authorized wording. */
-  claims_removed?: { sentence: string; kind: "disease_claim" | "unapproved_claim"; ingredients: string[] }[];
+  claims_removed?: { sentence: string; kind: "disease_claim" | "unapproved_claim" | "condition_missing"; ingredients: string[] }[];
 };
 
 // ---------- Final result ----------

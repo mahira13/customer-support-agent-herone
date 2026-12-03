@@ -53,7 +53,8 @@ Der Satz „Unser Team meldet sich bei dir.“ (bzw. „bei Ihnen“) ist erlaub
 ${claimIngredients().length ? `WIRKAUSSAGEN: Ein Satz darüber, was ein Inhaltsstoff oder Produkt im Körper bewirkt, darf nur stehen bleiben,
 wenn er einer ZUGELASSENEN WIRKAUSSAGE unten entspricht (gleiche Bedeutung, fast wörtlich). Alles andere löschen
 (Kategorie unapproved_claim). Aussagen mit Krankheitsbezug („hilft gegen“, „heilt“, „lindert“, „gegen PMS“, „gegen Akne“)
-immer löschen (Kategorie health_claim). Ein Satz, der sagt, dass ein Produkt kein Heilmittel ist oder dass eine Ärztin
+immer löschen (Kategorie health_claim). Eine Aussage mit „NUR MIT BEDINGUNG“ ist nur erlaubt, wenn die Bedingung in
+derselben Antwort steht, sonst löschen (Kategorie unapproved_claim). Ein Satz, der sagt, dass ein Produkt kein Heilmittel ist oder dass eine Ärztin
 die richtige Ansprechpartnerin ist, ist erlaubt.
 
 ZUGELASSENE WIRKAUSSAGEN (EU-Verordnung 432/2012, Quelle her.one):
@@ -162,8 +163,19 @@ ${rule_hits_draft.length
         explanation_de:
           f.kind === "disease_claim"
             ? "Aussage mit Krankheitsbezug. Vom Code entfernt."
-            : "Wirkaussage ohne zugelassenen Wortlaut. Vom Code entfernt.",
+            : f.kind === "condition_missing"
+              ? "Zugelassene Aussage, aber ihre Bedingung fehlt in der Antwort. Vom Code entfernt."
+              : "Wirkaussage ohne zugelassenen Wortlaut. Vom Code entfernt.",
       });
+    review.verdict = final_reply_de.trim() ? "revised" : "block";
+    if (review.verdict === "revised") review.revised_reply_de = final_reply_de;
+  }
+  // Internal markers of the knowledge base must never reach a customer ("… steht im KONTEXT als UNBEKANNT").
+  const internal = final_reply_de ? internalMarkerSentences(final_reply_de) : [];
+  if (internal.length) {
+    final_reply_de = removeSentences(final_reply_de, internal);
+    for (const q of internal)
+      review.issues.push({ quote: q, rule: "Interne Markierung", category: "other", explanation_de: "Interner Begriff aus der Wissensbasis. Vom Code entfernt." });
     review.verdict = final_reply_de.trim() ? "revised" : "block";
     if (review.verdict === "revised") review.revised_reply_de = final_reply_de;
   }
@@ -181,6 +193,15 @@ ${rule_hits_draft.length
     },
     meta,
   };
+}
+
+// ---------- internal markers (pure code, tested in tests/claims.test.ts) ----------
+
+const INTERNAL = /(?<![\p{L}])(UNBEKANNT|KONTEXT|WISSENSBASIS|FAQ-Abschnitt)(?![\p{L}])/u; // upper case on purpose: "Kontext" in normal German stays
+
+/** Sentences that contain an internal marker of the prompt or knowledge base. */
+export function internalMarkerSentences(text: string): string[] {
+  return text.split("\n").flatMap((l) => l.split(/(?<=[.!?])\s+/)).filter((s) => INTERNAL.test(s));
 }
 
 // ---------- "only remove" guard (pure code, tested in tests/remove-only.test.ts) ----------

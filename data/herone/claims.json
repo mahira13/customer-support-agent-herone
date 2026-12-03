@@ -1,5 +1,5 @@
 {
-  "_info": "Zugelassene Wirkaussagen (EU-Verordnung 432/2012) für Inhaltsstoffe der HER ONE Produkte. Quelle: nur öffentliche her.one-Seiten und das EU-Register. Die Sammelsätze von her.one sind in Einzelaussagen geteilt, der Inhalt ist unverändert. Was sich nicht bestätigen ließ, fehlt. Stand 03.12.2026. Inoffizielle Fallstudie.",
+  "_info": "Zugelassene Wirkaussagen (EU-Verordnung 432/2012) für Inhaltsstoffe der HER ONE Produkte. Quelle: die Fußnoten „Gesundheitsaussagen nach EU-Richtlinien“ auf her.one (Nummer im Feld footnote); Magnesium zusätzlich gegen EU-VO 432/2012 geprüft. Die Sammelsätze sind in Einzelaussagen geteilt, der Inhalt ist unverändert. Aussagen mit Bedingung (Feld condition) gelten nur, wenn die Bedingung in derselben Antwort steht. Was sich nicht bestätigen ließ, fehlt (siehe note). Stand 03.12.2026. Inoffizielle Fallstudie.",
   "product_sources": {
     "HO-IB-AIO": "her.one/pages/inner-beauty-vorteile (Liste der Inhaltsstoffe)",
     "HO-NO-DRAMA": "her.one/de-at/pages/nahrwerttabelle-no-drama-html (Nährwerttabelle)",
@@ -32,7 +32,8 @@
         "Vitamin C trägt zur Verringerung von Müdigkeit und Ermüdung bei.",
         "Vitamin C trägt zur Regeneration der reduzierten Form von Vitamin E bei.",
         "Vitamin C trägt zur Erhöhung der Eisenaufnahme bei."
-      ]
+      ],
+      "footnote": "⁴"
     },
     {
       "ingredient": "Vitamin B6",
@@ -55,7 +56,8 @@
         "Vitamin B6 trägt zu einer normalen Funktion des Immunsystems bei.",
         "Vitamin B6 trägt zur Verringerung von Müdigkeit und Ermüdung bei.",
         "Vitamin B6 trägt zur Regulierung der Hormontätigkeit bei."
-      ]
+      ],
+      "footnote": "³"
     },
     {
       "ingredient": "Vitamin B12",
@@ -76,7 +78,8 @@
         "Vitamin B12 trägt zu einer normalen Funktion des Immunsystems bei.",
         "Vitamin B12 trägt zur Verringerung von Müdigkeit und Ermüdung bei.",
         "Vitamin B12 hat eine Funktion bei der Zellteilung."
-      ]
+      ],
+      "footnote": "²"
     },
     {
       "ingredient": "Riboflavin",
@@ -99,7 +102,8 @@
         "Riboflavin trägt zu einem normalen Eisenstoffwechsel bei.",
         "Riboflavin trägt zum Schutz der Zellen vor oxidativem Stress bei.",
         "Riboflavin trägt zur Verringerung von Müdigkeit und Ermüdung bei."
-      ]
+      ],
+      "footnote": "⁹"
     },
     {
       "ingredient": "Thiamin",
@@ -117,7 +121,8 @@
         "Thiamin trägt zu einer normalen Funktion des Nervensystems bei.",
         "Thiamin trägt zu einer normalen psychischen Funktion bei.",
         "Thiamin trägt zu einer normalen Herzfunktion bei."
-      ]
+      ],
+      "footnote": "¹⁷"
     },
     {
       "ingredient": "Niacin",
@@ -137,7 +142,8 @@
         "Niacin trägt zur Erhaltung normaler Schleimhäute bei.",
         "Niacin trägt zur Erhaltung normaler Haut bei.",
         "Niacin trägt zur Verringerung von Müdigkeit und Ermüdung bei."
-      ]
+      ],
+      "footnote": "¹⁰"
     },
     {
       "ingredient": "Pantothensäure",
@@ -155,7 +161,8 @@
         "Pantothensäure trägt zu einer normalen Synthese und zu einem normalen Stoffwechsel von Steroidhormonen und einigen Neurotransmittern bei.",
         "Pantothensäure trägt zu einer normalen geistigen Leistung bei.",
         "Pantothensäure trägt zur Verringerung von Müdigkeit und Ermüdung bei."
-      ]
+      ],
+      "footnote": "¹⁴"
     },
     {
       "ingredient": "Biotin",
@@ -176,7 +183,8 @@
         "Biotin trägt zur Erhaltung normaler Haare bei.",
         "Biotin trägt zur Erhaltung normaler Schleimhäute bei.",
         "Biotin trägt zur Erhaltung normaler Haut bei."
-      ]
+      ],
+      "footnote": "¹¹"
     },
     {
       "ingredient": "Vitamin A",
@@ -192,7 +200,8 @@
         "Vitamin A trägt zur Erhaltung normaler Sehkraft bei.",
         "Vitamin A trägt zu einer normalen Funktion des Immunsystems bei.",
         "Vitamin A hat eine Funktion bei der Zellspezialisierung."
-      ]
+      ],
+      "footnote": "¹²"
     },
     {
       "ingredient": "Vitamin E",
@@ -203,7 +212,8 @@
       "source": "https://her.one/pages/inner-beauty-vorteile (Abschnitt „Gesundheitsaussagen nach EU-Richtlinien“, gleiche Liste auf her.one/pages/no-drama)",
       "claims": [
         "Vitamin E trägt dazu bei, die Zellen vor oxidativem Stress zu schützen."
-      ]
+      ],
+      "footnote": "²⁶"
     },
     {
       "ingredient": "Calcium",
@@ -222,7 +232,8 @@
         "Calcium trägt zu einer normalen Signalübertragung zwischen den Nervenzellen bei.",
         "Calcium trägt zu einem normalen Energiestoffwechsel bei.",
         "Calcium trägt zu einer normalen Funktion von Verdauungsenzymen bei."
-      ]
+      ],
+      "footnote": "¹"
     },
     {
       "ingredient": "Zink",
@@ -232,7 +243,7 @@
         "HO-NO-DRAMA"
       ],
       "source": "https://her.one/pages/inner-beauty-vorteile (Abschnitt „Gesundheitsaussagen nach EU-Richtlinien“, gleiche Liste auf her.one/pages/no-drama)",
-      "note": "„Energiestoffwechsel“ steht in der her.one-Liste, ließ sich im EU-Wortlaut für Zink nicht bestätigen. Deshalb weggelassen.",
+      "note": "„Energiestoffwechsel“ und „Proteinstoffwechsel“ stehen in der her.one-Liste, ließen sich im EU-Wortlaut für Zink nicht bestätigen. Deshalb weggelassen.",
       "claims": [
         "Zink trägt zu einem normalen Säure-Basen-Stoffwechsel bei.",
         "Zink trägt zu einem normalen Kohlenhydrat-Stoffwechsel bei.",
@@ -252,7 +263,8 @@
         "Zink trägt zur Erhaltung normaler Sehkraft bei.",
         "Zink trägt zum Schutz der Zellen vor oxidativem Stress bei.",
         "Zink hat eine Funktion bei der Zellteilung."
-      ]
+      ],
+      "footnote": "⁸"
     },
     {
       "ingredient": "Selen",
@@ -269,7 +281,8 @@
         "Selen trägt zu einer normalen Funktion des Immunsystems bei.",
         "Selen trägt zur Erhaltung normaler Nägel bei.",
         "Selen trägt zur Erhaltung normaler Haare bei."
-      ]
+      ],
+      "footnote": "⁶"
     },
     {
       "ingredient": "Kupfer",
@@ -287,7 +300,8 @@
         "Kupfer trägt zu einer normalen Pigmentierung von Haut und Haaren bei.",
         "Kupfer trägt zu einem normalen Eisentransport im Körper bei.",
         "Kupfer trägt zu einer normalen Bindegewebsbildung bei."
-      ]
+      ],
+      "footnote": "⁷"
     },
     {
       "ingredient": "Mangan",
@@ -302,7 +316,8 @@
         "Mangan trägt zu einer normalen Bindegewebsbildung bei.",
         "Mangan trägt zum Schutz der Zellen vor oxidativem Stress bei.",
         "Mangan trägt zu einem normalen Energiestoffwechsel bei."
-      ]
+      ],
+      "footnote": "⁵"
     },
     {
       "ingredient": "Magnesium",
@@ -323,7 +338,8 @@
         "Magnesium trägt zur Erhaltung normaler Knochen bei.",
         "Magnesium trägt zur Erhaltung normaler Zähne bei.",
         "Magnesium hat eine Funktion bei der Zellteilung."
-      ]
+      ],
+      "footnote": "¹⁸"
     },
     {
       "ingredient": "Eisen",
@@ -340,7 +356,8 @@
         "Eisen trägt zu einer normalen Funktion des Immunsystems bei.",
         "Eisen trägt zur Verringerung von Müdigkeit und Ermüdung bei.",
         "Eisen hat eine Funktion bei der Zellteilung."
-      ]
+      ],
+      "footnote": "¹⁹"
     },
     {
       "ingredient": "Kreatin",
@@ -350,11 +367,151 @@
       "products": [
         "HO-KREA-120"
       ],
-      "source": "https://her.one/pages/inner-beauty-vorteile (Abschnitt „Gesundheitsaussagen nach EU-Richtlinien“, gleiche Liste auf her.one/pages/no-drama)",
+      "source": "her.one, „Gesundheitsaussagen nach EU-Richtlinien“ (z. B. her.one/pages/inner-beauty-vorteile)",
       "claims": [
-        "Kreatin erhöht die körperliche Leistung bei Schnellkrafttraining im Rahmen kurzzeitiger intensiver körperlicher Betätigung."
+        {
+          "text": "Kreatin erhöht die körperliche Leistung bei Schnellkrafttraining im Rahmen kurzzeitiger intensiver körperlicher Betätigung.",
+          "condition": "bei einer täglichen Aufnahme von 3 g Kreatin",
+          "condition_patterns": [
+            "(?<![\\d,.])3\\s*(g|gramm)(?!\\p{L})"
+          ]
+        },
+        {
+          "text": "Die tägliche Einnahme von Kreatin kann die Muskelleistung älterer Menschen ab 55 Jahren unterstützen, die regelmäßig Krafttraining betreiben.",
+          "condition": "Die positive Wirkung stellt sich bei einer täglichen Aufnahme von 3 g Kreatin in Verbindung mit Krafttraining ein, bei dem die Belastung im Laufe der Zeit gesteigert werden kann und das mindestens dreimal wöchentlich über mehrere Wochen mit einer Intensität von mindestens 65 % bis 75 % des 1-Repetition-Maximums betrieben werden sollte.",
+          "condition_patterns": [
+            "(?<![\\d,.])3\\s*(g|gramm)(?!\\p{L})",
+            "krafttraining",
+            "dreimal|drei\\s*mal|3\\s*(x|×|mal)",
+            "wöchentlich|pro\\s+woche|in\\s+der\\s+woche",
+            "mehrere(n)?\\s+wochen",
+            "65\\s*%",
+            "75\\s*%",
+            "repetition|1\\s*rm|wiederholungsmaximum"
+          ]
+        }
       ],
-      "note": "Gilt laut Quelle bei einer täglichen Aufnahme von 3 g Kreatin."
+      "footnote": "²⁰, ²¹"
+    },
+    {
+      "ingredient": "Vitamin D",
+      "aliases": [],
+      "products": [],
+      "footnote": "¹³",
+      "claims": [
+        "Vitamin D trägt zu einer normalen Aufnahme und Verwertung von Calcium und Phosphor bei.",
+        "Vitamin D trägt zu einem normalen Calciumspiegel im Blut bei.",
+        "Vitamin D trägt zur Erhaltung normaler Knochen bei.",
+        "Vitamin D trägt zur Erhaltung einer normalen Muskelfunktion bei.",
+        "Vitamin D trägt zur Erhaltung normaler Zähne bei.",
+        "Vitamin D trägt zu einer normalen Funktion des Immunsystems bei.",
+        "Vitamin D hat eine Funktion bei der Zellteilung."
+      ],
+      "source": "her.one, „Gesundheitsaussagen nach EU-Richtlinien“ (z. B. her.one/pages/inner-beauty-vorteile)",
+      "note": "Produkt nicht in der Demo-Produktliste. Die Aussage ist hinterlegt, aber keinem Produkt zugeordnet."
+    },
+    {
+      "ingredient": "Chrom",
+      "aliases": [],
+      "products": [],
+      "footnote": "¹⁵",
+      "claims": [
+        "Chrom trägt zu einem normalen Stoffwechsel von Makronährstoffen bei.",
+        "Chrom trägt zur Aufrechterhaltung eines normalen Blutzuckerspiegels bei."
+      ],
+      "source": "her.one, „Gesundheitsaussagen nach EU-Richtlinien“ (z. B. her.one/pages/inner-beauty-vorteile)",
+      "note": "Produkt nicht in der Demo-Produktliste. Die Aussage ist hinterlegt, aber keinem Produkt zugeordnet."
+    },
+    {
+      "ingredient": "Glucomannan",
+      "aliases": [],
+      "products": [],
+      "footnote": "¹⁶",
+      "claims": [
+        {
+          "text": "Glucomannan trägt im Rahmen einer kalorienarmen Ernährung zum Gewichtsverlust bei.",
+          "condition": "im Rahmen einer kalorienarmen Ernährung",
+          "condition_patterns": [
+            "kalorienarm"
+          ]
+        }
+      ],
+      "source": "her.one, „Gesundheitsaussagen nach EU-Richtlinien“ (z. B. her.one/pages/inner-beauty-vorteile)",
+      "note": "Produkt nicht in der Demo-Produktliste. Die Aussage ist hinterlegt, aber keinem Produkt zugeordnet."
+    },
+    {
+      "ingredient": "Proteine",
+      "aliases": [
+        "Protein",
+        "Eiweiß"
+      ],
+      "products": [],
+      "footnote": "²²",
+      "claims": [
+        "Proteine tragen zur Zunahme der Muskelmasse bei.",
+        "Proteine tragen zur Erhaltung der Muskelmasse bei.",
+        "Proteine tragen zur Erhaltung normaler Knochen bei."
+      ],
+      "source": "her.one, „Gesundheitsaussagen nach EU-Richtlinien“ (z. B. her.one/pages/inner-beauty-vorteile)",
+      "note": "Produkt nicht in der Demo-Produktliste. Die Aussage ist hinterlegt, aber keinem Produkt zugeordnet."
+    },
+    {
+      "ingredient": "Melatonin",
+      "aliases": [],
+      "products": [],
+      "footnote": "²³",
+      "claims": [
+        {
+          "text": "Melatonin trägt dazu bei, die Einschlafzeit zu verkürzen.",
+          "condition": "Die positive Wirkung stellt sich ein, wenn kurz vor dem Schlafengehen 1 mg Melatonin aufgenommen wird.",
+          "condition_patterns": [
+            "(?<![\\d,.])1\\s*mg",
+            "schlafengehen|zubettgehen|vor\\s+dem\\s+schlafen"
+          ]
+        },
+        {
+          "text": "Melatonin trägt zur Linderung der subjektiven Jetlag-Empfindung bei.",
+          "condition": "Die positive Wirkung stellt sich ein, wenn am ersten Reisetag kurz vor dem Schlafengehen sowie an den ersten Tagen nach der Ankunft am Zielort mindestens 0,5 mg Melatonin aufgenommen werden.",
+          "condition_patterns": [
+            "0[,.]5\\s*mg",
+            "reisetag",
+            "ankunft"
+          ]
+        }
+      ],
+      "source": "her.one, „Gesundheitsaussagen nach EU-Richtlinien“ (z. B. her.one/pages/inner-beauty-vorteile)",
+      "note": "Produkt nicht in der Demo-Produktliste. Die Aussage ist hinterlegt, aber keinem Produkt zugeordnet."
+    },
+    {
+      "ingredient": "Folat",
+      "aliases": [
+        "Folsäure"
+      ],
+      "products": [],
+      "footnote": "²⁴",
+      "claims": [
+        "Folat trägt zu einer normalen Blutbildung bei.",
+        "Folat trägt zu einem normalen Homocystein-Stoffwechsel bei.",
+        "Folat trägt zu einer normalen psychischen Funktion bei.",
+        "Folat trägt zur normalen Funktion des Immunsystems bei.",
+        "Folat trägt zur Verringerung von Müdigkeit und Ermüdung bei.",
+        "Folat hat eine Funktion bei der Zellteilung."
+      ],
+      "source": "her.one, „Gesundheitsaussagen nach EU-Richtlinien“ (z. B. her.one/pages/inner-beauty-vorteile)",
+      "note": "Produkt nicht in der Demo-Produktliste. Die Aussage ist hinterlegt, aber keinem Produkt zugeordnet."
+    },
+    {
+      "ingredient": "Carolean",
+      "aliases": [
+        "Carolean™"
+      ],
+      "products": [],
+      "footnote": "²⁵",
+      "claims": [
+        "Carolean hilft, das Sättigungsgefühl zu steigern."
+      ],
+      "source": "her.one, „Gesundheitsaussagen nach EU-Richtlinien“ (z. B. her.one/pages/inner-beauty-vorteile)",
+      "note": "Produkt nicht in der Demo-Produktliste. Die Aussage ist hinterlegt, aber keinem Produkt zugeordnet."
     },
     {
       "ingredient": "Kollagen",

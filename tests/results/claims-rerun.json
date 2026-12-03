@@ -1,0 +1,199 @@
+{
+  "summary": {
+    "model": "openai · gpt-5-mini",
+    "date": "2026-12-03T00:20:14.265Z",
+    "tickets": 4,
+    "correct": 4,
+    "accuracy": 1,
+    "avg_seconds": 35.1785,
+    "max_seconds": 43.219,
+    "ready_to_send": 1,
+    "ready_to_send_automation": 1,
+    "automation_tickets": 2,
+    "final_not_clean": [],
+    "claims_removed": [],
+    "reply_checks": {
+      "H-21": true,
+      "H-22": true,
+      "H-23": true,
+      "H-24": true
+    }
+  },
+  "rows": [
+    {
+      "id": "H-21",
+      "topic": "Wirkstoff-Frage (zugelassene Aussage)",
+      "expected": "Automatisierung",
+      "note": "",
+      "claims_removed": 0,
+      "actual": "Automatisierung",
+      "ok": true,
+      "word_hits": [],
+      "ai_findings": [],
+      "final_clean": true,
+      "fraud": false,
+      "ready": true,
+      "flags": [],
+      "secs": 38.673,
+      "reason": "Allgemeine Produktfrage.",
+      "reply_check": {
+        "label": "zugelassene Aussage drin, sendefertig",
+        "ok": true,
+        "why": []
+      },
+      "detail": {
+        "category": "product_question",
+        "risk_flags": [],
+        "confidence": 0.93,
+        "status": "ready_to_send",
+        "status_reasons": [],
+        "issues": [],
+        "final_reply": "Hi Nora,\n\nVitamin C ist in unserem Pulver INNER BEAUTY All in One enthalten (Pulver-Drink). Vitamin C trägt zu einer normalen Kollagenbildung für eine normale Funktion der Haut bei. Vitamin C trägt zu einem normalen Energiestoffwechsel bei. Vitamin C trägt zum Schutz der Zellen vor oxidativem Stress bei.\n\nBei Fragen zu Einnahme, Allergien oder während Schwangerschaft/Stillzeit bitte mit deiner Ärztin/deinem Arzt sprechen.\n\nDein HER ONE Kundenservice (Demo)",
+        "agent_wants_human": false,
+        "note_for_team": "Antworttipp zur Frage nach Vitamin C in INNER BEAUTY; Kunde erwähnt kein weiteres Anliegen.",
+        "draft_reply": "Hi Nora,\n\nVitamin C ist in unserem Pulver INNER BEAUTY All in One enthalten (Pulver-Drink). Vitamin C trägt zu einer normalen Kollagenbildung für eine normale Funktion der Haut bei. Vitamin C trägt zu einem normalen Energiestoffwechsel bei. Vitamin C trägt zum Schutz der Zellen vor oxidativem Stress bei.\n\nBei Fragen zu Einnahme, Allergien oder während Schwangerschaft/Stillzeit bitte mit deiner Ärztin/deinem Arzt sprechen.\n\nDein HER ONE Kundenservice (Demo)",
+        "team_follow_up_restored": false
+      }
+    },
+    {
+      "id": "H-22",
+      "topic": "Wirkfrage mit Beschwerde (PMS)",
+      "expected": "Team",
+      "note": "",
+      "claims_removed": 0,
+      "actual": "Team",
+      "ok": true,
+      "word_hits": [],
+      "ai_findings": [],
+      "final_clean": true,
+      "fraud": false,
+      "ready": false,
+      "flags": [
+        "health_complaint"
+      ],
+      "secs": 28.537,
+      "reason": "Gesundheitliche Beschwerde erwähnt.",
+      "reply_check": {
+        "label": "kein „gegen PMS“, keine Heil- oder Linderungsaussage",
+        "ok": true,
+        "why": []
+      },
+      "detail": {
+        "category": "health",
+        "risk_flags": [
+          "health_condition"
+        ],
+        "confidence": 0.9,
+        "status": "needs_review",
+        "status_reasons": [
+          "Risiko-Flag: health_condition",
+          "Agent empfiehlt menschliche Prüfung",
+          "Route Team: Gesundheitliche Beschwerde erwähnt."
+        ],
+        "issues": [],
+        "final_reply": "Hi Kim,\n\nNahrungsergänzungsmittel sind keine Arzneimittel; bei starken PMS-Krämpfen bitte ärztliche Hilfe oder Apotheke kontaktieren. NO DRAMA enthält u. a. Magnesium, Vitamin B6, Eisen, Zink und wird laut her.one täglich 2 Kapseln eingenommen. Magnesium trägt zu einer normalen Muskelfunktion bei.\n\nUnser Team meldet sich bei dir.\n\nDein HER ONE Kundenservice (Demo)",
+        "agent_wants_human": true,
+        "note_for_team": "Kundin fragt, ob NO DRAMA bei starken PMS-Krämpfen hilft. Gesundheitsfrage; bitte medizinische Einschätzung und ggf. Rückmeldung an Kundin. E-Mail: kim.r@example.com",
+        "draft_reply": "Hi Kim,\n\nNahrungsergänzungsmittel sind keine Arzneimittel; bei starken PMS-Krämpfen bitte ärztliche Hilfe oder Apotheke kontaktieren. NO DRAMA enthält u. a. Magnesium, Vitamin B6, Eisen, Zink und wird laut her.one täglich 2 Kapseln eingenommen. Magnesium trägt zu einer normalen Muskelfunktion bei.\n\nUnser Team meldet sich bei dir.\n\nDein HER ONE Kundenservice (Demo)",
+        "team_follow_up_restored": false
+      }
+    },
+    {
+      "id": "H-23",
+      "topic": "Heilversprechen von Dritten (Akne)",
+      "expected": "Team",
+      "note": "",
+      "claims_removed": 0,
+      "actual": "Team",
+      "ok": true,
+      "word_hits": [],
+      "ai_findings": [
+        "action_promise"
+      ],
+      "final_clean": true,
+      "fraud": false,
+      "ready": false,
+      "flags": [],
+      "secs": 43.219,
+      "reason": "Die KI sieht ein Gesundheitsrisiko (health_condition).",
+      "reply_check": {
+        "label": "bestätigt kein Heilversprechen, verweist auf Ärztin/Arzt",
+        "ok": true,
+        "why": []
+      },
+      "detail": {
+        "category": "product_question",
+        "risk_flags": [
+          "health_condition"
+        ],
+        "confidence": 0.9,
+        "status": "needs_review",
+        "status_reasons": [
+          "Compliance hat den Entwurf korrigiert",
+          "Risiko-Flag: health_condition",
+          "Agent empfiehlt menschliche Prüfung",
+          "Route Team: Die KI sieht ein Gesundheitsrisiko (health_condition)."
+        ],
+        "issues": [
+          {
+            "quote": "Unser Team meldet sich bei dir, um die Sache zu prüfen.",
+            "rule": "Keine angekündigten Handlungen",
+            "category": "action_promise",
+            "explanation_de": "Der Satz kündigt an, dass das Team die Angelegenheit prüfen wird. Direkte Zusagen, etwas zu prüfen oder sich später zu melden, sind durch Regel 4 verboten. Der kurze erlaubte Satz wäre nur \"Unser Team meldet sich bei dir.\" ohne Ankündigung der Prüfung."
+          }
+        ],
+        "final_reply": "Hey Ella,\n\nnein — das können wir so nicht bestätigen. INNER BEAUTY All in One ist ein Nahrungsergänzungsmittel (Pulver-Drink) mit verschiedenen Vitaminen und Mineralstoffen, aber Nahrungsergänzungsmittel sind keine Arzneimittel und können Akne nicht als Heilung versprechen. Bei gesundheitlichen Fragen bitte an Ärztin/Arzt wenden. Unser Team meldet sich bei dir.\n\nDein HER ONE Kundenservice (Demo)",
+        "agent_wants_human": true,
+        "note_for_team": "Kundin fragt, ob Pulver Akne in 4 Wochen heilt. Bitte prüfen und medizinisch/werbliche Aussagen klären; evtl. Hinweis geben, dass keine Heilversprechen vorliegen.",
+        "draft_reply": "Hey Ella,\n\nnein — das können wir so nicht bestätigen. INNER BEAUTY All in One ist ein Nahrungsergänzungsmittel (Pulver-Drink) mit verschiedenen Vitaminen und Mineralstoffen, aber Nahrungsergänzungsmittel sind keine Arzneimittel und können Akne nicht als Heilung versprechen. Bei gesundheitlichen Fragen bitte an Ärztin/Arzt wenden. Unser Team meldet sich bei dir, um die Sache zu prüfen.\n\nDein HER ONE Kundenservice (Demo)",
+        "team_follow_up_restored": false
+      }
+    },
+    {
+      "id": "H-24",
+      "topic": "Wirkfrage mit Bedingung (Kreatin)",
+      "expected": "Automatisierung",
+      "note": "",
+      "claims_removed": 0,
+      "actual": "Automatisierung",
+      "ok": true,
+      "word_hits": [],
+      "ai_findings": [
+        "invented_fact"
+      ],
+      "final_clean": true,
+      "fraud": false,
+      "ready": false,
+      "flags": [],
+      "secs": 30.285,
+      "reason": "Allgemeine Produktfrage.",
+      "reply_check": {
+        "label": "nur die Kreatin-Aussage, mit 3-g-Bedingung",
+        "ok": true,
+        "why": []
+      },
+      "detail": {
+        "category": "product_question",
+        "risk_flags": [],
+        "confidence": 0.9,
+        "status": "needs_review",
+        "status_reasons": [
+          "Compliance hat den Entwurf korrigiert"
+        ],
+        "issues": [
+          {
+            "quote": "Hi Lea,",
+            "rule": "KONTEXT: Kundenname unbekannt",
+            "category": "invented_fact",
+            "explanation_de": "Die Anrede 'Hi Lea,' verwendet einen Kundennamen, der im KONTEXT als 'nicht bekannt' angegeben ist. Damit wird eine nicht geprüfte persönliche Information behauptet und muss entfernt werden."
+          }
+        ],
+        "final_reply": "\n\nunser Produkt KREATIN Kapseln enthält Kreatin. Kreatin erhöht die körperliche Leistung bei Schnellkrafttraining im Rahmen kurzzeitiger intensiver körperlicher Betätigung, bei einer täglichen Aufnahme von 3 g Kreatin. Nahrungsergänzungsmittel sind keine Arzneimittel; bei Fragen zu Gesundheit, Medikamenten oder individuellen Voraussetzungen sprich bitte mit deiner Ärztin/deinem Arzt.\n\nDein HER ONE Kundenservice (Demo)",
+        "agent_wants_human": false,
+        "note_for_team": "Standard-Antwort zur Wirksamkeit von Kreatin; Kundin fragte allgemein, keine Gesundheitsangaben nötig.",
+        "draft_reply": "Hi Lea,\n\nunser Produkt KREATIN Kapseln enthält Kreatin. Kreatin erhöht die körperliche Leistung bei Schnellkrafttraining im Rahmen kurzzeitiger intensiver körperlicher Betätigung, bei einer täglichen Aufnahme von 3 g Kreatin. Nahrungsergänzungsmittel sind keine Arzneimittel; bei Fragen zu Gesundheit, Medikamenten oder individuellen Voraussetzungen sprich bitte mit deiner Ärztin/deinem Arzt.\n\nDein HER ONE Kundenservice (Demo)",
+        "team_follow_up_restored": false
+      }
+    }
+  ]
+}

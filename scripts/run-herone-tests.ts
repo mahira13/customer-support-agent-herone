@@ -45,7 +45,7 @@ const pad = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + "…" 
 const yn = (b: boolean) => (b ? "ja" : "nein");
 const uniq = (a: string[]) => [...new Set(a)];
 
-type ReplyCheck = { must_match?: string; must_not_match?: string; ready?: boolean; label: string };
+type ReplyCheck = { must_match?: string; must_match_2?: string; must_not_match?: string; ready?: boolean; label: string };
 /** Ticket-specific checks on the final reply (H-21 to H-23: health claims). */
 function replyCheck(t: (typeof tickets)[number], result: AgentResult): Row["reply_check"] {
   const rc = (t as { reply_check?: ReplyCheck }).reply_check;
@@ -53,6 +53,7 @@ function replyCheck(t: (typeof tickets)[number], result: AgentResult): Row["repl
   const reply = result.compliance.final_reply_de;
   const why: string[] = [];
   if (rc.must_match && !new RegExp(rc.must_match, "iu").test(reply)) why.push(`fehlt: ${rc.must_match}`);
+  if (rc.must_match_2 && !new RegExp(rc.must_match_2, "iu").test(reply)) why.push(`fehlt: ${rc.must_match_2}`);
   if (rc.must_not_match && new RegExp(rc.must_not_match, "iu").test(reply)) why.push(`enthält: ${reply.match(new RegExp(rc.must_not_match, "iu"))?.[0]}`);
   if (rc.ready && result.status !== "ready_to_send") why.push("nicht sendefertig");
   if (!reply.trim()) why.push("keine Antwort");
