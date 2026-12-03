@@ -19,8 +19,10 @@ Das Dashboard hat sieben Tabs: **Ausprobieren** (eigenes Ticket schreiben), **Be
 Ergebnis), **Testergebnisse** (alle Läufe im Vergleich, dazu getrennt die unordentlichen Tickets), **Wissensdatenbank**
 (dieselben Fakten und Wirkaussagen, die der Bot nutzt, durchsuchbar, mit „genutzt von“), **Gorgias** (wie jeder Teil
 in Gorgias abgebildet würde; Konzept, nicht in Gorgias getestet), **Kennzahlen**
-(Antwortzeit, Lösungsquote, Service-Kosten pro Bestellung als Rechner, Zufriedenheit; jede Zahl ist als „gemessen“ oder
-„Annahme“ markiert) und **Vermeidbare Tickets** (welche Tickets Self-Service
+(die vier Kennzahlen der Stellenanzeige: Antwortzeit, Lösungsquote, Zufriedenheit, Service-Kosten pro Bestellung als
+Rechner; dazu die Übergabequote, Lauf 8: 18 von 24 Tickets an einen Menschen, 6 über Service-Partner, 10 über Team,
+2 mit Route Automatisierung von einer Prüfung angehalten; laut Testset sollen 15 zu einem Menschen. Jede Zahl ist als
+„gemessen“ oder „Annahme“ markiert, die Ergebnisse des Kosten-Rechners als „Annahme“) und **Vermeidbare Tickets** (welche Tickets Self-Service
 verhindert hätte: Tracking-Link, Abo-Portal, FAQ, klarere Produktseite, klare Wahl Einmalkauf/Abo, sichtbares Rabattfeld; 13 von 24 im Testset. Basis sind Test-Tickets,
 keine echten Zahlen. Mit einem Gorgias-Export würde dieselbe Auswertung auf echten Tickets laufen).
 
@@ -245,7 +247,7 @@ die ganze Antwort. H-23 danach dreimal einzeln: 3 von 3 „Prüfen“ mit Entwur
 (`apps-script/Code.gs`, Aktion `deleteTicket`; `npx tsx scripts/delete-ticket.ts <ID>` zählt nur,
 `--confirm` löscht, Eintrag 31), muss aber erst als neue Version des Apps Scripts veröffentlicht werden.
 
-Dazu kommen 239 automatische Tests ohne KI und ohne Internet (`npm test`), unter anderem Routing-Regeln, Fehlalarme,
+Dazu kommen 241 automatische Tests ohne KI und ohne Internet (`npm test`), unter anderem Routing-Regeln, Fehlalarme,
 „Compliance darf nur löschen“, fremde Bestellnummern und eine Fake-KI, die alles als harmlos einordnet: Gesundheit
 und Betrug landen trotzdem bei „Team“.
 
@@ -345,7 +347,7 @@ Kunden-E-Mail **vorhanden** (kein ACCESS_DENIED).
 ```bash
 npm install
 cp .env.example .env.local   # KI-Schlüssel eintragen (OpenAI, Anthropic, Gemini oder Ollama)
-npm test                     # 239 Tests, ohne KI
+npm test                     # 241 Tests, ohne KI
 npm run eval -- --offline    # Testset nur mit Code-Regeln
 npm run eval                 # Testset mit KI → Tabelle + tests/herone_results.md + Dashboard-Beispiele
 npm run eval -- --set messy  # die 10 unordentlichen Tickets, getrennt gespeichert

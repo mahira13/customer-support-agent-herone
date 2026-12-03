@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import { describe, expect, it } from "vitest";
 import { buildMetrics, serviceCost } from "@/lib/metrics";
 import { buildRun } from "@/lib/test-runs";
@@ -18,6 +19,37 @@ describe("Kennzahlen", () => {
     expect(m.resolution).toMatchObject({ ready: 1, tickets: 3, ready_auto: 1, auto_tickets: 2 });
     expect(m.resolution?.routes).toEqual([{ route: "Automatisierung", count: 1 }, { route: "Service-Partner", count: 0 }, { route: "Team", count: 2 }]);
     expect(m.tokens).toBeNull(); // no saved results: no invented token numbers
+  });
+
+  it("Übergabequote: nicht sendefertig, aufgeteilt nach Route und von einer Prüfung angehaltenen Tickets", () => {
+    const run = buildRun("run9", {
+      summary: { tickets: 5, avg_seconds: 1, model: "m", date: "d" },
+      rows: [
+        row("A", "Automatisierung", "Automatisierung", true, 1),
+        row("B", "Automatisierung", "Automatisierung", false, 1), // route ok, a check stopped it
+        row("C", "Service-Partner", "Service-Partner", false, 1),
+        row("D", "Team", "Team", false, 1),
+        row("E", "Automatisierung", "Team", false, 1),
+      ],
+    }, new Map());
+    expect(buildMetrics([run], {}, null).handoff).toEqual({
+      human: 4, tickets: 5,
+      by_route: [{ route: "Service-Partner", count: 1 }, { route: "Team", count: 2 }],
+      auto_not_ready: 1, expected_human: 2,
+    });
+    expect(buildMetrics([], {}, null).handoff).toBeNull();
+  });
+
+  it("Seite: die vier Überschriften wie in der Stellenanzeige, in dieser Reihenfolge, dann die Übergabequote; Rechner-Ergebnisse markiert", () => {
+    const page = fs.readFileSync("app/page.tsx", "utf8");
+    const tab = page.slice(page.indexOf("function MetricsTab("), page.indexOf("// ---------- page ----------"));
+    const h2 = [...tab.matchAll(/<h2>([^<{]+)/g)].map((m) => m[1].trim());
+    expect(h2).toEqual(["Antwortzeit", "Lösungsquote", "Zufriedenheit", "Service-Kosten pro Bestellung", "Übergabequote"]);
+    const costRows = tab.slice(tab.indexOf('<table className="cost-table">'), tab.indexOf("</table>")).split("<tr>").slice(1);
+    expect(costRows.length).toBe(4);
+    for (const r of costRows) expect(r).toMatch(/<Tag s="(gemessen|Annahme)" \/>/);
+    // only these two labels exist
+    expect([...tab.matchAll(/<Tag s="([^"]+)"/g)].every((m) => m[1] === "gemessen" || m[1] === "Annahme")).toBe(true);
   });
 
   it("Tokens: Durchschnitt über alle KI-Schritte der gespeicherten Ergebnisse", () => {

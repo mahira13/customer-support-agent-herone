@@ -736,3 +736,24 @@ Tests (`tests/gorgias.test.ts`):
 - the macro texts are the code's fixed sentences
 - the claims check runs only through the HTTP integration
 - the README lists every row and is marked as a concept
+
+## 37. Kennzahlen: headings as in the job ad, Übergabequote
+
+**Problem:**
+- The headings were numbered and in a different order ("3. Service-Kosten", "4. Zufriedenheit") than in the job ad.
+- There was no handoff rate.
+- The calculator results had no "gemessen" / "Annahme" label.
+
+**Cause:** The tab was built before the exact wording of the job ad was used.
+
+**Fix:**
+- The headings are exactly Antwortzeit, Lösungsquote, Zufriedenheit, Service-Kosten pro Bestellung, in that order, without numbers.
+- New extra card "Übergabequote" (`buildMetrics().handoff`): tickets not ready to send, split into route Service-Partner, route Team, and route Automatisierung but stopped by a check. It also shows how many tickets the test set sends to a person by design.
+- Every calculator result is labeled "Annahme", because it depends on the typed-in fields.
+
+Numbers checked against `tests/results/run8-r1.json` to `r3.json`: all three give 18/24 handed over, 6 Service-Partner, 10 Team, 2 automation route stopped by a check, and 15 expected by design.
+
+Tests (`tests/metrics.test.ts`):
+- the handoff calculation, including no run → null
+- the heading order and wording
+- each calculator row labeled, and only the two labels used

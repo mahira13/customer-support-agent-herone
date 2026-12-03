@@ -18,6 +18,18 @@ export type Metrics = {
     ready_auto: number; auto_tickets: number;
     routes: { route: string; count: number }[];
   } | null;
+  /**
+   * Übergabequote (extra, not in the job ad): tickets that go to a person = not ready to send.
+   * The complement of the Lösungsquote, split by why: route Service-Partner, route Team, or route Automatisierung but a
+   * check stopped it (reply changed, word list, language, …).
+   */
+  handoff: {
+    human: number; tickets: number;
+    by_route: { route: string; count: number }[];
+    auto_not_ready: number;
+    /** Tickets the test set routes to a person by design (expected route Service-Partner or Team). */
+    expected_human: number;
+  } | null;
   /** Self-service levers per ticket are a judgment (tests/herone_tickets.json, field "avoid"): Annahme. */
   avoidance: { avoidable: number; total: number } | null;
   /** Average tokens per ticket over all AI steps (saved results). */
@@ -41,6 +53,7 @@ export function buildMetrics(runs: TestRun[], saved: Record<string, AgentResult>
             .concat(run.rows.some((r) => !ROUTE_ORDER.includes(r.actual)) ? [{ route: "Fehler", count: run.rows.filter((r) => !ROUTE_ORDER.includes(r.actual)).length }] : []),
         }
       : null,
+    handoff: run ? handoff(run) : null,
     avoidance,
     tokens: withTokens.length
       ? {
@@ -50,6 +63,15 @@ export function buildMetrics(runs: TestRun[], saved: Record<string, AgentResult>
         }
       : null,
   };
+}
+
+function handoff(run: TestRun): NonNullable<Metrics["handoff"]> {
+  const tickets = run.summary.tickets;
+  const human = tickets - run.summary.ready_to_send;
+  const by_route = ["Service-Partner", "Team"].map((route) => ({ route, count: run.rows.filter((r) => r.actual === route).length }));
+  const routed = by_route.reduce((a, r) => a + r.count, 0);
+  const expected_human = run.rows.filter((r) => r.expected !== "Automatisierung").length;
+  return { human, tickets, by_route, auto_not_ready: Math.max(0, human - routed), expected_human };
 }
 
 // ---------- service cost per order (calculator) ----------

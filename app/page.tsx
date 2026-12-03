@@ -732,7 +732,7 @@ function MetricsTab({ m }: { m: Metrics }) {
       </p>
 
       <div className="card">
-        <h2>1. Antwortzeit</h2>
+        <h2>Antwortzeit</h2>
         {m.response ? (
           <>
             <div className="big">{m.response.median_s.toFixed(1)} s <span className="muted small">Median pro Ticket</span> <Tag s="gemessen" /></div>
@@ -746,7 +746,7 @@ function MetricsTab({ m }: { m: Metrics }) {
       </div>
 
       <div className="card">
-        <h2>2. Lösungsquote</h2>
+        <h2>Lösungsquote</h2>
         {r ? (
           <>
             <div className="big">{r.ready} von {r.tickets} <span className="muted small">({pct(r.ready, r.tickets)}) sendefertig ohne Mensch</span> <Tag s="gemessen" /></div>
@@ -764,7 +764,16 @@ function MetricsTab({ m }: { m: Metrics }) {
       </div>
 
       <div className="card">
-        <h2>3. Service-Kosten pro Bestellung</h2>
+        <h2>Zufriedenheit</h2>
+        <div className="big">In der Demo nicht messbar.</div>
+        <p className="muted small">
+          Die Demo schickt keine Antwort an echte Kundinnen, also gibt es keine Bewertung und keine Rückfrage, an der man Zufriedenheit
+          ablesen könnte. Im Betrieb: kurze Umfrage nach dem Ticket (CSAT) und der Anteil der Tickets, auf die die Kundin noch einmal schreiben muss.
+        </p>
+      </div>
+
+      <div className="card">
+        <h2>Service-Kosten pro Bestellung</h2>
         <p className="muted small">Rechner. Die Felder sind Beispielwerte, keine HER ONE-Zahlen: eigene Zahlen eintragen.</p>
         <div className="cost-grid">
           {COST_FIELDS.map((f) => (
@@ -784,28 +793,38 @@ function MetricsTab({ m }: { m: Metrics }) {
         {cost && (
           <table className="cost-table">
             <tbody>
-              <tr><td>KI-Kosten pro Ticket</td><td>{eur(cost.ai_cost_per_ticket)}</td></tr>
-              <tr><td>Ohne Agent, pro Bestellung</td><td>{eur(cost.without_agent.per_order)} <span className="muted small">({eur(cost.without_agent.per_month)} im Monat)</span></td></tr>
-              <tr><td>Mit Agent, pro Bestellung</td><td>{eur(cost.with_agent.per_order)} <span className="muted small">({eur(cost.with_agent.per_month)} im Monat, {Math.round(cost.with_agent.human_tickets)} Tickets mit Mensch)</span></td></tr>
-              <tr><td><strong>Differenz pro Bestellung</strong></td><td><strong>{eur(cost.saving_per_order)}</strong></td></tr>
+              <tr><td>KI-Kosten pro Ticket</td><td>{eur(cost.ai_cost_per_ticket)} <Tag s="Annahme" /></td></tr>
+              <tr><td>Ohne Agent, pro Bestellung</td><td>{eur(cost.without_agent.per_order)} <span className="muted small">({eur(cost.without_agent.per_month)} im Monat)</span> <Tag s="Annahme" /></td></tr>
+              <tr><td>Mit Agent, pro Bestellung</td><td>{eur(cost.with_agent.per_order)} <span className="muted small">({eur(cost.with_agent.per_month)} im Monat, {Math.round(cost.with_agent.human_tickets)} Tickets mit Mensch)</span> <Tag s="Annahme" /></td></tr>
+              <tr><td><strong>Differenz pro Bestellung</strong></td><td><strong>{eur(cost.saving_per_order)}</strong> <Tag s="Annahme" /></td></tr>
             </tbody>
           </table>
         )}
         <p className="muted small">
           Formel. Ohne Agent: Tickets × Minuten pro Ticket ÷ 60 × Stundensatz. Mit Agent: Tickets × KI-Kosten pro Ticket + Tickets × (1 − Anteil
           sendefertig) × Prüfminuten ÷ 60 × Stundensatz. KI-Kosten pro Ticket: Input-Tokens ÷ 1 Mio. × Input-Preis + Output-Tokens ÷ 1 Mio. ×
-          Output-Preis. Beides geteilt durch Bestellungen pro Monat. Nicht drin: Kosten für Entwicklung, Hosting und Ticketsystem.
+          Output-Preis. Beides geteilt durch Bestellungen pro Monat. Die Ergebnisse sind als Annahme markiert, weil sie von den eingetragenen
+          Feldern abhängen; gemessen sind nur Anteil sendefertig und Tokens. Nicht drin: Kosten für Entwicklung, Hosting und Ticketsystem.
           Auch die Preis-Felder sind nur Beispielwerte: den aktuellen Preis des Modells beim Anbieter nachsehen.
         </p>
       </div>
 
+
       <div className="card">
-        <h2>4. Zufriedenheit</h2>
-        <div className="big">In der Demo nicht messbar.</div>
-        <p className="muted small">
-          Die Demo schickt keine Antwort an echte Kundinnen, also gibt es keine Bewertung und keine Rückfrage, an der man Zufriedenheit
-          ablesen könnte. Im Betrieb: kurze Umfrage nach dem Ticket (CSAT) und der Anteil der Tickets, auf die die Kundin noch einmal schreiben muss.
-        </p>
+        <h2>Übergabequote <span className="muted small">(zusätzlich, nicht in der Stellenanzeige)</span></h2>
+        {m.handoff ? (
+          <>
+            <div className="big">{m.handoff.human} von {m.handoff.tickets} <span className="muted small">({pct(m.handoff.human, m.handoff.tickets)}) an einen Menschen übergeben</span> <Tag s="gemessen" /></div>
+            <p>
+              Davon {m.handoff.by_route.map((x) => `${x.count} über die Route ${x.route}`).join(", ")} <Tag s="gemessen" /> und {m.handoff.auto_not_ready} mit
+              Route Automatisierung, aber von einer Prüfung angehalten <Tag s="gemessen" />
+            </p>
+            <p className="muted small">
+              Übergeben heißt: nicht sendefertig, ein Mensch prüft oder antwortet. Das ist das Gegenstück zur Lösungsquote. Im Testset sollen
+              {" "}{m.handoff.expected_human} von {m.handoff.tickets} Tickets zu einem Menschen (Service-Partner oder Team); eine Übergabequote von 0 % wäre also falsch.
+            </p>
+          </>
+        ) : <p className="muted">Noch kein Testlauf.</p>}
       </div>
     </div>
   );
