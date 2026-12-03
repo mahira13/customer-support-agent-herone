@@ -156,6 +156,22 @@ const CATEGORY_ROUTE: Record<string, { route: RouteName; reason: string }> = {
 
 const MIN_CONFIDENCE = 0.7;
 
+/** A category without a table entry: no standard flow, a person looks (Service-Partner). */
+const categoryFallback = (category: string) => ({
+  route: "Service-Partner" as const,
+  reason: `Kategorie „${category}“ hat keinen Standardablauf. Ein Mensch schaut drauf.`,
+});
+
+/**
+ * Route of a triage category from the fixed table, before risk flags and safety nets. fallback = true: the category
+ * has no rule and lands at Service-Partner only through the fallback. Used to derive the "genutzt von" labels of the
+ * knowledge base (lib/knowledge.ts).
+ */
+export function categoryRoute(category: string): { route: RouteName; fallback: boolean } {
+  const hit = CATEGORY_ROUTE[category];
+  return hit ? { route: hit.route, fallback: false } : { route: categoryFallback(category).route, fallback: true };
+}
+
 export function routeTicket(ticket: Pick<Ticket, "subject" | "body">, triage?: Pick<Triage, "category" | "risk_flags" | "confidence">): RouteDecision {
   const flags = codeFlags(`${ticket.subject}\n${ticket.body}`);
 
@@ -169,10 +185,7 @@ export function routeTicket(ticket: Pick<Ticket, "subject" | "body">, triage?: P
   if (risky.length) return { route: "Team", reason: `Die KI sieht ein Gesundheitsrisiko (${risky.join(", ")}).`, flags, decided_by: "ai_risk_flag" };
 
   // 3. Category table
-  const byCategory = CATEGORY_ROUTE[triage.category] ?? {
-    route: "Service-Partner" as const,
-    reason: `Kategorie „${triage.category}“ hat keinen Standardablauf. Ein Mensch schaut drauf.`,
-  };
+  const byCategory = CATEGORY_ROUTE[triage.category] ?? categoryFallback(triage.category);
 
   // 4. Safety net for the automated route
   if (byCategory.route === "Automatisierung") {

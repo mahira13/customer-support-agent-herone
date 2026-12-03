@@ -95,10 +95,33 @@ liest sie aus denselben Dateien, ohne Kopie:
 - **151 Wirkaussagen** aus [data/herone/claims.json](data/herone/claims.json), 5 davon mit Bedingung.
 - **Suche** über alle Felder, Filter nach Nutzer und Art.
 
-„Genutzt von“ (Bot / Team / Service-Partner) steht in denselben Dateien: in der FAQ als Kommentarzeile
-`<!-- genutzt von: … -->` unter jeder Überschrift, in `claims.json` im Feld `used_by`. Die Kommentarzeilen gehen nicht in
-den Prompt. Der Prompt ist Zeichen für Zeichen derselbe wie vorher, die Testläufe bleiben vergleichbar. Jeder Bereich
-trägt „Bot“, weil der Bot die ganze Datei bekommt.
+**„Genutzt von“ kommt aus den Routing-Regeln, nicht von Hand.** Von Hand steht unter jeder FAQ-Überschrift nur, welche
+Kategorien der Einordnung der Bereich betrifft (`<!-- themen: … -->`, in `claims.json` das Feld `themen`). Daraus
+leitet [scripts/faq-labels.ts](scripts/faq-labels.ts) mit der festen Tabelle aus [lib/routing.ts](lib/routing.ts) ab:
+- **Bot** = ein Thema mit Route Automatisierung,
+- **Service-Partner** = ein Thema mit Route Service-Partner,
+- **Team** = immer (Gesundheit, Medikamente, Betrug, Beschwerden gehen bei jedem Thema ans Team).
+
+Ein Test schlägt fehl, wenn ein gespeichertes Label nicht zum Routing passt.
+
+| Bereich | Themen | Genutzt von |
+|---|---|---|
+| Kontakt | other | Team, Service-Partner |
+| Produkte | product_question, health | Bot, Team |
+| Versand | delivery_missing, other | Team, Service-Partner |
+| Rückgabe / Widerruf | return, refund_request | Team, Service-Partner |
+| 60 Tage Geld-zurück-Garantie | taste, refund_request | Team, Service-Partner |
+| Spar-Abo | subscription_change, subscription_cancel, unwanted_subscription | Bot, Team, Service-Partner |
+| Rabattcodes | discount_code | Bot, Team |
+| Bestellstatus | order_status, delivery_missing | Bot, Team, Service-Partner |
+| Wirkaussagen (claims.json) | product_question, health | Bot, Team |
+
+**Ohne klare Routing-Regel:** Für Fragen zu **Kontakt** (Erreichbarkeit, WhatsApp) und zu **Versandkosten und
+Lieferzeit** gibt es keine eigene Kategorie. Sie landen als `other` nur über den Fallback bei Service-Partner.
+
+Der Bot bekommt trotzdem die ganze FAQ als Prompt. Die Labels sagen, für welche Route ein Bereich gedacht ist, nicht,
+was im Prompt steht. Die Kommentarzeilen gehen nicht in den Prompt; er ist Zeichen für Zeichen derselbe wie vorher,
+die Testläufe bleiben vergleichbar.
 
 ## Testergebnisse
 
@@ -247,7 +270,7 @@ die ganze Antwort. H-23 danach dreimal einzeln: 3 von 3 „Prüfen“ mit Entwur
 (`apps-script/Code.gs`, Aktion `deleteTicket`; `npx tsx scripts/delete-ticket.ts <ID>` zählt nur,
 `--confirm` löscht, Eintrag 31), muss aber erst als neue Version des Apps Scripts veröffentlicht werden.
 
-Dazu kommen 241 automatische Tests ohne KI und ohne Internet (`npm test`), unter anderem Routing-Regeln, Fehlalarme,
+Dazu kommen 243 automatische Tests ohne KI und ohne Internet (`npm test`), unter anderem Routing-Regeln, Fehlalarme,
 „Compliance darf nur löschen“, fremde Bestellnummern und eine Fake-KI, die alles als harmlos einordnet: Gesundheit
 und Betrug landen trotzdem bei „Team“.
 
@@ -347,7 +370,7 @@ Kunden-E-Mail **vorhanden** (kein ACCESS_DENIED).
 ```bash
 npm install
 cp .env.example .env.local   # KI-Schlüssel eintragen (OpenAI, Anthropic, Gemini oder Ollama)
-npm test                     # 241 Tests, ohne KI
+npm test                     # 243 Tests, ohne KI
 npm run eval -- --offline    # Testset nur mit Code-Regeln
 npm run eval                 # Testset mit KI → Tabelle + tests/herone_results.md + Dashboard-Beispiele
 npm run eval -- --set messy  # die 10 unordentlichen Tickets, getrennt gespeichert

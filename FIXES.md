@@ -757,3 +757,26 @@ Tests (`tests/metrics.test.ts`):
 - the handoff calculation, including no run → null
 - the heading order and wording
 - each calculator row labeled, and only the two labels used
+
+## 38. "genutzt von" derived from the routing rules
+
+**Problem:** The "genutzt von" labels of the knowledge base (entry 35) were set by hand and could disagree with the routing. Example: "Versand" was labeled Bot, but no category for shipping costs routes to Automatisierung.
+
+**Cause:** The label was typed by hand, with no link to `lib/routing.ts`.
+
+**Fix:**
+- By hand, there is now only the topic line under each FAQ heading (`<!-- themen: … -->`, triage categories) and `themen` in claims.json.
+- `usersForTopics()` derives the labels from the fixed route table (`categoryRoute()`, newly exported from `lib/routing.ts`, same table and fallback as `routeTicket`):
+  - Bot = a topic with route Automatisierung
+  - Service-Partner = a topic with route Service-Partner
+  - Team = always
+- `scripts/faq-labels.ts` shows the labels or rewrites them (`--write`).
+- Result: Kontakt, Versand, Rückgabe and Garantie no longer carry Bot; the claims are Bot + Team.
+- Sections without a clear rule (category `other`, Service-Partner only through the fallback): **Kontakt** and **Versand** (shipping costs, delivery time). The tab marks them.
+- The prompt is still byte-identical to the original FAQ (only comment lines changed).
+
+Tests (`tests/knowledge.test.ts`):
+- the stored labels equal the derived ones (FAQ and claims)
+- a wrong label is detected and rewritten
+- every topic is a real category
+- only Kontakt and Versand have topics without a rule

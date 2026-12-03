@@ -597,7 +597,7 @@ function KnowledgeTab({ k }: { k: Knowledge }) {
       <p className="muted small">
         Dieselben Einträge, die der Bot nutzt, direkt aus seinen Dateien gelesen (keine Kopie): Fakten aus <code>{k.files.facts}</code> (gehen in
         den Prompt für Entwurf und Prüfung), Wirkaussagen aus <code>{k.files.claims ?? "–"}</code> (die Claims-Prüfung im Code). „Genutzt von“
-        steht in denselben Dateien. Was als UNBEKANNT markiert ist, nennt der Bot nie als Fakt.
+        wird aus den Routing-Regeln abgeleitet: Bot = Thema der Route Automatisierung, Service-Partner = Route Service-Partner, Team = immer. Was als UNBEKANNT markiert ist, nennt der Bot nie als Fakt.
       </p>
       <div className="knowledge-filters">
         <input type="search" placeholder="Suchen, z. B. Rückgabe, Kreatin, 21 Tage" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Wissensdatenbank durchsuchen" />
@@ -621,7 +621,11 @@ function KnowledgeTab({ k }: { k: Knowledge }) {
             <tbody>
               {facts.map((f, i) => (
                 <tr key={i} className={f.unknown ? "unknown" : ""}>
-                  <td>{f.section}</td>
+                  <td>
+                    {f.section}
+                    <div className="muted small">Themen: {f.topics.join(", ") || "–"}</div>
+                    {f.no_rule_topics.length > 0 && <span className="chip warn" title="Diese Kategorie hat keine Routing-Regel und landet nur über den Fallback bei Service-Partner.">keine klare Regel: {f.no_rule_topics.join(", ")}</span>}
+                  </td>
                   <td>{f.text}{f.unknown && <> <span className="chip warn">UNBEKANNT</span></>}</td>
                   <td className="small">{f.source ?? <span className="muted">keine Seite angegeben</span>}</td>
                   <td><UsedBy users={f.used_by} /></td>

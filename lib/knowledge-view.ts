@@ -12,6 +12,10 @@ export type FactEntry = {
   /** Marked UNBEKANNT in the file: the bot never states it as a fact. */
   unknown: boolean;
   used_by: User[];
+  /** Triage categories of the section ("<!-- themen: … -->"); used_by is derived from them (lib/knowledge.ts). */
+  topics: string[];
+  /** Topics without a routing rule: they reach Service-Partner only through the fallback for unknown categories. */
+  no_rule_topics: string[];
 };
 
 export type ClaimEntry = {

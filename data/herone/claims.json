@@ -1,11 +1,14 @@
 {
   "_info": "Zugelassene Wirkaussagen (EU-Verordnung 432/2012) für Inhaltsstoffe der HER ONE Produkte. Quelle: die Fußnoten „Gesundheitsaussagen nach EU-Richtlinien“ auf her.one (Nummer im Feld footnote); Magnesium zusätzlich gegen EU-VO 432/2012 geprüft. Die Sammelsätze sind in Einzelaussagen geteilt, der Inhalt ist unverändert. Aussagen mit Bedingung (Feld condition) gelten nur, wenn die Bedingung in derselben Antwort steht. Was sich nicht bestätigen ließ, fehlt (siehe note). Stand 03.12.2026. Inoffizielle Fallstudie.",
+  "themen": [
+    "product_question",
+    "health"
+  ],
   "used_by": [
     "Bot",
-    "Team",
-    "Service-Partner"
+    "Team"
   ],
-  "_used_by_info": "Bot: Claims-Prüfung im Code (lib/claims.ts) löscht jeden Wirksatz ohne diesen Wortlaut. Team und Service-Partner: dieselben Wortlaute, wenn sie selbst antworten.",
+  "_used_by_info": "„themen“: Kategorien der Einordnung, in denen die Wortlaute gebraucht werden. „used_by“ wird daraus aus den Routing-Regeln abgeleitet (npx tsx scripts/faq-labels.ts --write): Bot = Kategorie mit Route Automatisierung, Service-Partner = Route Service-Partner, Team = immer.",
   "product_sources": {
     "HO-IB-AIO": "her.one/pages/inner-beauty-vorteile (Liste der Inhaltsstoffe)",
     "HO-NO-DRAMA": "her.one/de-at/pages/nahrwerttabelle-no-drama-html (Nährwerttabelle)",

@@ -11,6 +11,7 @@ import { claimIngredients } from "./claims";
 import { brand, brandId } from "./brand";
 import { loadSupportFaqFile } from "./rules";
 import heroneClaims from "@/data/herone/claims.json";
+import { categoryRoute } from "./routing";
 import { USERS, type ClaimEntry, type FactEntry, type Knowledge, type User } from "./knowledge-view";
 
 export { USERS, matchesQuery, type ClaimEntry, type FactEntry, type Knowledge, type User } from "./knowledge-view";
@@ -21,12 +22,31 @@ function parseUsers(s: string): User[] {
   return s.split(",").map((x) => x.trim()).filter((x): x is User => (USERS as readonly string[]).includes(x));
 }
 
+/**
+ * "genutzt von" derived from the routing rules (lib/routing.ts), never typed by hand:
+ *   Bot             = a topic the Automatisierung route answers
+ *   Service-Partner = a topic routed to Service-Partner (including the fallback for categories without a rule)
+ *   Team            = always: health, medication, fraud, data of others and complaints go to the Team whatever the topic
+ */
+export function usersForTopics(topics: string[]): User[] {
+  const routes = new Set(topics.map((t) => categoryRoute(t).route));
+  return USERS.filter((u) => u === "Team" || (u === "Bot" && routes.has("Automatisierung")) || (u === "Service-Partner" && routes.has("Service-Partner")));
+}
+
+/** Topics that have no routing rule (only the fallback). */
+export function topicsWithoutRule(topics: string[]): string[] {
+  return topics.filter((t) => categoryRoute(t).fallback);
+}
+
+const splitList = (s: string) => s.split(",").map((x) => x.trim()).filter(Boolean);
+
 /** Parses the FAQ markdown into one entry per bullet (continuation lines belong to the bullet). */
 export function parseFaq(md: string): FactEntry[] {
   const out: FactEntry[] = [];
   let section = "";
   let sectionSource: string | null = null;
   let users: User[] = [];
+  let topics: string[] = [];
   let current: string[] | null = null;
 
   const flush = () => {
@@ -34,7 +54,7 @@ export function parseFaq(md: string): FactEntry[] {
     const raw = current.join(" ").replace(/\s+/g, " ").trim();
     const m = raw.match(/Quellen?:\s*(\S+(?:,\s*\S+)*)\.?\s*$/);
     const text = (m ? raw.slice(0, m.index).trim() : raw).replace(/\*\*/g, "");
-    out.push({ kind: "fact", section, text, source: m ? m[1].replace(/\.$/, "") : sectionSource, unknown: /UNBEKANNT/.test(raw), used_by: users });
+    out.push({ kind: "fact", section, text, source: m ? m[1].replace(/\.$/, "") : sectionSource, unknown: /UNBEKANNT/.test(raw), used_by: users, topics, no_rule_topics: topicsWithoutRule(topics) });
     current = null;
   };
 
@@ -46,6 +66,12 @@ export function parseFaq(md: string): FactEntry[] {
       section = src ? heading[1].slice(0, src.index).trim() : heading[1].trim();
       sectionSource = src ? src[1].trim() : null;
       users = [];
+      topics = [];
+      continue;
+    }
+    const topicLine = line.match(/^\s*<!--\s*themen:\s*(.*?)\s*-->\s*$/i);
+    if (topicLine) {
+      topics = splitList(topicLine[1]);
       continue;
     }
     const label = line.match(/^\s*<!--\s*genutzt von:\s*(.*?)\s*-->\s*$/i);
@@ -91,4 +117,45 @@ export function buildKnowledge(): Knowledge {
     facts: parseFaq(loadSupportFaqFile()),
     claims: claimEntries(),
   };
+}
+
+export type SectionLabel = { section: string; topics: string[]; stored: User[]; derived: User[]; no_rule_topics: string[] };
+
+/**
+ * The FAQ with every "genutzt von" line rewritten from the section's "themen" line, plus one row per section.
+ * scripts/faq-labels.ts writes it; tests/knowledge.test.ts fails if a stored label differs from the derived one.
+ */
+export function deriveFaqLabels(md: string): { md: string; sections: SectionLabel[] } {
+  const sections: SectionLabel[] = [];
+  let section = "";
+  let topics: string[] | null = null;
+  const lines = md.split("\n").map((line) => {
+    const heading = line.match(/^##\s+(.*)$/);
+    if (heading) {
+      section = heading[1].replace(/\s*\(Quellen?:.*\)\s*$/, "").trim();
+      topics = null;
+      return line;
+    }
+    const t = line.match(/^\s*<!--\s*themen:\s*(.*?)\s*-->\s*$/i);
+    if (t) {
+      topics = splitList(t[1]);
+      return line;
+    }
+    const label = line.match(/^\s*<!--\s*genutzt von:\s*(.*?)\s*-->\s*$/i);
+    if (label && section) {
+      const own = topics ?? [];
+      const derived = usersForTopics(own);
+      sections.push({ section, topics: own, stored: parseUsers(label[1]), derived, no_rule_topics: topicsWithoutRule(own) });
+      return `<!-- genutzt von: ${derived.join(", ")} -->`;
+    }
+    return line;
+  });
+  return { md: lines.join("\n"), sections };
+}
+
+/** claims.json: "used_by" derived from its "themen". */
+export function claimsLabels(): { topics: string[]; stored: User[]; derived: User[] } {
+  const c = heroneClaims as { themen?: string[]; used_by?: string[] };
+  const topics = c.themen ?? [];
+  return { topics, stored: parseUsers((c.used_by ?? []).join(",")), derived: usersForTopics(topics) };
 }

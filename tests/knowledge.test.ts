@@ -1,7 +1,8 @@
 import fs from "node:fs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { claimIngredients } from "@/lib/claims";
-import { buildKnowledge, matchesQuery, parseFaq } from "@/lib/knowledge";
+import { brand } from "@/lib/brand";
+import { buildKnowledge, claimsLabels, deriveFaqLabels, matchesQuery, parseFaq } from "@/lib/knowledge";
 import { loadSupportFaq, loadSupportFaqFile } from "@/lib/rules";
 
 const norm = (s: string) => s.replace(/\*\*/g, "").replace(/\s+/g, " ");
@@ -26,11 +27,34 @@ describe("Wissensdatenbank: dieselben Einträge wie der Bot, eine Quelle", () =>
     expect(prompt).toBe(file.split("\n").filter((l) => !/^\s*<!--.*-->\s*$/.test(l)).join("\n"));
   });
 
-  it("jeder Bereich hat ein Label, und überall steht Bot (der Bot bekommt die ganze Datei)", () => {
-    for (const f of buildKnowledge().facts) {
-      expect(f.used_by.length, f.section).toBeGreaterThan(0);
-      expect(f.used_by, f.section).toContain("Bot");
+  it("„genutzt von“ stimmt mit dem Routing überein (abgeleitet, nicht von Hand)", () => {
+    const { sections } = deriveFaqLabels(loadSupportFaqFile());
+    expect(sections.length).toBe(8);
+    for (const s of sections) {
+      expect(s.topics.length, `${s.section}: themen fehlt`).toBeGreaterThan(0);
+      expect(s.stored, `${s.section}: npx tsx scripts/faq-labels.ts --write`).toEqual(s.derived);
+      expect(s.derived).toContain("Team");
     }
+    const claims = claimsLabels();
+    expect(claims.stored, "claims.json: npx tsx scripts/faq-labels.ts --write").toEqual(claims.derived);
+    // the tab shows the stored labels
+    for (const f of buildKnowledge().facts) expect(f.used_by).toEqual(sections.find((x) => x.section === f.section)!.derived);
+  });
+
+  it("ein Label, das nicht zum Routing passt, fällt auf", () => {
+    const md = "## Rabattcodes\n<!-- themen: discount_code -->\n<!-- genutzt von: Team, Service-Partner -->\n- Ein Fakt.\n";
+    const [s] = deriveFaqLabels(md).sections;
+    expect(s.stored).toEqual(["Team", "Service-Partner"]);
+    expect(s.derived).toEqual(["Bot", "Team"]); // discount_code → Automatisierung
+    expect(deriveFaqLabels(md).md).toContain("<!-- genutzt von: Bot, Team -->");
+  });
+
+  it("Themen sind echte Kategorien; ohne klare Regel nur Kontakt und Versand (Kategorie other)", () => {
+    const known = Object.keys(brand().categories);
+    const { sections } = deriveFaqLabels(loadSupportFaqFile());
+    for (const s of sections) for (const t of s.topics) expect(known, `${s.section}: ${t}`).toContain(t);
+    for (const t of claimsLabels().topics) expect(known).toContain(t);
+    expect(sections.filter((s) => s.no_rule_topics.length).map((s) => s.section)).toEqual(["Kontakt", "Versand"]);
   });
 
   it("Wirkaussagen: alle Wortlaute der Claims-Prüfung, mit Bedingung, aus claims.json", () => {
@@ -39,15 +63,15 @@ describe("Wissensdatenbank: dieselben Einträge wie der Bot, eine Quelle", () =>
     expect(k.claims.map((c) => c.text)).toEqual(all.map((c) => c.text));
     expect(k.claims.filter((c) => c.condition).length).toBe(all.filter((c) => c.condition).length);
     expect(k.claims.find((c) => c.ingredient === "Kreatin" && c.condition)?.condition).toContain("3 g");
-    expect(k.claims.every((c) => c.used_by.join() === "Bot,Team,Service-Partner")).toBe(true);
+    expect(k.claims.every((c) => c.used_by.join() === "Bot,Team")).toBe(true);
     expect(k.files).toEqual({ facts: "rules/herone/support-faq.md", claims: "data/herone/claims.json" });
   });
 
   it("Quelle und UNBEKANNT werden erkannt", () => {
     const facts = parseFaq("## Versand (Quelle: seite/a)\n<!-- genutzt von: Bot, Service-Partner -->\n- Kosten 4,90 €.\n- Lieferzeit: **UNBEKANNT**\n  (fehlt). Quelle: seite/b\n");
     expect(facts).toEqual([
-      { kind: "fact", section: "Versand", text: "Kosten 4,90 €.", source: "seite/a", unknown: false, used_by: ["Bot", "Service-Partner"] },
-      { kind: "fact", section: "Versand", text: "Lieferzeit: UNBEKANNT (fehlt).", source: "seite/b", unknown: true, used_by: ["Bot", "Service-Partner"] },
+      { kind: "fact", section: "Versand", text: "Kosten 4,90 €.", source: "seite/a", unknown: false, used_by: ["Bot", "Service-Partner"], topics: [], no_rule_topics: [] },
+      { kind: "fact", section: "Versand", text: "Lieferzeit: UNBEKANNT (fehlt).", source: "seite/b", unknown: true, used_by: ["Bot", "Service-Partner"], topics: [], no_rule_topics: [] },
     ]);
   });
 
