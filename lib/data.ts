@@ -11,6 +11,7 @@ import heroneProductsJson from "@/data/herone/products.json";
 import heroneTicketsJson from "@/tests/herone_tickets.json";
 import heroneMessyJson from "@/tests/herone_messy.json";
 import { brandId } from "./brand";
+import { withKnowledge } from "./knowledge";
 import { findLatestShopifyOrderByEmail, findShopifyOrder, mapShopifyOrder, productsOfShopifyOrder, ShopifyUnavailableError, useShopify } from "./shopify";
 import type { Batch, Context, Order, Product, Ticket } from "./types";
 
@@ -148,10 +149,10 @@ export async function buildContextAsync(ticket: Ticket): Promise<Context> {
         mismatch = true;
         continue;
       }
-      return { ...base, order, order_found_by: "order_number", products: productsOfShopifyOrder(node), order_owner_mismatch: mismatch };
+      return { ...base, order, order_found_by: "order_number", products: productsOfShopifyOrder(node).map(withKnowledge), order_owner_mismatch: mismatch };
     }
     const node = await findLatestShopifyOrderByEmail(ticket.from_email);
-    if (node) return { ...base, order: mapShopifyOrder(node), order_found_by: "email", products: productsOfShopifyOrder(node), order_owner_mismatch: mismatch };
+    if (node) return { ...base, order: mapShopifyOrder(node), order_found_by: "email", products: productsOfShopifyOrder(node).map(withKnowledge), order_owner_mismatch: mismatch };
     return { ...base, order: null, order_found_by: null, order_owner_mismatch: mismatch };
   } catch (err) {
     if (!(err instanceof ShopifyUnavailableError)) throw err;

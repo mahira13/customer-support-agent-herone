@@ -43,6 +43,10 @@ export type Product = {
   name: string;
   type: string;
   usage_note: string;
+  /** Shopify demo products only: the linked knowledge-base product (metafield demo_seed.kb_product_id). */
+  kb_product_id?: string;
+  /** Shopify demo products only: facts and claim ingredients of the linked knowledge-base product (lib/knowledge.ts). */
+  wissensbasis?: { produkt_id: string; name_in_wissensbasis: string; fakten: string[]; inhaltsstoffe_mit_wirkaussagen: string[] };
 };
 
 export type Batch = {

@@ -780,3 +780,22 @@ Tests (`tests/knowledge.test.ts`):
 - a wrong label is detected and rewritten
 - every topic is a real category
 - only Kontakt and Versand have topics without a rule
+
+## 39. Shopify demo products linked to the knowledge base
+
+**Problem:** A ticket about an ordered Shopify demo product found no facts and no claims. The demo products have neutral names, so the knowledge base (HER ONE products) could not be matched by name.
+
+**Cause:** There was no link between a demo product and a knowledge-base product.
+
+**Fix:**
+- `lib/shopify-demo-data.ts`: the seed data moved here from the seed script. Each product has a `main_ingredient`.
+- `kbProductFor()` derives the link: the first product that claims.json lists for that ingredient.
+- The seed writes the link as product metafield `demo_seed.kb_product_id` via `metafieldsSet`, only if it is missing or different. 7 products were linked in the dev store; a second run wrote nothing.
+- **Demo Vitamin D3 Tropfen stays unlinked:** claims.json lists Vitamin D with no product. A link would attach facts about a product without Vitamin D.
+- `lib/shopify.ts` reads the metafield. `withKnowledge()` (`lib/knowledge.ts`) attaches `wissensbasis` to the context product: the product facts from products.json and the FAQ, plus the ingredients with authorized claims. The shop name stays.
+- The JSON demo path (eval runs) is unchanged.
+
+Tests (`tests/shopify-knowledge.test.ts`):
+- the link table, derived from claims.json; each link contains the ingredient
+- the names stay neutral: "Demo", no HER ONE name
+- a ticket about #200101 finds the Magnesium facts and 10 claims; the unlinked product gets nothing

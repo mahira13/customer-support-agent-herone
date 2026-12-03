@@ -12,6 +12,8 @@ import { brand, brandId } from "./brand";
 import { loadSupportFaqFile } from "./rules";
 import heroneClaims from "@/data/herone/claims.json";
 import { categoryRoute } from "./routing";
+import heroneProducts from "@/data/herone/products.json";
+import type { Product } from "./types";
 import { USERS, type ClaimEntry, type FactEntry, type Knowledge, type User } from "./knowledge-view";
 
 export { USERS, matchesQuery, type ClaimEntry, type FactEntry, type Knowledge, type User } from "./knowledge-view";
@@ -116,6 +118,37 @@ export function buildKnowledge(): Knowledge {
     files: { facts: `rules/${brand().rulesDir}/support-faq.md`, claims: brandId() === "herone" ? "data/herone/claims.json" : null },
     facts: parseFaq(loadSupportFaqFile()),
     claims: claimEntries(),
+  };
+}
+
+/**
+ * Everything the knowledge base holds about one of its products: the product entry (data/herone/products.json),
+ * FAQ facts that name it, and the claims of its ingredients (claims.json "products"). null: unknown id.
+ */
+export function knowledgeForProduct(kbId: string): { product: Product; facts: FactEntry[]; claims: ClaimEntry[] } | null {
+  // the knowledge-base product list directly (no import of lib/data.ts, which imports this file)
+  const product = brandId() === "herone" ? (heroneProducts as Product[]).find((p) => p.sku === kbId) : undefined;
+  if (!product) return null;
+  const name = product.name.toLowerCase().replace(/,.*$/, "").trim();
+  return {
+    product,
+    facts: parseFaq(loadSupportFaqFile()).filter((f) => f.text.toLowerCase().includes(name)),
+    claims: claimEntries().filter((c) => c.products.includes(kbId)),
+  };
+}
+
+/** A Shopify product with kb_product_id gets its knowledge-base facts and claim ingredients (for the prompt's KONTEXT). */
+export function withKnowledge(p: Product): Product {
+  const k = p.kb_product_id ? knowledgeForProduct(p.kb_product_id) : null;
+  if (!k) return p;
+  return {
+    ...p,
+    wissensbasis: {
+      produkt_id: k.product.sku,
+      name_in_wissensbasis: k.product.name,
+      fakten: [k.product.usage_note, ...k.facts.map((f) => f.text)],
+      inhaltsstoffe_mit_wirkaussagen: [...new Set(k.claims.map((c) => c.ingredient))],
+    },
   };
 }
 

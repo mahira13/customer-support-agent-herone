@@ -89,7 +89,7 @@ const ORDER_FIELDS = `
   fulfillments(first: 5) { trackingInfo(first: 1) { number company } }
   trackingNumber: metafield(namespace: "demo_seed", key: "tracking_number") { value }
   trackingCompany: metafield(namespace: "demo_seed", key: "carrier") { value }
-  lineItems(first: 20) { nodes { sku title quantity product { title description } } }
+  lineItems(first: 20) { nodes { sku title quantity product { title description kb: metafield(namespace: "demo_seed", key: "kb_product_id") { value } } } }
 `;
 
 export type ShopifyOrderNode = {
@@ -104,7 +104,7 @@ export type ShopifyOrderNode = {
   fulfillments: { trackingInfo: { number: string | null; company: string | null }[] }[] | null;
   trackingNumber: { value: string } | null;
   trackingCompany: { value: string } | null;
-  lineItems: { nodes: { sku: string | null; title: string; quantity: number; product: { title: string; description: string } | null }[] };
+  lineItems: { nodes: { sku: string | null; title: string; quantity: number; product: { title: string; description: string; kb?: { value: string } | null } | null }[] };
 };
 
 /** Shopify order → Order. Customer fields may be null (no customer scope / no customer): then the order email and address. */
@@ -141,6 +141,7 @@ export function productsOfShopifyOrder(o: ShopifyOrderNode): Product[] {
     name: l.product?.title || l.title,
     type: "food_supplement",
     usage_note: l.product?.description || "",
+    ...(l.product?.kb?.value ? { kb_product_id: l.product.kb.value } : {}),
   })) as Product[];
 }
 
