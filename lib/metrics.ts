@@ -11,7 +11,7 @@ export type Source = "gemessen" | "Annahme";
 
 export type Metrics = {
   /** The run the measured numbers come from (latest main run). */
-  run: { name: string; date: string; model: string; tickets: number } | null;
+  run: { name: string; date: string; model: string; tickets: number; repeats?: number } | null;
   response: { median_s: number; avg_s: number; max_s: number; slowest_id: string } | null;
   resolution: {
     ready: number; tickets: number;
@@ -31,7 +31,7 @@ export function buildMetrics(runs: TestRun[], saved: Record<string, AgentResult>
   const withTokens = Object.values(saved).filter((r) => Object.values(r.meta?.steps ?? {}).some((s) => s?.input_tokens));
   const sum = (r: AgentResult, k: "input_tokens" | "output_tokens") => Object.values(r.meta.steps).reduce((a, s) => a + (s?.[k] ?? 0), 0);
   return {
-    run: run ? { name: run.name, date: run.summary.date, model: run.summary.model, tickets: run.summary.tickets } : null,
+    run: run ? { name: run.name, date: run.summary.date, model: run.summary.model, tickets: run.summary.tickets, ...(run.repeats ? { repeats: run.repeats.count } : {}) } : null,
     response: run ? { median_s: run.summary.median_seconds, avg_s: run.summary.avg_seconds, max_s: run.summary.max_seconds, slowest_id: run.summary.slowest_id } : null,
     resolution: run
       ? {

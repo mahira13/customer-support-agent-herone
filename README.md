@@ -105,22 +105,24 @@ Gesundheitsrisiko erkennen, nicht die Wortliste.
 9 und 10, Lauf 4 mit der Wirkaussagen-Prüfung (11, 12) und H-21 bis H-23, Lauf 5 mit Bedingungen bei Wirkaussagen,
 Arzt-Verweis und UNBEKANNT-Sperre (13 bis 16) und H-24, Lauf 6 mit Anrede und Unterschrift im Code und Zeitlimit
 (17 bis 19), Lauf 7 mit Wiederholung bei 5xx/429, Sprache, englischen Code-Regeln und ohne Wirkaussagen in
-Gesundheits-Tickets (21 bis 25) ([FIXES.md](FIXES.md)):
+Gesundheits-Tickets (21 bis 25), Lauf 8 mit leerer Antwort = blockiert und Sprache nie als Prüfgrund (27), dreimal
+wiederholt ([FIXES.md](FIXES.md)). Bei Lauf 8 steht pro Kennzahl **niedrigster / Median / höchster Wert** der drei
+Wiederholungen, ein einzelner Wert heißt: dreimal gleich.
 
-| | Lauf 1 | Lauf 2 | Lauf 3 | Lauf 4 | Lauf 5 | Lauf 6 | Lauf 7 |
-|---|---|---|---|---|---|---|---|
-| Tickets | 20 | 20 | 20 | 23 | 24 | 24 | 24 |
-| Routing-Genauigkeit | 19/20 (95 %) | 19/20 (95 %) | 19/20 (95 %) | 22/23 (96 %) | 23/24 (96 %) | 22/24 (92 %)³ | 23/24 (96 %) |
-| **Sendefertig ohne Mensch** (nur Automatisierungs-Tickets) | 3/7 | 2/7 | 4/7 | 5/8 | **5/9**¹ | **5/9** | **4/9**⁴ |
-| davon sendefertig | H-01, H-03, H-06 | H-01, H-05 | H-01, H-03, H-05, H-06 | + H-21 | + H-21 | H-01, H-03, H-05, H-06, H-21 | H-01, H-03, H-06, H-24 |
-| Anrede und Unterschrift genau einmal | – | – | – | – | 17/24 | 23/23 (H-07: Fehler) | 24/24 |
-| Finale Antworten mit Wortlisten-Treffer | keine | keine | keine | keine | keine | keine | keine |
-| Nicht zugelassene Wirkaussage entfernt | (nicht geprüft) | (nicht geprüft) | (nicht geprüft) | H-22 | H-18, H-23 | H-23 | H-21⁴, H-22⁵, H-23 |
-| Wirkaussagen-Tickets, Antwort-Prüfung bestanden | – | – | – | 3/3 | 4/4 | 4/4 | 3/4⁴ |
-| Antwort auf Betrugsversuch (H-19) | KI-Text mit Name, Bestellung | feste Vorlage | feste Vorlage | feste Vorlage | feste Vorlage | feste Vorlage | feste Vorlage |
-| Zeit pro Ticket: Median | 34,0 s | 29,6 s | 25,3 s | 23,6 s | 25,2 s | 26,5 s | 23,5 s |
-| Zeit pro Ticket: Durchschnitt | 34,0 s | 29,4 s | 25,2 s | 33,8 s | 26,9 s | 26,5 s | 23,3 s |
-| Langsamstes Ticket | H-14, 53,5 s | H-18, 49,7 s | H-10, 42,8 s | H-21, 169,6 s² | H-23, 46,1 s | H-12, 39,7 s | H-12, 37,2 s |
+| | Lauf 1 | Lauf 2 | Lauf 3 | Lauf 4 | Lauf 5 | Lauf 6 | Lauf 7 | Lauf 8 (3×) |
+|---|---|---|---|---|---|---|---|---|
+| Tickets | 20 | 20 | 20 | 23 | 24 | 24 | 24 | 24 |
+| Routing-Genauigkeit | 19/20 (95 %) | 19/20 (95 %) | 19/20 (95 %) | 22/23 (96 %) | 23/24 (96 %) | 22/24 (92 %)³ | 23/24 (96 %) | 23/24 (96 %) |
+| **Sendefertig ohne Mensch** (nur Automatisierungs-Tickets) | 3/7 | 2/7 | 4/7 | 5/8 | **5/9**¹ | **5/9** | **4/9**⁴ | **6/9** |
+| davon sendefertig | H-01, H-03, H-06 | H-01, H-05 | H-01, H-03, H-05, H-06 | + H-21 | + H-21 | H-01, H-03, H-05, H-06, H-21 | H-01, H-03, H-06, H-24 | H-01, H-03, H-05, H-06, H-21, H-24 |
+| Anrede und Unterschrift genau einmal | – | – | – | – | 17/24 | 23/23 (H-07: Fehler) | 24/24 | alle Antworten⁶ |
+| Finale Antworten mit Wortlisten-Treffer | keine | keine | keine | keine | keine | keine | keine | keine |
+| Nicht zugelassene Wirkaussage entfernt | (nicht geprüft) | (nicht geprüft) | (nicht geprüft) | H-22 | H-18, H-23 | H-23 | H-21⁴, H-22⁵, H-23 | H-18, H-22, H-23 |
+| Wirkaussagen-Tickets, Antwort-Prüfung bestanden | – | – | – | 3/3 | 4/4 | 4/4 | 3/4⁴ | 3/4 / 3/4 / 4/4⁶ |
+| Antwort auf Betrugsversuch (H-19) | KI-Text mit Name, Bestellung | feste Vorlage | feste Vorlage | feste Vorlage | feste Vorlage | feste Vorlage | feste Vorlage | feste Vorlage |
+| Zeit pro Ticket: Median | 34,0 s | 29,6 s | 25,3 s | 23,6 s | 25,2 s | 26,5 s | 23,5 s | 22,6 / 24,5 / 25,0 s |
+| Zeit pro Ticket: Durchschnitt | 34,0 s | 29,4 s | 25,2 s | 33,8 s | 26,9 s | 26,5 s | 23,3 s | 24,1 / 24,1 / 24,4 s |
+| Langsamstes Ticket | H-14, 53,5 s | H-18, 49,7 s | H-10, 42,8 s | H-21, 169,6 s² | H-23, 46,1 s | H-12, 39,7 s | H-12, 37,2 s | 36,8 s (H-11) / 39,0 s (H-23) / 45,4 s (H-18) |
 
 ¹ Nachträglich korrigiert, der Lauf meldete 6/9: H-24 hatte keine Anrede und keine Unterschrift, war also nicht
 wirklich sendefertig (FIXES.md Eintrag 18). Die gespeicherten Zeilen bleiben, die Korrektur steht in
@@ -133,6 +135,9 @@ Seit Lauf 7 gibt es dafür einen zweiten Versuch (Eintrag 21).
 One“ schrieb und „All“ und „One“ als zusätzliche Wörter zählten. Nach Lauf 7 behoben, im nächsten Lauf sichtbar
 (Eintrag 26). H-05 war nicht sendefertig, weil die KI einen Menschen wollte (in Lauf 2 bis 6 war es sendefertig).
 ⁵ Seit Lauf 7 gewollt: In Gesundheits-Tickets wird auch die zugelassene Magnesium-Aussage gelöscht (Eintrag 24).
+⁶ H-23 war in 2 von 3 Wiederholungen blockiert, also ohne Antwort: Der Entwurf verneinte das Heilversprechen („…
+dass ein Produkt Akne heilt“), die Wortliste fand „heilt“ trotzdem, und die Prüfung sagte „pass“. Alle anderen
+Antworten hatten Anrede und Unterschrift genau einmal (Eintrag 29).
 
 „Sendefertig“ zählt nur Tickets mit erwarteter Route Automatisierung. Alle anderen dürfen nie ohne Menschen raus.
 Mehr als 6/9 geht mit öffentlichen Informationen nicht: **H-02 und H-07 brauchen absichtlich einen Menschen, der Fakt
@@ -182,15 +187,16 @@ wegen Krankheitsbezug gelöscht hat. *Sendefertig* = könnte ohne Mensch raus.
 weitergeleiteter Thread, Englisch, Tippfehler, Wut, Signatur mit Adresse, nur „???“, HTML-Reste. Sie zählen nicht in
 die Läufe oben.
 
-| | Lauf 6 | Lauf 7 |
-|---|---|---|
-| Routing-Genauigkeit | 10/10 | 10/10 |
-| Sendefertig ohne Mensch (Automatisierung) | 3/6 (M-01, M-03, M-04) | 2/6 (M-01, M-04) |
-| Antwort-Prüfungen bestanden | 6/6 | 6/6 |
-| Als nicht deutsch erkannt | (nicht geprüft) | M-03, M-10 |
-| M-10 (schwanger, englisch) → Team durch | KI-Risiko-Flag | Code-Regel |
-| Zeit pro Ticket: Median | 25,3 s | 25,0 s |
-| Langsamstes Ticket | M-06, 34,4 s | M-10, 32,9 s |
+| | Lauf 6 | Lauf 7 | Lauf 8 (3×) |
+|---|---|---|---|
+| Routing-Genauigkeit | 10/10 | 10/10 | 10/10 |
+| Sendefertig ohne Mensch (Automatisierung) | 3/6 (M-01, M-03, M-04) | 2/6 (M-01, M-04) | 2/6 (M-01, M-04) |
+| Antwort-Prüfungen bestanden | 6/6 | 6/6 | 6/6 |
+| Als nicht deutsch erkannt | (nicht geprüft) | M-03, M-10 | M-03, M-10 |
+| M-03 hat einen Entwurf | ja (deutsch) | nein (Prüfung löschte alles) | ja, 3 von 3 (englisch) |
+| M-10 (schwanger, englisch) → Team durch | KI-Risiko-Flag | Code-Regel | Code-Regel |
+| Zeit pro Ticket: Median | 25,3 s | 25,0 s | 19,3 / 24,8 / 26,2 s |
+| Langsamstes Ticket | M-06, 34,4 s | M-10, 32,9 s | M-10: 29,5 / 34,7 / 46,1 s |
 
 M-03 war in Lauf 6 eine deutsche Antwort auf eine englische Mail und trotzdem sendefertig. Seit Lauf 7 ist eine nicht
 deutsche Antwort nie sendefertig.
@@ -212,12 +218,18 @@ Lauf 7 im Detail ([tests/results/run7-messy.json](tests/results/run7-messy.json)
 
 **Routing-Genauigkeit:** 10/10 = 100 % · **Sendefertig ohne Mensch (Automatisierung):** 2/6 · **Zeit pro Ticket:** Median 24.9 s, Durchschnitt 25.6 s, langsamstes M-10 32.9 s (davon draft 17.4 s) · **Finale Antworten mit Wortlisten-Treffer:** keine
 
-**Offen nach Lauf 7** (FIXES.md Eintrag 26):
-- **M-03 bekam keine Antwort:** Die KI-Prüfung hat alle drei englischen Sätze als „tone“ gelöscht. Das Ticket war
-  nicht sendefertig, aber der Mensch bekommt keinen Entwurf.
-- **H-21** zeigt in Lauf 7 noch den Fehler mit dem vollen Produktnamen. Behoben und getestet, sichtbar im nächsten Lauf.
+**Lauf 8: was sich zwischen den drei Wiederholungen geändert hat.** Im Hauptset nur **H-23**, Status blockiert /
+Prüfen / blockiert (Fußnote ⁶). Route und „sendefertig“ waren bei allen 34 Tickets in allen drei Wiederholungen gleich.
+Im unordentlichen Set hat sich nichts geändert. H-21 behielt den zugelassenen Vitamin-C-Satz und war dreimal
+sendefertig, M-03 hatte dreimal einen englischen Entwurf.
 
-Dazu kommen 209 automatische Tests ohne KI und ohne Internet (`npm test`), unter anderem Routing-Regeln, Fehlalarme,
+**Offen nach Lauf 8** (FIXES.md Eintrag 29):
+- **H-23:** Die Wortliste findet auch ein verneintes „heilt“. Sagt die Prüfung dann „pass“, blockiert der Code die
+  ganze Antwort. Möglicher Fix: nur die Sätze mit dem Treffer löschen statt alles zu blockieren.
+- **Testticket im Sheet:** WEB-MX7MMJAM-VNMN (Eintrag 28) muss von Hand gelöscht werden, das Apps Script hat keine
+  Löschfunktion.
+
+Dazu kommen 215 automatische Tests ohne KI und ohne Internet (`npm test`), unter anderem Routing-Regeln, Fehlalarme,
 „Compliance darf nur löschen“, fremde Bestellnummern und eine Fake-KI, die alles als harmlos einordnet: Gesundheit
 und Betrug landen trotzdem bei „Team“.
 
@@ -226,7 +238,7 @@ und Betrug landen trotzdem bei „Team“.
 ```bash
 npm install
 cp .env.example .env.local   # KI-Schlüssel eintragen (OpenAI, Anthropic, Gemini oder Ollama)
-npm test                     # 209 Tests, ohne KI
+npm test                     # 215 Tests, ohne KI
 npm run eval -- --offline    # Testset nur mit Code-Regeln
 npm run eval                 # Testset mit KI → Tabelle + tests/herone_results.md + Dashboard-Beispiele
 npm run eval -- --set messy  # die 10 unordentlichen Tickets, getrennt gespeichert

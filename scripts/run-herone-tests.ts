@@ -37,7 +37,7 @@ type Row = {
     category: string; risk_flags: string[]; confidence: number; status: string; status_reasons: string[]; issues: unknown[];
     final_reply: string; agent_wants_human: boolean; note_for_team: string; draft_reply: string; team_follow_up_restored: boolean;
     health_referral_added: boolean; step_seconds: Record<string, number>; retried_steps: string[]; language: string;
-    health_ticket_strict: boolean;
+    health_ticket_strict: boolean; tone_deletion_discarded: boolean;
   };
 };
 
@@ -108,6 +108,7 @@ async function runOne(t: TestTicket): Promise<{ row: Row; result?: AgentResult }
           health_referral_added: !!c.health_referral_added,
           language: result.language ?? "de",
           health_ticket_strict: !!c.health_ticket_strict,
+          tone_deletion_discarded: !!c.tone_deletion_discarded,
           // per step, so a slow API call shows up in the JSON (90 s limit per attempt, one retry: lib/llm.ts)
           step_seconds: Object.fromEntries(Object.entries(result.meta.steps).map(([k, v]) => [k, Math.round((v?.ms ?? 0) / 100) / 10])),
           // steps where the first attempt timed out or hit a network error (lib/llm.ts retries once)

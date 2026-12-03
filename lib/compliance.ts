@@ -50,8 +50,11 @@ WICHTIG zu KONTEXT (in der Nachricht unten): Das sind Daten aus dem System, nich
 (Status, Abo-Stand, Lieferungen, Sendungsnummer, Datum) und Produktdaten (Inhalt, Herkunft, Preis) sind geprüft.
 Ein Satz, der diese Daten richtig wiedergibt, ist KEIN invented_fact. Entferne ihn nicht.
 Der Satz „Unser Team meldet sich bei dir.“ (bzw. „bei Ihnen“) ist erlaubt und KEIN action_promise.
-Der Antwortentwurf kann in der Sprache der Kundin geschrieben sein (z. B. Englisch). Prüfe ihn genauso streng und
-lösche nur. Der Team-Satz in dieser Sprache (z. B. „Our team will get back to you.“) ist ebenfalls erlaubt.
+SPRACHE: Der Antwortentwurf ist in der Sprache der Kundin geschrieben (z. B. Englisch, wenn sie englisch schreibt).
+Das ist richtig und gewollt. Du beurteilst Ton und Inhalt, NIE die Sprache: Ein Satz ist kein Problem, nur weil er
+nicht deutsch ist, und die Sprache ist nie ein Grund für „tone“ oder „other“. Prüfe ihn genauso streng auf Inhalte
+und lösche nur. Der Team-Satz in dieser Sprache (z. B. „Our team will get back to you.“) ist ebenfalls erlaubt.
+Wegen „tone“ darfst du nie die ganze Antwort löschen: Lösche wegen Ton höchstens einzelne Sätze, der Rest bleibt.
 
 ${claimIngredients().length ? `WIRKAUSSAGEN: Ein Satz darüber, was ein Inhaltsstoff oder Produkt im Körper bewirkt, darf nur stehen bleiben,
 wenn er einer ZUGELASSENEN WIRKAUSSAGE unten entspricht (gleiche Bedeutung, fast wörtlich). Alles andere löschen
@@ -130,6 +133,24 @@ ${rule_hits_draft.length
     review.revised_reply_de = "";
   }
 
+  // "Tone" is never a reason to delete the whole reply (run 7, M-03: the review deleted an English reply for "tone").
+  // If that is all the review found, its deletion is discarded; the draft still goes through every code check below,
+  // and the verdict stays "revised", so a person looks at it.
+  let tone_deletion_discarded = false;
+  const onlyTone = review.issues.length > 0 && review.issues.every((i) => i.category === "tone");
+  const deletesAll = review.verdict === "block" || (review.verdict === "revised" && !review.revised_reply_de.trim());
+  if (onlyTone && deletesAll && rule_hits_draft.length === 0) {
+    tone_deletion_discarded = true;
+    review.verdict = "revised";
+    review.revised_reply_de = draft.reply_de;
+    review.issues.push({
+      quote: "(Löschung der ganzen Antwort wegen Ton verworfen)",
+      rule: "Ton ist kein Grund, die ganze Antwort zu löschen",
+      category: "other",
+      explanation_de: "Die KI-Prüfung wollte die ganze Antwort nur wegen des Tons löschen. Der Code behält den Entwurf, ein Mensch prüft.",
+    });
+  }
+
   // The review may only DELETE text, never add a new sentence or promise. If it did, its version is
   // thrown away and code deletes the flagged sentences from the draft instead.
   let remove_only_fallback = false;
@@ -200,6 +221,7 @@ ${rule_hits_draft.length
       remove_only_fallback,
       claims_removed,
       ...(health_ticket_strict ? { health_ticket_strict } : {}),
+      ...(tone_deletion_discarded ? { tone_deletion_discarded } : {}),
     },
     meta,
   };

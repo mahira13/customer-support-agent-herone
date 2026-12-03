@@ -38,3 +38,35 @@ describe("Testläufe: Korrekturen", () => {
     expect(median([])).toBe(0);
   });
 });
+
+describe("Wiederholte Läufe (Lauf 8: dreimal)", () => {
+  const rep = (readyB: boolean, routeC: string, secs: number) =>
+    buildRun("r", {
+      summary: {},
+      rows: [row("A", "Automatisierung", true, secs), { ...row("B", "Automatisierung", readyB, 20) }, { ...row("C", "Team", false, 5), actual: routeC, ok: routeC === "Team" }],
+    }, new Map());
+
+  it("Spannen niedrigster / Median / höchster und schwankende Tickets mit Grund", async () => {
+    const { combineRepeats } = await import("@/lib/test-runs");
+    const c = combineRepeats("run8", [rep(true, "Team", 10), rep(false, "Team", 40), rep(true, "Service-Partner", 30)]);
+    expect(c.repeats!.count).toBe(3);
+    expect(c.repeats!.ready_to_send_automation).toEqual([1, 2, 2]);
+    expect(c.repeats!.correct).toEqual([2, 3, 3]);
+    expect(c.repeats!.max_seconds).toEqual([20, 30, 40]);
+    expect(c.rows.find((r) => r.id === "A")!.varied).toBeUndefined();
+    expect(c.rows.find((r) => r.id === "B")!.varied).toBe("sendefertig 2 von 3");
+    expect(c.rows.find((r) => r.id === "B")!.ready).toBe(false);
+    expect(c.rows.find((r) => r.id === "C")!.varied).toBe("Route: Team, Team, Service-Partner");
+    expect(c.rows.find((r) => r.id === "C")!.actual).toBe("Team");
+    expect(c.rows.find((r) => r.id === "A")!.secs).toBe(30);
+  });
+});
+
+describe("Wiederholte Läufe: Statuswechsel zählt als Änderung", () => {
+  it("blockiert / Prüfen / blockiert wird gemeldet (H-23 in Lauf 8)", async () => {
+    const { combineRepeats } = await import("@/lib/test-runs");
+    const one = (status: string) => buildRun("r", { summary: {}, rows: [{ ...row("H-23", "Team", false, 30), detail: { status } }] }, new Map());
+    const c = combineRepeats("run8", [one("blocked"), one("needs_review"), one("blocked")]);
+    expect(c.rows[0].varied).toBe("Status: blockiert, Prüfen, blockiert");
+  });
+});

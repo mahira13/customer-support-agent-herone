@@ -511,3 +511,75 @@ Run 7: active on H-14, H-15, H-16, H-22, M-09 and M-10. The fixed sentence was a
   - make the review prompt clearer about language
   - treat an empty "revised" reply as "blocked", so it shows up
 - **H-05 not ready to send (AI decision).** The AI asked for a person and wrote "Unser Team meldet sich bei dir, um die Frist … zu prüfen und die Kündigung zu bestätigen". The cancellation rule (21 days after the last charge) depends on a date the demo data does not have. Not a code error. In runs 2 to 6, H-05 was ready to send.
+
+**Status of entry 26 after run 8:**
+- H-21: closed. The Vitamin C sentence stays and H-21 is ready to send in all three repeats.
+- M-03: closed. It has an English draft in all three repeats (entry 27).
+- H-05: ready to send in all three repeats.
+
+## 27. M-03: the review judges tone and content, never the language; an empty reply is blocked
+
+**Problem:** In run 7, the AI review deleted all three sentences of M-03's English reply as "tone". Status "needs review", but with no draft at all.
+
+**Cause:**
+- The review prompt allowed the customer's language, but not clearly enough.
+- Nothing in code stopped a review from deleting a whole reply for tone.
+- An empty reply that was not "block" still counted as "needs review".
+
+**Fix:**
+- a) `lib/compliance.ts`, review prompt: a reply in the customer's language is correct. The review judges tone and content, never the language. Language is never a reason for "tone" or "other". For tone it may delete single sentences at most, never the whole reply.
+- In code: if the review deletes the whole reply and every issue is "tone", the deletion is discarded. The draft still goes through every code check, the verdict stays "revised", and a person checks it (`tone_deletion_discarded`).
+- b) `decideStatus()` (`lib/pipeline.ts`): if the reply is empty after the checks, the ticket is "blockiert" with the reason "Entwurf leer nach Prüfung", never ready to send. The fallback "KI nicht erreichbar" (entry 19) stays "needs review".
+
+Tests (`tests/empty-reply.test.ts`):
+- the prompt rules are in the review prompt
+- M-03 with a review that deletes everything for "tone": the draft stays, with an English frame, needs review
+- the same review with "invented_fact": "blockiert", "Entwurf leer nach Prüfung"
+- `decideStatus` with an empty reply: blocked
+
+**Result (run 8):** M-03 has an English draft in all three repeats. The code guard was never needed (`tone_deletion_discarded` false in 3 of 3).
+
+## 28. Sheet check: one ticket through the form
+
+**What was done (03.12.2026):**
+- One ticket went through the form's endpoint, `POST /api/submit`. That is the handler the "Neues Ticket" form calls. Called directly, because the local dev server did not answer and was not restarted.
+- Then the live list was read: `GET /api/inbox`, which reads the Sheet through the Apps Script.
+
+**Result:**
+- Ticket **WEB-MX7MMJAM-VNMN**: HTTP 200, processed by the agent (11 steps, route "Automatisierung", status "needs review": no order found without an email).
+- It is in the live list, and it is in the Sheet (Apps Script list).
+
+**Not done: delete.**
+- The Apps Script (`apps-script/Code.gs`) has no delete action, and this project cannot edit Sheet rows.
+- The row must be deleted by hand in the Sheet: in the tickets tab the row with `WEB-MX7MMJAM-VNMN`, in the steps tab its 11 rows.
+- Nothing else in the Sheet was changed.
+
+## 29. Run 8: three repeats of each set
+
+**Why:** One run shows one answer of the AI, not how stable it is. Run 8 ran the main set (24) and the messy set (10) three times each: `tests/results/run8-r1.json` … `run8-r3.json`, `run8-r1-messy.json` … `run8-r3-messy.json`.
+
+`lib/test-runs.ts` (`combineRepeats()`) shows a repeated run as one run:
+- each metric as lowest / median / highest
+- per ticket, what changed between repeats (route, ready to send, status)
+
+Test: `tests/test-runs.test.ts`.
+
+**Result, main set** (lowest / median / highest):
+- Routing 23/24 in all three (only H-04).
+- Ready to send 6/9 in all three: H-01, H-03, H-05, H-06, H-21, H-24.
+- Median 22.6 / 24.5 / 25.0 s.
+- Slowest 36.8 s (H-11) / 39.0 s (H-23) / 45.4 s (H-18).
+- No second AI attempt, no word-list hit in a final reply, no "UNBEKANNT".
+
+**Result, messy set:**
+- Routing 10/10 and ready to send 2/6 (M-01, M-04) in all three.
+- All six reply checks pass in all three.
+- Median 19.3 / 24.8 / 26.2 s.
+- Slowest M-10 every time: 29.5 / 34.7 / 46.1 s.
+
+**Only ticket that changed: H-23** (status blocked, needs review, blocked).
+- In repeats 1 and 3 the AI denied the claim in its draft: "wir dürfen nicht sagen, dass ein Produkt Akne heilt", "… heilen Krankheiten nicht".
+- The word list finds "heilt"/"heilen" also in a denial, and the review answered "pass". The rule "word-list hit + pass → block" in `checkCompliance()` (there since the original project) blocked the whole reply. Since entry 27 the reason is "Entwurf leer nach Prüfung".
+- In repeat 2 the review deleted the sentence itself: needs review, reply check passed.
+- The outcome is safe (no reply goes out), but in 2 of 3 cases the person gets no draft.
+- **Not changed**, a possible fix: when the review says "pass" despite a word-list hit, code deletes only the sentences with the hit instead of blocking everything. That is the same remove-only rule the code already uses elsewhere.

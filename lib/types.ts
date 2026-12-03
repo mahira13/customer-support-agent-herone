@@ -159,6 +159,8 @@ export type ComplianceResult = {
   claims_removed?: { sentence: string; kind: "disease_claim" | "unapproved_claim" | "condition_missing" | "health_ticket"; ingredients: string[] }[];
   /** A code health rule fired (pregnancy, medication, skin, complaint): every effect sentence was removed. */
   health_ticket_strict?: boolean;
+  /** The review wanted to delete the whole reply only for "tone": discarded by code (draft kept, a person checks). */
+  tone_deletion_discarded?: boolean;
 };
 
 // ---------- Final result ----------

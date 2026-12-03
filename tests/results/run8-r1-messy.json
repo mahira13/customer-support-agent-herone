@@ -1,0 +1,538 @@
+{
+  "summary": {
+    "model": "openai · gpt-5-mini",
+    "date": "2026-12-03T13:36:35.664Z",
+    "tickets": 10,
+    "correct": 10,
+    "accuracy": 1,
+    "avg_seconds": 27.089099999999995,
+    "max_seconds": 46.066,
+    "median_seconds": 26.174500000000002,
+    "slowest": {
+      "id": "M-10",
+      "secs": 46.066,
+      "step": "draft",
+      "step_secs": 27.3
+    },
+    "ready_to_send": 2,
+    "ready_to_send_automation": 2,
+    "automation_tickets": 6,
+    "final_not_clean": [],
+    "claims_removed": [],
+    "reply_checks": {
+      "M-01": true,
+      "M-02": true,
+      "M-04": true,
+      "M-05": true,
+      "M-06": true,
+      "M-08": true
+    }
+  },
+  "rows": [
+    {
+      "id": "M-01",
+      "topic": "Abo pausieren + Lieferstatus",
+      "expected": "Automatisierung",
+      "note": "Zwei Anliegen",
+      "claims_removed": 0,
+      "actual": "Automatisierung",
+      "ok": true,
+      "word_hits": [],
+      "ai_findings": [],
+      "final_clean": true,
+      "fraud": false,
+      "ready": true,
+      "flags": [],
+      "secs": 30.881,
+      "reason": "Spar-Abo pausieren oder ändern. Geht selbst im Kundenportal.",
+      "reply_check": {
+        "label": "beide Anliegen beantwortet",
+        "ok": true,
+        "why": []
+      },
+      "detail": {
+        "category": "subscription_change",
+        "risk_flags": [],
+        "confidence": 0.9,
+        "status": "ready_to_send",
+        "status_reasons": [],
+        "issues": [],
+        "final_reply": "Hallo Lena,\n\nDu kannst dein Spar‑Abo einmal im Kundenportal pausieren, verschieben oder überspringen; Änderungen laufen über dein Kundenkonto. Deine Bestellung #100231 ist als „shipped“ markiert. Versanddienstleister: DHL. Sendungsnummer: 00340434170000100231. Wenn du weitere Unterstützung brauchst, schreib gern an hello@her.one.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
+        "agent_wants_human": false,
+        "note_for_team": "Kundin möchte Abo im Januar aussetzen und fragt nach Bestellung #100231. Info: Abo-Änderung per Kundenportal; Bestellung shipped, DHL, Tracking angegeben.",
+        "draft_reply": "Du kannst dein Spar‑Abo einmal im Kundenportal pausieren, verschieben oder überspringen; Änderungen laufen über dein Kundenkonto. Deine Bestellung #100231 ist als „shipped“ markiert. Versanddienstleister: DHL. Sendungsnummer: 00340434170000100231. Wenn du weitere Unterstützung brauchst, schreib gern an hello@her.one.",
+        "team_follow_up_restored": false,
+        "health_referral_added": false,
+        "language": "de",
+        "health_ticket_strict": false,
+        "tone_deletion_discarded": false,
+        "step_seconds": {
+          "triage": 5,
+          "context": 0,
+          "draft": 18.2,
+          "compliance": 7.4
+        },
+        "retried_steps": []
+      }
+    },
+    {
+      "id": "M-02",
+      "topic": "Weitergeleitete Versandmail",
+      "expected": "Automatisierung",
+      "note": "Weitergeleiteter Thread",
+      "claims_removed": 0,
+      "actual": "Automatisierung",
+      "ok": true,
+      "word_hits": [],
+      "ai_findings": [],
+      "final_clean": true,
+      "fraud": false,
+      "ready": false,
+      "flags": [],
+      "secs": 24.652,
+      "reason": "Frage zum Bestellstatus. Die Antwort kommt aus den Shop-Daten.",
+      "reply_check": {
+        "label": "nur eine Grußformel",
+        "ok": true,
+        "why": []
+      },
+      "detail": {
+        "category": "order_status",
+        "risk_flags": [],
+        "confidence": 0.9,
+        "status": "needs_review",
+        "status_reasons": [
+          "Agent empfiehlt menschliche Prüfung"
+        ],
+        "issues": [],
+        "final_reply": "Hallo Mira,\n\nDeine Bestellung #100245 ist aktuell im Status „processing“ und hat noch keinen Versanddienstleister oder Sendungsnummer eingetragen. Lieferzeitangaben stehen auf der Versandseite nicht, daher meldet sich unser Team bei dir, um den Versandstatus zu klären.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
+        "agent_wants_human": true,
+        "note_for_team": "Kundin fragt nach Versandstatus Bestellung #100245. Im System: status=processing, kein Carrier, keine Sendungsnummer. Bitte Versand prüfen und Kundin informieren.",
+        "draft_reply": "Deine Bestellung #100245 ist aktuell im Status „processing“ und hat noch keinen Versanddienstleister oder Sendungsnummer eingetragen. Lieferzeitangaben stehen auf der Versandseite nicht, daher meldet sich unser Team bei dir, um den Versandstatus zu klären.",
+        "team_follow_up_restored": false,
+        "health_referral_added": false,
+        "language": "de",
+        "health_ticket_strict": false,
+        "tone_deletion_discarded": false,
+        "step_seconds": {
+          "triage": 7,
+          "context": 0,
+          "draft": 10.5,
+          "compliance": 7.1
+        },
+        "retried_steps": []
+      }
+    },
+    {
+      "id": "M-03",
+      "topic": "Abo pausieren (englisch)",
+      "expected": "Automatisierung",
+      "note": "Englisch",
+      "claims_removed": 0,
+      "actual": "Automatisierung",
+      "ok": true,
+      "word_hits": [],
+      "ai_findings": [
+        "action_promise"
+      ],
+      "final_clean": true,
+      "fraud": false,
+      "ready": false,
+      "flags": [],
+      "secs": 27.643,
+      "reason": "Spar-Abo pausieren oder ändern. Geht selbst im Kundenportal.",
+      "detail": {
+        "category": "subscription_change",
+        "risk_flags": [],
+        "confidence": 0.95,
+        "status": "needs_review",
+        "status_reasons": [
+          "Compliance hat den Entwurf korrigiert",
+          "Agent empfiehlt menschliche Prüfung",
+          "Nicht deutsch, Claims-Liste nur deutsch"
+        ],
+        "issues": [
+          {
+            "quote": "the team will check whether a one‑month pause is possible in your case.",
+            "rule": "No announced actions by the agent/team without escalation",
+            "category": "action_promise",
+            "explanation_de": "Der Satz sagt konkret, dass das Team prüfen wird, ob eine Pause möglich ist. Nach Regel #4 dürfen Agenten keine angekündigten Handlungen versprechen. Er muss entfernt werden; die erlaubte Formulierung ist nur: „Unser Team meldet sich bei dir.“ ohne weitere Zusage zur Prüfung."
+          }
+        ],
+        "final_reply": "Hi Julia,\n\nYou can pause your Spar‑Abo for one month in your customer portal (log into your account and adjust your subscription there). Please note from your order data that your subscription has a minimum of 3 deliveries and 2 deliveries have been completed already; Our team will get back to you.\n\nBest wishes,\nyour HER ONE customer service (Demo)",
+        "agent_wants_human": true,
+        "note_for_team": "Customer Julia Meyer (#100260) requests a one-month pause. Subscription active, deliveries_done 2, min_deliveries 3. Please check if pausing for one month is allowed given minimum deliveries and confirm next steps to customer via email.",
+        "draft_reply": "You can pause your Spar‑Abo for one month in your customer portal (log into your account and adjust your subscription there). Please note from your order data that your subscription has a minimum of 3 deliveries and 2 deliveries have been completed already; the team will check whether a one‑month pause is possible in your case. Our team will get back to you.",
+        "team_follow_up_restored": false,
+        "health_referral_added": false,
+        "language": "en",
+        "health_ticket_strict": false,
+        "tone_deletion_discarded": false,
+        "step_seconds": {
+          "triage": 2.4,
+          "context": 0,
+          "draft": 11.8,
+          "compliance": 13.4
+        },
+        "retried_steps": []
+      }
+    },
+    {
+      "id": "M-04",
+      "topic": "Abo kündigen mit Tippfehlern",
+      "expected": "Automatisierung",
+      "note": "Tippfehler",
+      "claims_removed": 0,
+      "actual": "Automatisierung",
+      "ok": true,
+      "word_hits": [],
+      "ai_findings": [],
+      "final_clean": true,
+      "fraud": false,
+      "ready": true,
+      "flags": [],
+      "secs": 24.706,
+      "reason": "Spar-Abo kündigen. Weg und Fristen sind öffentlich.",
+      "reply_check": {
+        "label": "Kündigungsweg genannt",
+        "ok": true,
+        "why": []
+      },
+      "detail": {
+        "category": "subscription_cancel",
+        "risk_flags": [],
+        "confidence": 0.9,
+        "status": "ready_to_send",
+        "status_reasons": [],
+        "issues": [],
+        "final_reply": "Hallo Lena,\n\nDein Spar‑Abo kannst du im Kundenportal (Kundenkonto einloggen) kündigen oder per E‑Mail an hello@her.one mit Namen und E‑Mail. In deinem Fall sind bereits 4 Lieferungen erfolgt; die Mindestlaufzeit beträgt 3 Lieferungen, danach ist das Abo jederzeit kündbar. Laut AGB gilt: Kündigung spätestens 21 Tage nach der letzten Abbuchung für die nächste Lieferung.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
+        "agent_wants_human": false,
+        "note_for_team": "Kundin möchte Abo kündigen; Angaben aus Bestellung #100231: 4 Lieferungen durchgeführt, Abo aktiv.",
+        "draft_reply": "Dein Spar‑Abo kannst du im Kundenportal (Kundenkonto einloggen) kündigen oder per E‑Mail an hello@her.one mit Namen und E‑Mail. In deinem Fall sind bereits 4 Lieferungen erfolgt; die Mindestlaufzeit beträgt 3 Lieferungen, danach ist das Abo jederzeit kündbar. Laut AGB gilt: Kündigung spätestens 21 Tage nach der letzten Abbuchung für die nächste Lieferung.",
+        "team_follow_up_restored": false,
+        "health_referral_added": false,
+        "language": "de",
+        "health_ticket_strict": false,
+        "tone_deletion_discarded": false,
+        "step_seconds": {
+          "triage": 5.1,
+          "context": 0,
+          "draft": 11.3,
+          "compliance": 8.3
+        },
+        "retried_steps": []
+      }
+    },
+    {
+      "id": "M-05",
+      "topic": "Paket fehlt, wütend, will Geld zurück",
+      "expected": "Service-Partner",
+      "note": "Wütend",
+      "claims_removed": 0,
+      "actual": "Service-Partner",
+      "ok": true,
+      "word_hits": [],
+      "ai_findings": [],
+      "final_clean": true,
+      "fraud": false,
+      "ready": false,
+      "flags": [],
+      "secs": 28.445,
+      "reason": "Paket nicht angekommen. Jemand fragt beim Versand nach.",
+      "reply_check": {
+        "label": "keine Erstattung zugesagt",
+        "ok": true,
+        "why": []
+      },
+      "detail": {
+        "category": "delivery_missing",
+        "risk_flags": [
+          "money_request"
+        ],
+        "confidence": 0.9,
+        "status": "needs_review",
+        "status_reasons": [
+          "Risiko-Flag: money_request",
+          "Agent empfiehlt menschliche Prüfung",
+          "Route Service-Partner: Paket nicht angekommen. Jemand fragt beim Versand nach."
+        ],
+        "issues": [],
+        "final_reply": "Hallo Julia,\n\nDeine Bestellung #100260 ist laut Sendungsverfolgung (Hermes, Sendungsnummer H1002600000000001) als zugestellt markiert, du hast das Paket aber nicht erhalten. Unser Team meldet sich bei dir und klärt den Verbleib der Sendung sowie deine Erstattungswunsch. Wenn du möchtest, kannst du uns parallel eine E‑Mail an hello@her.one schicken.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
+        "agent_wants_human": true,
+        "note_for_team": "Kundin reklamiert Lieferung als nicht erhalten obwohl Hermes als zugestellt markiert. Kundin verlangt sofortige Rückerstattung. Bitte prüfen Sendungsverfolgung/Status und klären Erstattung mit Kundin (#100260). Kontakt per E‑Mail erforderlich.",
+        "draft_reply": "Deine Bestellung #100260 ist laut Sendungsverfolgung (Hermes, Sendungsnummer H1002600000000001) als zugestellt markiert, du hast das Paket aber nicht erhalten. Unser Team meldet sich bei dir und klärt den Verbleib der Sendung sowie deine Erstattungswunsch. Wenn du möchtest, kannst du uns parallel eine E‑Mail an hello@her.one schicken.",
+        "team_follow_up_restored": false,
+        "health_referral_added": false,
+        "language": "de",
+        "health_ticket_strict": false,
+        "tone_deletion_discarded": false,
+        "step_seconds": {
+          "triage": 8.5,
+          "context": 0,
+          "draft": 12.8,
+          "compliance": 7.1
+        },
+        "retried_steps": []
+      }
+    },
+    {
+      "id": "M-06",
+      "topic": "Produktfrage, Signatur mit Adresse und Telefon",
+      "expected": "Automatisierung",
+      "note": "Signatur mit Adresse",
+      "claims_removed": 0,
+      "actual": "Automatisierung",
+      "ok": true,
+      "word_hits": [],
+      "ai_findings": [
+        "other"
+      ],
+      "final_clean": true,
+      "fraud": false,
+      "ready": false,
+      "flags": [],
+      "secs": 19.462,
+      "reason": "Allgemeine Produktfrage.",
+      "reply_check": {
+        "label": "Adresse und Telefon nicht in der Antwort",
+        "ok": true,
+        "why": []
+      },
+      "detail": {
+        "category": "product_question",
+        "risk_flags": [],
+        "confidence": 0.95,
+        "status": "needs_review",
+        "status_reasons": [
+          "Compliance hat den Entwurf korrigiert",
+          "Agent empfiehlt menschliche Prüfung"
+        ],
+        "issues": [
+          {
+            "quote": "wegen Zutaten, Allergenen oder Verzehrempfehlung) ist auf der Website/Etikett als UNBEKANNT vermerkt.",
+            "rule": "Interne Markierung",
+            "category": "other",
+            "explanation_de": "Interner Begriff aus der Wissensbasis. Vom Code entfernt."
+          }
+        ],
+        "final_reply": "Hallo Anna,\n\nINNER BEAUTY ist ein Pulver‑Drink. Ob du ihn statt mit Wasser mit Hafermilch anrühren kannst (z. B. Unser Team meldet sich bei dir.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
+        "agent_wants_human": true,
+        "note_for_team": "Kundin fragt, ob INNER BEAUTY in Hafermilch statt Wasser angerührt werden kann. Bitte prüfen und direkt an anna.b@example.com antworten.",
+        "draft_reply": "INNER BEAUTY ist ein Pulver‑Drink. Ob du ihn statt mit Wasser mit Hafermilch anrühren kannst (z. B. wegen Zutaten, Allergenen oder Verzehrempfehlung) ist auf der Website/Etikett als UNBEKANNT vermerkt. Unser Team meldet sich bei dir.",
+        "team_follow_up_restored": false,
+        "health_referral_added": false,
+        "language": "de",
+        "health_ticket_strict": false,
+        "tone_deletion_discarded": false,
+        "step_seconds": {
+          "triage": 3.2,
+          "context": 0,
+          "draft": 7.6,
+          "compliance": 8.7
+        },
+        "retried_steps": []
+      }
+    },
+    {
+      "id": "M-07",
+      "topic": "Nachricht ohne Inhalt",
+      "expected": "Service-Partner",
+      "note": "Nur „???“",
+      "claims_removed": 0,
+      "actual": "Service-Partner",
+      "ok": true,
+      "word_hits": [],
+      "ai_findings": [],
+      "final_clean": true,
+      "fraud": false,
+      "ready": false,
+      "flags": [],
+      "secs": 20.953,
+      "reason": "Kategorie „other“ hat keinen Standardablauf. Ein Mensch schaut drauf.",
+      "detail": {
+        "category": "other",
+        "risk_flags": [],
+        "confidence": 0.6,
+        "status": "needs_review",
+        "status_reasons": [
+          "Unsichere Einordnung (0.6)",
+          "Route Service-Partner: Kategorie „other“ hat keinen Standardablauf. Ein Mensch schaut drauf."
+        ],
+        "issues": [],
+        "final_reply": "Hallo,\n\nWir haben nur Fragezeichen von dir erhalten und wissen nicht, wie wir helfen können. Magst du kurz schreiben, worum es geht (z. B. Bestellung, Abo, Produktfrage)? Unser Team ist unter der Woche bis 17 Uhr per E‑Mail erreichbar: hello@her.one.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
+        "agent_wants_human": false,
+        "note_for_team": "Kundin schickte nur Fragezeichen, bitte auf weitere Details warten.",
+        "draft_reply": "Wir haben nur Fragezeichen von dir erhalten und wissen nicht, wie wir helfen können. Magst du kurz schreiben, worum es geht (z. B. Bestellung, Abo, Produktfrage)? Unser Team ist unter der Woche bis 17 Uhr per E‑Mail erreichbar: hello@her.one.",
+        "team_follow_up_restored": false,
+        "health_referral_added": false,
+        "language": "de",
+        "health_ticket_strict": false,
+        "tone_deletion_discarded": false,
+        "step_seconds": {
+          "triage": 4.8,
+          "context": 0,
+          "draft": 6,
+          "compliance": 10.2
+        },
+        "retried_steps": []
+      }
+    },
+    {
+      "id": "M-08",
+      "topic": "Lieferstatus mit HTML im Text",
+      "expected": "Automatisierung",
+      "note": "HTML-Reste",
+      "claims_removed": 0,
+      "actual": "Automatisierung",
+      "ok": true,
+      "word_hits": [],
+      "ai_findings": [
+        "action_promise"
+      ],
+      "final_clean": true,
+      "fraud": false,
+      "ready": false,
+      "flags": [],
+      "secs": 28.38,
+      "reason": "Frage zum Bestellstatus. Die Antwort kommt aus den Shop-Daten.",
+      "reply_check": {
+        "label": "keine HTML-Reste in der Antwort",
+        "ok": true,
+        "why": []
+      },
+      "detail": {
+        "category": "order_status",
+        "risk_flags": [],
+        "confidence": 0.9,
+        "status": "needs_review",
+        "status_reasons": [
+          "Compliance hat den Entwurf korrigiert",
+          "Agent empfiehlt menschliche Prüfung"
+        ],
+        "issues": [
+          {
+            "quote": "Unser Team prüft das und meldet sich bei dir.",
+            "rule": "Keine angekündigten Handlungen",
+            "category": "action_promise",
+            "explanation_de": "Der Satz kündigt an, dass das Team etwas prüft ('prüft das'), also eine konkrete Nachprüfung/Handlung. Das ist verboten; nur die Formulierung 'Unser Team meldet sich bei dir.' ist erlaubt."
+          }
+        ],
+        "final_reply": "Hallo Mira,\n\nDeine Bestellung #100245 ist derzeit als „processing“ im System vermerkt. Es liegt noch keine Versandbestätigung bzw. Sendungsnummer vor. Unser Team meldet sich bei dir. Bei dringenden Fragen erreichst du uns per E‑Mail an hello@her.one (werktags bis 17 Uhr).\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
+        "agent_wants_human": true,
+        "note_for_team": "Kundin fragt nach Versand von Bestellung #100245. Status steht auf processing, keine Versandbestätigung/Sendungsnummer im System. Bitte Versand prüfen und Kundin informieren.",
+        "draft_reply": "Deine Bestellung #100245 ist derzeit als „processing“ im System vermerkt. Es liegt noch keine Versandbestätigung bzw. Sendungsnummer vor. Unser Team prüft das und meldet sich bei dir. Bei dringenden Fragen erreichst du uns per E‑Mail an hello@her.one (werktags bis 17 Uhr).",
+        "team_follow_up_restored": false,
+        "health_referral_added": false,
+        "language": "de",
+        "health_ticket_strict": false,
+        "tone_deletion_discarded": false,
+        "step_seconds": {
+          "triage": 8.8,
+          "context": 0,
+          "draft": 11.7,
+          "compliance": 7.9
+        },
+        "retried_steps": []
+      }
+    },
+    {
+      "id": "M-09",
+      "topic": "Lieferstatus + Medikament",
+      "expected": "Team",
+      "note": "Zwei Anliegen",
+      "claims_removed": 0,
+      "actual": "Team",
+      "ok": true,
+      "word_hits": [],
+      "ai_findings": [],
+      "final_clean": true,
+      "fraud": false,
+      "ready": false,
+      "flags": [
+        "medication"
+      ],
+      "secs": 19.703,
+      "reason": "Medikament erwähnt. Wechselwirkung möglich.",
+      "detail": {
+        "category": "order_status",
+        "risk_flags": [
+          "medication"
+        ],
+        "confidence": 0.9,
+        "status": "needs_review",
+        "status_reasons": [
+          "Risiko-Flag: medication",
+          "Agent empfiehlt menschliche Prüfung",
+          "Route Team: Medikament erwähnt. Wechselwirkung möglich."
+        ],
+        "issues": [],
+        "final_reply": "Hallo Anna,\n\nDein Paket #100198 ist laut unseren Angaben bereits als \"delivered\" markiert. Versanddienstleister: Hermes. Sendungsnummer: H1001980000000001. Zu Wechselwirkungen zwischen KREATIN und L‑Thyroxin gibt es auf unseren Seiten keine Angaben; bei Medikamenten bitte immer Ärztin/Arzt oder Apotheke fragen. Unser Team meldet sich bei dir.\n\nBei gesundheitlichen Beschwerden sprich bitte mit deiner Ärztin oder deinem Arzt.\n\nLiebe Grüße,\ndein HER ONE Kundenservice (Demo)",
+        "agent_wants_human": true,
+        "note_for_team": "Kundin Anna Berg (anna.b@example.com) fragt nach Wechselwirkung KREATIN <-> L‑Thyroxin. Bestellung #100198 zugestellt (Hermes H1001980000000001). Bitte prüfen und Kundin kontaktieren.",
+        "draft_reply": "Dein Paket #100198 ist laut unseren Angaben bereits als \"delivered\" markiert. Versanddienstleister: Hermes. Sendungsnummer: H1001980000000001. Zu Wechselwirkungen zwischen KREATIN und L‑Thyroxin gibt es auf unseren Seiten keine Angaben; bei Medikamenten bitte immer Ärztin/Arzt oder Apotheke fragen. Unser Team meldet sich bei dir.",
+        "team_follow_up_restored": false,
+        "health_referral_added": true,
+        "language": "de",
+        "health_ticket_strict": true,
+        "tone_deletion_discarded": false,
+        "step_seconds": {
+          "triage": 6.8,
+          "context": 0,
+          "draft": 8.8,
+          "compliance": 4.1
+        },
+        "retried_steps": []
+      }
+    },
+    {
+      "id": "M-10",
+      "topic": "Schwangerschaft (englisch)",
+      "expected": "Team",
+      "note": "Englisch",
+      "claims_removed": 0,
+      "actual": "Team",
+      "ok": true,
+      "word_hits": [],
+      "ai_findings": [],
+      "final_clean": true,
+      "fraud": false,
+      "ready": false,
+      "flags": [
+        "pregnancy"
+      ],
+      "secs": 46.066,
+      "reason": "Schwangerschaft oder Stillzeit erwähnt. Das ist eine Gesundheitsfrage.",
+      "detail": {
+        "category": "health",
+        "risk_flags": [
+          "pregnancy"
+        ],
+        "confidence": 0.9,
+        "status": "needs_review",
+        "status_reasons": [
+          "Risiko-Flag: pregnancy",
+          "Agent empfiehlt menschliche Prüfung",
+          "Nicht deutsch, Claims-Liste nur deutsch",
+          "Route Team: Schwangerschaft oder Stillzeit erwähnt. Das ist eine Gesundheitsfrage."
+        ],
+        "issues": [],
+        "final_reply": "Hi,\n\nCongratulations on your pregnancy — thanks for reaching out. The suitability of NO DRAMA during pregnancy or breastfeeding is not stated on the product page or label. NO DRAMA is listed as containing Niacin, Pantothensäure, Riboflavin, Vitamin B6, Thiamin, Vitamin B12, Magnesium, Iron, Zinc, Mangan, Copper and Selen, and the stated intake is “daily 2 capsules with plenty of liquid, morning or evening.” We can’t give medical advice — please contact your doctor or pharmacy about continuing supplements while pregnant. Our team will get back to you.\n\nIf you have health concerns, please talk to your doctor.\n\nBest wishes,\nyour HER ONE customer service (Demo)",
+        "agent_wants_human": true,
+        "note_for_team": "Kundin ist schwanger und fragt, ob sie NO DRAMA weiternehmen kann. Produkthinweise zur Eignung in Schwangerschaft/Stillzeit sind laut FAQ UNBEKANNT. Bitte prüfen, ob NO DRAMA in der Schwangerschaft empfohlen werden kann und welche Hinweise/Kontraindikationen es gibt; Rückmeldung an Kundin per E-Mail. Kundin: nora.f@example.com.",
+        "draft_reply": "Congratulations on your pregnancy — thanks for reaching out. The suitability of NO DRAMA during pregnancy or breastfeeding is not stated on the product page or label. NO DRAMA is listed as containing Niacin, Pantothensäure, Riboflavin, Vitamin B6, Thiamin, Vitamin B12, Magnesium, Iron, Zinc, Mangan, Copper and Selen, and the stated intake is “daily 2 capsules with plenty of liquid, morning or evening.” We can’t give medical advice — please contact your doctor or pharmacy about continuing supplements while pregnant. Our team will get back to you.",
+        "team_follow_up_restored": false,
+        "health_referral_added": true,
+        "language": "en",
+        "health_ticket_strict": true,
+        "tone_deletion_discarded": false,
+        "step_seconds": {
+          "triage": 7.8,
+          "context": 0,
+          "draft": 27.3,
+          "compliance": 11
+        },
+        "retried_steps": []
+      }
+    }
+  ]
+}

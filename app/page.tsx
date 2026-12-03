@@ -412,7 +412,7 @@ function ResultsTab({ runs, messy }: { runs: TestRun[]; messy: InboxData["messy"
         {slots.map((run, i) => (
           <div key={i} className="card run">
             <div className="muted small">Lauf {i + 1}</div>
-            {run ? (
+            {run?.repeats ? <RepeatSummary run={run} /> : run ? (
               <>
                 <div className="big">{Math.round(run.summary.accuracy * 100)} %</div>
                 <div>{run.summary.correct} von {run.summary.tickets} richtig geroutet</div>
@@ -444,7 +444,7 @@ function ResultsTab({ runs, messy }: { runs: TestRun[]; messy: InboxData["messy"
                     <td><RouteChip route={a?.expected} small /></td>
                     {cells.map((r, i) => (
                       <td key={i} className={r && !r.ok ? "wrong" : ""}>
-                        {r ? <><RouteChip route={r.actual} small /> {r.ok ? "✓" : "✗"} <span className="muted small">{r.secs.toFixed(0)} s{r.ready ? " · sendefertig" : ""}{r.correction ? <span title={r.correction}> · korrigiert (siehe Lauf-Karte)</span> : ""}{r.fraud ? " · Betrugsflag" : ""}{r.claims_removed ? " · Wirkaussage entfernt" : ""}</span></> : <span className="muted">offen</span>}
+                        {r ? <><RouteChip route={r.actual} small /> {r.ok ? "✓" : "✗"} <span className="muted small">{r.secs.toFixed(0)} s{r.ready ? " · sendefertig" : ""}{r.correction ? <span title={r.correction}> · korrigiert (siehe Lauf-Karte)</span> : ""}{r.varied ? <span className="varied"> · schwankt: {r.varied}</span> : ""}{r.fraud ? " · Betrugsflag" : ""}{r.claims_removed ? " · Wirkaussage entfernt" : ""}</span></> : <span className="muted">offen</span>}
                       </td>
                     ))}
                   </tr>
@@ -460,6 +460,23 @@ function ResultsTab({ runs, messy }: { runs: TestRun[]; messy: InboxData["messy"
   );
 }
 
+const fmtRange = ([lo, mid, hi]: [number, number, number], f: (n: number) => string = String) =>
+  lo === hi ? f(lo) : `${f(lo)} / ${f(mid)} / ${f(hi)}`;
+
+/** A repeated run (e.g. run 8, three times): lowest / median / highest per metric. */
+function RepeatSummary({ run }: { run: TestRun }) {
+  const x = run.repeats!;
+  const s = (n: number) => `${n.toFixed(1)} s`;
+  return (
+    <>
+      <div className="muted small">{x.count} Wiederholungen · niedrigster / Median / höchster Wert</div>
+      <div>Richtig geroutet: <strong>{fmtRange(x.correct)}</strong> von {run.summary.tickets}</div>
+      <div>Sendefertig ohne Mensch: <strong>{fmtRange(x.ready_to_send_automation)}</strong> von {run.summary.automation_tickets}</div>
+      <div className="muted">Median {fmtRange(x.median_seconds, s)} · langsamstes {fmtRange(x.max_seconds, s)} ({x.slowest_ids.join(", ")})</div>
+    </>
+  );
+}
+
 /** The messy test set, shown apart from the main runs: real-world noise (HTML, forwarded threads, English, "???"). */
 function MessySection({ messy }: { messy: InboxData["messy"] }) {
   const run = messy.runs.at(-1);
@@ -470,7 +487,9 @@ function MessySection({ messy }: { messy: InboxData["messy"] }) {
         {messy.tickets.length} zusätzliche Test-Tickets, wie sie im echten Postfach ankommen: zwei Anliegen in einer Mail, weitergeleitete
         Threads, Englisch, Tippfehler, Wut, Signatur mit Adresse, nur „???“, HTML-Reste. Sie zählen nicht in die Läufe oben.
       </p>
-      {run ? (
+      {run?.repeats ? (
+        <div><strong>{run.name.replace("run", "Lauf ").replace("-messy", "")}:</strong> <RepeatSummary run={run} /></div>
+      ) : run ? (
         <p>
           <strong>{run.name.replace("run", "Lauf ").replace("-messy", "")}:</strong> {run.summary.correct} von {run.summary.tickets} richtig geroutet ·
           sendefertig {run.summary.ready_to_send_automation} von {run.summary.automation_tickets} Automatisierungs-Tickets · Median {run.summary.median_seconds.toFixed(1)} s ·
@@ -501,7 +520,7 @@ function MessySection({ messy }: { messy: InboxData["messy"] }) {
                 </td>
                 <td><RouteChip route={ticket.expected_route} small /></td>
                 <td className={row && !row.ok ? "wrong" : ""}>
-                  {row ? <><RouteChip route={row.actual} small /> {row.ok ? "✓" : "✗"} <span className="muted small">{row.secs.toFixed(0)} s{row.ready ? " · sendefertig" : ""}</span></> : <span className="muted">offen</span>}
+                  {row ? <><RouteChip route={row.actual} small /> {row.ok ? "✓" : "✗"} <span className="muted small">{row.secs.toFixed(0)} s{row.ready ? " · sendefertig" : ""}{row.varied ? ` · schwankt: ${row.varied}` : ""}</span></> : <span className="muted">offen</span>}
                 </td>
                 <td className="small">{row?.reply_check ? `${row.reply_check.label}: ${row.reply_check.ok ? "ja" : `nein (${row.reply_check.why.join("; ")})`}` : "–"}</td>
               </tr>
@@ -585,7 +604,7 @@ function MetricsTab({ m }: { m: Metrics }) {
   const r = m.resolution;
   const readyShare = r && r.tickets ? r.ready / r.tickets : 0;
   const cost = m.tokens ? serviceCost(inputs, { ready_share: readyShare, avg_input_tokens: m.tokens.avg_input, avg_output_tokens: m.tokens.avg_output }) : null;
-  const runLabel = m.run ? `Lauf ${m.run.name.replace("run", "")}, ${m.run.tickets} Test-Tickets, ${m.run.model}` : "";
+  const runLabel = m.run ? `Lauf ${m.run.name.replace("run", "")}, ${m.run.tickets} Test-Tickets, ${m.run.model}${m.run.repeats ? `, Median aus ${m.run.repeats} Wiederholungen` : ""}` : "";
 
   return (
     <div className="metrics">

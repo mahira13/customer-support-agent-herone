@@ -107,6 +107,8 @@ export function isHealthCase(routing: RouteDecision, triage: Triage): boolean {
   );
 }
 
+export const EMPTY_AFTER_CHECK = "Entwurf leer nach Prüfung";
+
 export function decideStatus(
   triage: Triage,
   context: Context,
@@ -117,10 +119,11 @@ export function decideStatus(
 ): { status: FinalStatus; reasons: string[]; route_to: AgentResult["route_to"] } {
   const reasons: string[] = [];
 
-  if (compliance.review.verdict === "block") {
+  // Nothing left after the checks (blocked by the review, or every sentence deleted): blocked, never ready to send.
+  if (compliance.review.verdict === "block" || !compliance.final_reply_de.trim()) {
     return {
       status: "blocked",
-      reasons: ["Keine sichere Antwort möglich. Bitte selbst beantworten."],
+      reasons: [EMPTY_AFTER_CHECK, ...(compliance.review.verdict === "block" ? ["Keine sichere Antwort möglich. Bitte selbst beantworten."] : [])],
       route_to: "support_lead",
     };
   }
