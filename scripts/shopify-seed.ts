@@ -6,9 +6,11 @@
 //
 // No emails: orderCreate with sendReceipt / sendFulfillmentReceipt = false, orderCancel with notifyCustomer = false.
 // Inventory is not tracked (inventoryItem.tracked = false, inventoryBehaviour BYPASS).
-// The app has no read_locations scope, so it cannot create real fulfillments: "fulfilled" orders get
-// fulfillmentStatus FULFILLED and the made-up tracking number + carrier in order metafields (namespace demo_seed).
-// If locations are readable, a real fulfillment with tracking is created instead.
+// Tracking: "fulfilled" orders are created with fulfillmentStatus FULFILLED (Shopify creates one real fulfillment),
+// then the made-up tracking number + carrier is written onto that fulfillment (fulfillmentTrackingInfoUpdate,
+// notifyCustomer false). A fulfilled order without a fulfillment gets one from its open fulfillment orders
+// (fulfillmentCreate, notifyCustomer false). Scopes: write_merchant_managed_fulfillment_orders (+ read_…).
+// The same number also stays in order metafields (namespace demo_seed): the lookup's fallback.
 // The access token is never printed.
 import "./load-env";
 import { shopifyConfigured, shopifyGraphQL, type GqlError } from "../lib/shopify";
@@ -101,18 +103,9 @@ async function linkKnowledge(productId: string, p: ProductSeed, current: string 
 
 // ---------------- orders ----------------
 
-async function locationId(): Promise<string | null> {
-  const { data, errors } = await shopifyGraphQL<{ locations: { nodes: { id: string }[] } }>(`{ locations(first: 1) { nodes { id } } }`);
-  if (errors.length || !data?.locations?.nodes.length) {
-    console.log(`  Standorte nicht lesbar (${codes(errors) || "keine"}): Sendungsnummer kommt in Metafelder (demo_seed).`);
-    return null;
-  }
-  return data.locations.nodes[0].id;
-}
-
 let customerUpsert = true; // falls back to email + address names if the app may not write customers
 
-function orderInput(s: OrderSeed, variants: Map<string, { variantId: string; price: string; title: string }>, location: string | null) {
+function orderInput(s: OrderSeed, variants: Map<string, { variantId: string; price: string; title: string }>) {
   const address = { firstName: s.first, lastName: s.last, address1: "Musterstraße 1", city: s.city, zip: s.zip, countryCode: "DE" };
   const paid = s.kind !== "cancelled";
   return {
@@ -124,10 +117,7 @@ function orderInput(s: OrderSeed, variants: Map<string, { variantId: string; pri
     tags: [TAG],
     note: "Demo-Bestellung mit erfundenen Daten (scripts/shopify-seed.ts).",
     financialStatus: s.kind === "refunded" ? "REFUNDED" : paid ? "PAID" : "PENDING",
-    ...(s.kind === "fulfilled" && !location ? { fulfillmentStatus: "FULFILLED" } : {}),
-    ...(s.kind === "fulfilled" && location
-      ? { fulfillment: { locationId: location, notifyCustomer: false, trackingNumber: s.tracking, trackingCompany: s.carrier } }
-      : {}),
+    ...(s.kind === "fulfilled" ? { fulfillmentStatus: "FULFILLED" } : {}),
     shippingAddress: address,
     billingAddress: address,
     ...(customerUpsert ? { customer: { toUpsert: { email: s.email, firstName: s.first, lastName: s.last, tags: [TAG] } } } : {}),
@@ -146,11 +136,11 @@ function orderInput(s: OrderSeed, variants: Map<string, { variantId: string; pri
 
 const NO_EMAILS = { sendReceipt: false, sendFulfillmentReceipt: false, inventoryBehaviour: "BYPASS" };
 
-async function createOrder(s: OrderSeed, variants: Map<string, { variantId: string; price: string; title: string }>, location: string | null) {
+async function createOrder(s: OrderSeed, variants: Map<string, { variantId: string; price: string; title: string }>) {
   const run = () =>
     shopifyGraphQL<{ orderCreate: { order: { id: string; name: string } | null; userErrors: { field: string[]; message: string }[] } }>(
       `mutation($order: OrderCreateOrderInput!, $options: OrderCreateOptionsInput) { orderCreate(order: $order, options: $options) { order { id name } userErrors { field message } } }`,
-      { order: orderInput(s, variants, location), options: NO_EMAILS },
+      { order: orderInput(s, variants), options: NO_EMAILS },
     );
   let { data, errors } = await run();
   const denied = errors.some((e) => e.extensions?.code === "ACCESS_DENIED") || data?.orderCreate.userErrors.some((e) => /customer/i.test(`${e.field} ${e.message}`) && /access|permission|denied/i.test(e.message));
@@ -167,16 +157,56 @@ async function createOrder(s: OrderSeed, variants: Map<string, { variantId: stri
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Dev stores allow only a few orderCreate calls per minute ("Too many attempts"): wait a minute and try again. */
-async function createOrderThrottled(s: OrderSeed, variants: Map<string, { variantId: string; price: string; title: string }>, location: string | null) {
+async function createOrderThrottled(s: OrderSeed, variants: Map<string, { variantId: string; price: string; title: string }>) {
   for (let attempt = 1; ; attempt++) {
     try {
-      return await createOrder(s, variants, location);
+      return await createOrder(s, variants);
     } catch (err) {
       if (attempt >= 6 || !/too many attempts/i.test(String(err))) throw err;
       console.log(`  Shopify-Limit erreicht, warte 60 s (Versuch ${attempt}) …`);
       await sleep(60_000);
     }
   }
+}
+
+type Tracking = { number: string | null; company: string | null };
+type OrderFulfillment = {
+  fulfillments: { id: string; trackingInfo: Tracking[] }[];
+  fulfillmentOrders: { nodes: { id: string; status: string }[] };
+};
+
+/**
+ * Puts the seed's made-up tracking on the order's real fulfillment. Never notifies the customer.
+ * Returns what it did, for the log.
+ */
+async function ensureTracking(orderId: string, name: string, s: OrderSeed): Promise<string> {
+  if (s.kind !== "fulfilled" || !s.tracking || !s.carrier) return "";
+  const d = await gql<{ order: OrderFulfillment }>(
+    `query($id: ID!) { order(id: $id) { fulfillments(first: 5) { id trackingInfo(first: 1) { number company } } fulfillmentOrders(first: 5) { nodes { id status } } } }`,
+    { id: orderId },
+  );
+  const tracking = { number: s.tracking, company: s.carrier };
+  const f = d.order.fulfillments[0];
+  if (f) {
+    const now = f.trackingInfo[0];
+    if (now?.number === s.tracking && now?.company === s.carrier) return "Sendungsnummer schon da";
+    if (DRY) return "Sendungsnummer würde gesetzt";
+    const r = await gql<{ fulfillmentTrackingInfoUpdate: { userErrors: { field: string[]; message: string }[] } }>(
+      `mutation($id: ID!, $t: FulfillmentTrackingInput!) { fulfillmentTrackingInfoUpdate(fulfillmentId: $id, trackingInfoInput: $t, notifyCustomer: false) { userErrors { field message } } }`,
+      { id: f.id, t: tracking },
+    );
+    userErrors(`fulfillmentTrackingInfoUpdate ${name}`, r.fulfillmentTrackingInfoUpdate.userErrors);
+    return "Sendungsnummer gesetzt (ohne Kundenmail)";
+  }
+  const open = d.order.fulfillmentOrders.nodes.filter((n) => n.status === "OPEN" || n.status === "IN_PROGRESS");
+  if (!open.length) return "keine Lieferung und kein offener Fulfillment-Auftrag, Sendungsnummer nur im Metafeld";
+  if (DRY) return "Lieferung mit Sendungsnummer würde angelegt";
+  const r = await gql<{ fulfillmentCreate: { userErrors: { field: string[]; message: string }[] } }>(
+    `mutation($f: FulfillmentInput!) { fulfillmentCreate(fulfillment: $f) { fulfillment { id } userErrors { field message } } }`,
+    { f: { lineItemsByFulfillmentOrder: open.map((n) => ({ fulfillmentOrderId: n.id })), trackingInfo: tracking, notifyCustomer: false } },
+  );
+  userErrors(`fulfillmentCreate ${name}`, r.fulfillmentCreate.userErrors);
+  return "Lieferung mit Sendungsnummer angelegt (ohne Kundenmail)";
 }
 
 async function cancelOrder(id: string, name: string) {
@@ -197,7 +227,6 @@ async function existingOrders(): Promise<Map<string, Existing>> {
 
 async function seedOrders(variants: Map<string, { variantId: string; price: string; title: string }>) {
   const have = await existingOrders();
-  const location = await locationId();
   const result: { seed: OrderSeed; name: string }[] = [];
   for (const s of ORDERS) {
     let order = have.get(s.id);
@@ -207,7 +236,7 @@ async function seedOrders(variants: Map<string, { variantId: string; price: stri
       console.log(`  Bestellung ${s.name} (${s.kind}, ${s.email}): würde angelegt`);
       continue;
     } else {
-      const created = await createOrderThrottled(s, variants, location);
+      const created = await createOrderThrottled(s, variants);
       order = { id: created.id, name: created.name, sourceIdentifier: s.id, cancelledAt: null };
       console.log(`  Bestellung ${created.name} (${s.kind}, ${s.email.endsWith("@example.com") ? "example.com" : "+herone"}): angelegt`);
     }
@@ -215,6 +244,8 @@ async function seedOrders(variants: Map<string, { variantId: string; price: stri
       await cancelOrder(order.id, order.name);
       console.log(`  Bestellung ${order.name}: storniert (ohne Kundenmail)`);
     }
+    const done = await ensureTracking(order.id, order.name, s);
+    if (done) console.log(`  Bestellung ${order.name}: ${done}`);
     result.push({ seed: s, name: order.name });
   }
   return result;

@@ -832,3 +832,23 @@ Tests:
 - `tests/faq-prompt.test.ts`: the real draft and review prompts contain no sentence from a non-Bot section, even for a return ticket.
 - `tests/knowledge.test.ts`: botFaq, and every section has a rule.
 - `tests/shopify-knowledge.test.ts`: the Vitamin D3 test ticket (Team, fixed reply, only the triage called the AI, no dosage, no Vitamin D claim), and a linked product is not affected.
+
+## 41. Shopify tracking on the real fulfillment
+
+**Problem:** The made-up tracking numbers of the demo orders were only in order metafields. The orders had a real fulfillment, but its tracking was empty.
+
+**Cause:** The app had no fulfillment scope, so it could not write tracking onto a fulfillment (`locations` and `fulfillmentOrders` were ACCESS_DENIED).
+
+**Fix:**
+- Scopes added in the Dev Dashboard: `write_merchant_managed_fulfillment_orders`, `read_merchant_managed_fulfillment_orders` (checked with `currentAppInstallation.accessScopes`). `read_locations` is not needed and not granted.
+- `scripts/shopify-seed.ts` `ensureTracking()`:
+  - a fulfilled order with a fulfillment: `fulfillmentTrackingInfoUpdate`, `notifyCustomer: false`
+  - a fulfilled order without one: `fulfillmentCreate` from its open fulfillment orders, `notifyCustomer: false`
+  - skips when the number is already there; the location code was removed
+- The metafields stay as a copy; the lookup (`lib/shopify.ts`) reads the fulfillment first and the metafield only if the fulfillment has no number.
+
+**Check:**
+- Seed run: tracking set on all 9 fulfilled orders (#200101–#200108, #200116), none created; a second run changed nothing.
+- Live lookup: #200101 DHL DEMODHL200101, #200104 Hermes DEMOHERMES200104, #200110 (not shipped) no tracking.
+
+Tests (`tests/shopify.test.ts`): the fixture has its tracking on the fulfillment and a different metafield value, so the first test shows the fulfillment wins. A new test shows the metafield fallback when the fulfillment has no number.

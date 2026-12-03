@@ -124,7 +124,7 @@ export function mapShopifyOrder(o: ShopifyOrderNode): Order {
     customer_name: o.customer?.displayName || o.shippingAddress?.name || "",
     created_at: o.createdAt.slice(0, 10),
     status,
-    // real fulfillment first; the seed stores the made-up number in a metafield when it cannot create fulfillments
+    // tracking from the real fulfillment; the demo_seed metafield only if the fulfillment has none
     carrier: tracking?.company ?? o.trackingCompany?.value ?? null,
     tracking_number: tracking?.number ?? o.trackingNumber?.value ?? null,
     invoice_url: null,

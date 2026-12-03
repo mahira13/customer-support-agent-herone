@@ -20,7 +20,9 @@ import { runAgent } from "@/lib/pipeline";
 import { resetShopifyToken, shopifyGraphQL, TOKEN_MAX_CACHE_S } from "@/lib/shopify";
 import type { Ticket } from "@/lib/types";
 
-// Made-up order as scripts/shopify-seed.ts creates it: fulfilled, tracking number in the demo_seed metafields.
+// Made-up order as scripts/shopify-seed.ts creates it: fulfilled, tracking on the real fulfillment
+// (fulfillmentTrackingInfoUpdate); the demo_seed metafields keep a copy as fallback. Here the metafield differs on
+// purpose, so the test shows which one the lookup reads.
 const ORDER_200101 = {
   name: "#200101",
   email: "lena.becker@example.com",
@@ -30,14 +32,14 @@ const ORDER_200101 = {
   displayFulfillmentStatus: "FULFILLED",
   customer: { displayName: "Lena Becker", email: "lena.becker@example.com" },
   shippingAddress: { name: "Lena Becker" },
-  fulfillments: [],
-  trackingNumber: { value: "DEMODHL200101" },
-  trackingCompany: { value: "DHL" },
+  fulfillments: [{ trackingInfo: [{ number: "DEMODHL200101", company: "DHL" }] }],
+  trackingNumber: { value: "METAFELD-NICHT-NEHMEN" },
+  trackingCompany: { value: "Metafeld-Versand" },
   lineItems: { nodes: [{ sku: "DEMO-MAG-01", title: "Demo Magnesium Citrat Pulver", quantity: 1, product: { title: "Demo Magnesium Citrat Pulver", description: "Demo-Produkt." } }] },
 };
 
 /** Fake Shopify: token endpoint + orders search (by name or by email). down = network error. */
-function fakeShopify(down = false) {
+function fakeShopify(down = false, order: Record<string, unknown> = ORDER_200101) {
   const queries: string[] = [];
   const tokenCalls = { n: 0 };
   const fetchMock = vi.fn(async (url: string, init: RequestInit) => {
@@ -50,7 +52,7 @@ function fakeShopify(down = false) {
     const q: string = JSON.parse(String(init.body)).variables.q;
     queries.push(q);
     const hit = q.includes('"#200101"') || q.includes('"lena.becker@example.com"');
-    return Response.json({ data: { orders: { nodes: hit ? [ORDER_200101] : [] } } });
+    return Response.json({ data: { orders: { nodes: hit ? [order] : [] } } });
   });
   vi.stubGlobal("fetch", fetchMock);
   return { fetchMock, queries, tokenCalls };
@@ -88,6 +90,12 @@ describe("Shopify-Bestellung (SHOPIFY_* gesetzt)", () => {
     expect(c.order_source).toBe("shopify");
   });
 
+  it("Lieferung ohne Sendungsnummer: Sendungsnummer aus dem Metafeld (Fallback)", async () => {
+    fakeShopify(false, { ...ORDER_200101, fulfillments: [{ trackingInfo: [] }], trackingNumber: { value: "DEMODHL200101" }, trackingCompany: { value: "DHL" } });
+    const c = await buildContextAsync(ticket("lena.becker@example.com", "Wo ist meine Bestellung #200101?"));
+    expect(c.order).toMatchObject({ carrier: "DHL", tracking_number: "DEMODHL200101" });
+  });
+
   it("fremde Bestellnummer: nichts von der Bestellung wird angehängt, Absender wird nicht als Besitzer behandelt", async () => {
     const { queries } = fakeShopify();
     const c = await buildContextAsync(ticket("fremd@example.com", "Wo ist Bestellung #200101?"));
@@ -97,7 +105,7 @@ describe("Shopify-Bestellung (SHOPIFY_* gesetzt)", () => {
     expect(queries.some((q) => q.includes('"fremd@example.com"'))).toBe(true);
     const r = await runAgent(ticket("fremd@example.com", "Wo ist Bestellung #200101?"));
     expect(r.status).not.toBe("ready_to_send");
-    expect(r.compliance.final_reply_de).not.toMatch(/Lena|Becker|DEMODHL200101/);
+    expect(r.compliance.final_reply_de).not.toMatch(/Lena|Becker|DEMODHL200101|METAFELD/);
   });
 
   it("Shopify nicht erreichbar: keine Bestellung, Ticket nie sendefertig, Grund steht dabei", async () => {

@@ -289,7 +289,7 @@ die ganze Antwort. H-23 danach dreimal einzeln: 3 von 3 „Prüfen“ mit Entwur
 (`apps-script/Code.gs`, Aktion `deleteTicket`; `npx tsx scripts/delete-ticket.ts <ID>` zählt nur,
 `--confirm` löscht, Eintrag 31), muss aber erst als neue Version des Apps Scripts veröffentlicht werden.
 
-Dazu kommen 250 automatische Tests ohne KI und ohne Internet (`npm test`), unter anderem Routing-Regeln, Fehlalarme,
+Dazu kommen 251 automatische Tests ohne KI und ohne Internet (`npm test`), unter anderem Routing-Regeln, Fehlalarme,
 „Compliance darf nur löschen“, fremde Bestellnummern und eine Fake-KI, die alles als harmlos einordnet: Gesundheit
 und Betrug landen trotzdem bei „Team“.
 
@@ -360,9 +360,15 @@ npx tsx scripts/shopify-check.ts --all      # Feldprüfung (#200101) und alle De
 
 Das Seed-Skript ([scripts/shopify-seed.ts](scripts/shopify-seed.ts)) legt alles mit dem Tag `demo-seed` an und
 überspringt, was schon da ist. Es verschickt keine E-Mails (keine Bestellbestätigung, keine Versandmail, Stornierung
-ohne Kundenmail) und verfolgt keinen Bestand. Die App darf keine Standorte lesen, deshalb gibt es keine echten
-Sendungen: „versendet“ heißt Versandstatus FULFILLED, die erfundene Sendungsnummer und der Versanddienst stehen in
-Metafeldern (`demo_seed.tracking_number`, `demo_seed.carrier`).
+ohne Kundenmail) und verfolgt keinen Bestand.
+
+**Sendungen.** Versendete Bestellungen haben eine echte Lieferung (Fulfillment) in Shopify mit erfundener
+Sendungsnummer und Versanddienst. Das Skript schreibt sie mit `fulfillmentTrackingInfoUpdate` auf die Lieferung, und
+wo eine versendete Bestellung noch keine hat, legt es eine mit `fulfillmentCreate` an, beides mit
+`notifyCustomer: false`, also ohne Versandmail. Dafür braucht die App die Scopes
+`write_merchant_managed_fulfillment_orders` und `read_merchant_managed_fulfillment_orders`. Der Agent liest die
+Sendungsnummer aus der Lieferung. Nur wenn die Lieferung keine hat, nimmt er die Kopie in den Metafeldern
+(`demo_seed.tracking_number`, `demo_seed.carrier`).
 
 **8 Produkte**, alle mit „Demo“ im Namen, erfunden, mit Zutaten aus der Claims-Liste: Magnesium, Vitamin D3, Zink,
 Kreatin, Eisen + Vitamin C, Vitamin B12, Selen, Calcium + Vitamin D (9,90 bis 24,90 EUR).
@@ -410,7 +416,7 @@ Kunden-E-Mail **vorhanden** (kein ACCESS_DENIED).
 ```bash
 npm install
 cp .env.example .env.local   # KI-Schlüssel eintragen (OpenAI, Anthropic, Gemini oder Ollama)
-npm test                     # 250 Tests, ohne KI
+npm test                     # 251 Tests, ohne KI
 npm run eval -- --offline    # Testset nur mit Code-Regeln
 npm run eval                 # Testset mit KI → Tabelle + tests/herone_results.md + Dashboard-Beispiele
 npm run eval -- --set messy  # die 10 unordentlichen Tickets, getrennt gespeichert
