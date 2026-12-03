@@ -107,6 +107,8 @@ function chipsFor(v: View): { label: string; tone: "ok" | "warn" | "danger" | "n
   if (v.context?.order) chips.push({ label: `Bestellung gefunden (${v.context.order.order_number})`, tone: "ok" });
   else if (v.context?.order_owner_mismatch) chips.push({ label: "Bestellung gehört jemand anderem", tone: "warn" });
   else if (v.context) chips.push({ label: "Keine Bestellung", tone: "neutral" });
+  if (v.context?.shop_unavailable) chips.push({ label: "Shop nicht erreichbar", tone: "warn" });
+  if (v.context?.order_source === "shopify") chips.push({ label: "Quelle: Shopify Dev Store", tone: "neutral" });
   if (v.status === "ready_to_send") chips.push({ label: "Sendefertig", tone: "ok" });
   if (v.status === "needs_review") chips.push({ label: "Ein Mensch prüft vor dem Senden", tone: "neutral" });
   if (v.status === "blocked") chips.push({ label: "Blockiert", tone: "danger" });

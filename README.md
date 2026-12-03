@@ -231,21 +231,27 @@ die ganze Antwort. H-23 danach dreimal einzeln: 3 von 3 „Prüfen“ mit Entwur
 (`apps-script/Code.gs`, Aktion `deleteTicket`; `npx tsx scripts/delete-ticket.ts <ID>` zählt nur,
 `--confirm` löscht, Eintrag 31), muss aber erst als neue Version des Apps Scripts veröffentlicht werden.
 
-Dazu kommen 225 automatische Tests ohne KI und ohne Internet (`npm test`), unter anderem Routing-Regeln, Fehlalarme,
+Dazu kommen 227 automatische Tests ohne KI und ohne Internet (`npm test`), unter anderem Routing-Regeln, Fehlalarme,
 „Compliance darf nur löschen“, fremde Bestellnummern und eine Fake-KI, die alles als harmlos einordnet: Gesundheit
 und Betrug landen trotzdem bei „Team“.
 
 ## Shopify-Dev-Store (erfundene Daten)
 
-Die Bestellungen können statt aus [data/herone/orders.json](data/herone/orders.json) aus einem Shopify-Dev-Store
-kommen: `ORDER_SOURCE=shopify` plus `SHOPIFY_STORE_DOMAIN`, `SHOPIFY_CLIENT_ID`, `SHOPIFY_CLIENT_SECRET` in `.env.local`
-([lib/shopify.ts](lib/shopify.ts)). Es gilt dieselbe E-Mail-Prüfung wie bei den JSON-Daten: Eine Bestellung wird nur
-angehängt, wenn die Absender-Adresse zur Bestellung passt. Antwortet Shopify nicht, hat das Ticket keine
-Bestelldaten und ist nie sendefertig (Grund „Shop nicht erreichbar, Bestelldaten fehlen“).
+Sind `SHOPIFY_STORE_DOMAIN`, `SHOPIFY_CLIENT_ID` und `SHOPIFY_CLIENT_SECRET` gesetzt, kommen die Bestellungen aus dem
+Shopify-Dev-Store ([lib/shopify.ts](lib/shopify.ts)). Fehlen sie, nimmt der Agent die JSON-Demodaten
+([data/herone/orders.json](data/herone/orders.json)). Das Ticket zeigt dann „Quelle: Shopify Dev Store“.
+
+- **Token nur auf dem Server:** Client-Credentials-Verfahren, im Speicher des Servers höchstens 23 Stunden
+  (Shopify erlaubt 24), nie geloggt, nie Teil der Antwort an den Browser.
+- **Gleiche E-Mail-Prüfung** wie bei den JSON-Daten: Eine Bestellung wird nur angehängt, wenn die Absender-Adresse
+  zur Bestellung passt.
+- **Shopify antwortet nicht:** keine Bestelldaten (kein Wechsel auf die JSON-Daten, dort stehen andere erfundene
+  Kundinnen), das Ticket ist nie sendefertig, Grund „Shop nicht erreichbar, Bestelldaten fehlen“.
 
 **Die Testläufe bleiben auf den JSON-Demodaten** (Haupt- und unordentliches Set), damit sie vergleichbar bleiben:
-`npm run eval` ignoriert `ORDER_SOURCE`. Drei eigene Tests mit einem nachgebauten Shopify, ohne Netz
-([tests/shopify.test.ts](tests/shopify.test.ts)): passende E-Mail, fremde Bestellnummer, Shopify nicht erreichbar.
+`npm run eval` setzt `ORDER_SOURCE=demo`, ebenso `npm test`. Eigene Tests mit einem nachgebauten Shopify, ohne Netz
+([tests/shopify.test.ts](tests/shopify.test.ts)): passende E-Mail, fremde Bestellnummer, Shopify nicht erreichbar,
+Token-Cache, ohne Zugangsdaten → Demodaten.
 
 ```bash
 npx tsx scripts/shopify-seed.ts --dry-run   # zeigt nur, was fehlt
@@ -284,7 +290,7 @@ Kunden-E-Mail **vorhanden** (kein ACCESS_DENIED).
 ```bash
 npm install
 cp .env.example .env.local   # KI-Schlüssel eintragen (OpenAI, Anthropic, Gemini oder Ollama)
-npm test                     # 225 Tests, ohne KI
+npm test                     # 227 Tests, ohne KI
 npm run eval -- --offline    # Testset nur mit Code-Regeln
 npm run eval                 # Testset mit KI → Tabelle + tests/herone_results.md + Dashboard-Beispiele
 npm run eval -- --set messy  # die 10 unordentlichen Tickets, getrennt gespeichert

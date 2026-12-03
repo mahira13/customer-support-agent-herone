@@ -122,21 +122,22 @@ export function buildContext(ticket: Ticket): Context {
   if (batch) skus.add(batch.sku);
   const relevant = [...skus].map(findProduct).filter((p): p is Product => Boolean(p));
 
-  return { order, order_found_by, products: relevant.length ? relevant : d().products, batch, order_owner_mismatch };
+  return { order, order_found_by, products: relevant.length ? relevant : d().products, batch, order_owner_mismatch, order_source: "demo" };
 }
 
 /** Status reason when ORDER_SOURCE=shopify and Shopify does not answer. */
 export const SHOP_UNAVAILABLE = "Shop nicht erreichbar, Bestelldaten fehlen";
 
 /**
- * Step 2 with the live shop: ORDER_SOURCE=shopify reads orders from the Shopify dev store (lib/shopify.ts),
- * otherwise the JSON demo data (buildContext). Same email check: an order is only attached if the sender owns it.
- * Shopify not reachable: no order, shop_unavailable = true, and the ticket is never ready to send.
+ * Step 2: with SHOPIFY_* set, orders come from the Shopify dev store (lib/shopify.ts), otherwise from the JSON demo
+ * data (buildContext). Same email check: an order is only attached if the sender owns it.
+ * Shopify not reachable: no order (no switch to the demo data: those are other made-up customers),
+ * shop_unavailable = true, and the ticket is never ready to send.
  */
 export async function buildContextAsync(ticket: Ticket): Promise<Context> {
   if (!useShopify()) return buildContext(ticket);
   const text = `${ticket.subject}\n${ticket.body}`;
-  const base = { products: d().products, batch: null };
+  const base = { products: d().products, batch: null, order_source: "shopify" as const };
   try {
     let mismatch = false;
     for (const nr of extractOrderNumbers(text)) {

@@ -277,7 +277,9 @@ export async function runAgent(ticket: Ticket, onStep?: OnStep): Promise<AgentRe
   } catch (err) {
     // The AI did not answer twice (timeout/network): no error, the ticket goes to the team.
     if (err instanceof AiUnavailableError) {
-      const result = { ...aiUnavailableResult(ticket, err, { triage: triageData, context: contextData, steps, started }), language: lang };
+      // AI failed before the order lookup: look it up now, from the same source (Shopify or demo data).
+      const context = contextData ?? (await buildContextAsync(ticket));
+      const result = { ...aiUnavailableResult(ticket, err, { triage: triageData, context, steps, started }), language: lang };
       await emit(onStep, "routing", "done", `Route: Team. ${result.routing.reason}`, result.routing);
       await emit(onStep, "decision", "done", `${AI_UNAVAILABLE}. Zur Prüfung an das Team.`, { status: result.status, reasons: result.status_reasons, route_to: result.route_to, routing: result.routing });
       return result;

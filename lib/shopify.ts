@@ -1,8 +1,9 @@
 // Shopify Admin API (dev store, made-up data from scripts/shopify-seed.ts). Tested in tests/shopify.test.ts.
 //
-// Only used when ORDER_SOURCE=shopify. The eval runs stay on the JSON demo data (data/herone/orders.json), so runs
-// stay comparable. Auth: client-credentials grant with SHOPIFY_CLIENT_ID / SHOPIFY_CLIENT_SECRET for
-// SHOPIFY_STORE_DOMAIN. The token lives only in memory and is never logged.
+// The order source whenever SHOPIFY_STORE_DOMAIN, SHOPIFY_CLIENT_ID and SHOPIFY_CLIENT_SECRET are set; without them
+// the JSON demo data (data/herone/orders.json). ORDER_SOURCE=demo forces the demo data: the eval runs do that, so runs
+// stay comparable. Server only: auth is the client-credentials grant, the token lives in this module's memory
+// (cached below 24 h), is never logged and never part of a result that goes to the browser.
 
 import type { Order, Product } from "./types";
 
@@ -21,10 +22,13 @@ export function shopifyConfigured(): boolean {
   return Boolean(process.env.SHOPIFY_STORE_DOMAIN && process.env.SHOPIFY_CLIENT_ID && process.env.SHOPIFY_CLIENT_SECRET);
 }
 
-/** ORDER_SOURCE=shopify and credentials set. Default: the JSON demo data. */
+/** Shopify credentials set and not forced to the demo data (ORDER_SOURCE=demo). Otherwise: the JSON demo data. */
 export function useShopify(): boolean {
-  return process.env.ORDER_SOURCE === "shopify" && shopifyConfigured();
+  return shopifyConfigured() && process.env.ORDER_SOURCE !== "demo";
 }
+
+/** Longest time a token is kept (Shopify gives 86399 s): always below 24 h, and one minute before Shopify's expiry. */
+export const TOKEN_MAX_CACHE_S = 23 * 3600;
 
 const shopDomain = () => (process.env.SHOPIFY_STORE_DOMAIN || "").replace(/^https?:\/\//, "").replace(/\/$/, "");
 
@@ -55,8 +59,9 @@ async function accessToken(): Promise<string> {
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok || !data.access_token) throw new ShopifyUnavailableError(`Shopify-Token abgelehnt (HTTP ${res.status})`);
-  // refresh one minute early
-  token = { value: data.access_token, until: Date.now() + Math.max(0, Number(data.expires_in ?? 3600) - 60) * 1000 };
+  // at most 23 h, and one minute before Shopify's own expiry
+  const ttl = Math.min(TOKEN_MAX_CACHE_S, Math.max(0, Number(data.expires_in ?? 3600) - 60));
+  token = { value: data.access_token, until: Date.now() + ttl * 1000 };
   return token.value;
 }
 

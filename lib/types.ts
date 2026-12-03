@@ -101,6 +101,8 @@ export type Context = {
   order_owner_mismatch?: boolean;
   /** ORDER_SOURCE=shopify and Shopify did not answer (lib/data.ts buildContextAsync): no order data at all. */
   shop_unavailable?: boolean;
+  /** Where the order data comes from: the Shopify dev store or the JSON demo data (lib/data.ts). */
+  order_source?: "shopify" | "demo";
 };
 
 // ---------- Step 3: draft reply (AI) ----------

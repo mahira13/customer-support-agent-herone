@@ -1,7 +1,8 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-// Shopify lookup (ORDER_SOURCE=shopify), with a fake Shopify (fetch) and a fake AI. No network.
-// The eval sets do not use this: they stay on the JSON demo data (scripts/run-herone-tests.ts).
+// Shopify lookup (on whenever SHOPIFY_* are set), with a fake Shopify (fetch) and a fake AI. No network.
+// The eval sets do not use this: they set ORDER_SOURCE=demo (scripts/run-herone-tests.ts), as vitest.config.ts does
+// for all other tests.
 vi.mock("@/lib/llm", () => ({
   aiConfigured: () => true,
   MODEL: "fake · test-model",
@@ -16,7 +17,7 @@ vi.mock("@/lib/llm", () => ({
 
 import { buildContextAsync, SHOP_UNAVAILABLE } from "@/lib/data";
 import { runAgent } from "@/lib/pipeline";
-import { resetShopifyToken } from "@/lib/shopify";
+import { resetShopifyToken, shopifyGraphQL, TOKEN_MAX_CACHE_S } from "@/lib/shopify";
 import type { Ticket } from "@/lib/types";
 
 // Made-up order as scripts/shopify-seed.ts creates it: fulfilled, tracking number in the demo_seed metafields.
@@ -38,31 +39,43 @@ const ORDER_200101 = {
 /** Fake Shopify: token endpoint + orders search (by name or by email). down = network error. */
 function fakeShopify(down = false) {
   const queries: string[] = [];
+  const tokenCalls = { n: 0 };
   const fetchMock = vi.fn(async (url: string, init: RequestInit) => {
     if (down) throw new TypeError("fetch failed");
-    if (url.endsWith("/admin/oauth/access_token")) return Response.json({ access_token: "fake-token", expires_in: 86399 });
+    if (url.endsWith("/admin/oauth/access_token")) {
+      tokenCalls.n++;
+      return Response.json({ access_token: "fake-token-secret", expires_in: 86399 });
+    }
+    if (!JSON.parse(String(init.body)).variables) return Response.json({ data: { shop: { name: "x" } } });
     const q: string = JSON.parse(String(init.body)).variables.q;
     queries.push(q);
     const hit = q.includes('"#200101"') || q.includes('"lena.becker@example.com"');
     return Response.json({ data: { orders: { nodes: hit ? [ORDER_200101] : [] } } });
   });
   vi.stubGlobal("fetch", fetchMock);
-  return { fetchMock, queries };
+  return { fetchMock, queries, tokenCalls };
 }
 
 const ticket = (from_email: string, body: string): Ticket => ({ id: "SHOP-T", channel: "email", from_email, subject: "Bestellung", body, received_at: "2026-12-03T09:00:00Z" });
 
-describe("Shopify-Bestellung (ORDER_SOURCE=shopify)", () => {
+const SHOP_ENV = { SHOPIFY_STORE_DOMAIN: "demo-test.myshopify.com", SHOPIFY_CLIENT_ID: "id", SHOPIFY_CLIENT_SECRET: "secret" };
+
+describe("Shopify-Bestellung (SHOPIFY_* gesetzt)", () => {
   beforeAll(() => {
     process.env.BRAND = "herone";
-    Object.assign(process.env, { ORDER_SOURCE: "shopify", SHOPIFY_STORE_DOMAIN: "demo-test.myshopify.com", SHOPIFY_CLIENT_ID: "id", SHOPIFY_CLIENT_SECRET: "secret" });
+    delete process.env.ORDER_SOURCE; // vitest.config.ts forces "demo" for the other tests
+    Object.assign(process.env, SHOP_ENV);
   });
   afterAll(() => {
     process.env.BRAND = "maorika";
-    for (const k of ["ORDER_SOURCE", "SHOPIFY_STORE_DOMAIN", "SHOPIFY_CLIENT_ID", "SHOPIFY_CLIENT_SECRET"]) delete process.env[k];
+    process.env.ORDER_SOURCE = "demo";
+    for (const k of Object.keys(SHOP_ENV)) delete process.env[k];
   });
   beforeEach(() => resetShopifyToken());
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
 
   it("passende E-Mail: Bestellung mit Status, Sendungsnummer und Produkten wird angehängt", async () => {
     fakeShopify();
@@ -72,6 +85,7 @@ describe("Shopify-Bestellung (ORDER_SOURCE=shopify)", () => {
     expect(c.products.map((p) => p.name)).toEqual(["Demo Magnesium Citrat Pulver"]);
     expect(c.order_owner_mismatch).toBe(false);
     expect(c.shop_unavailable).toBeUndefined();
+    expect(c.order_source).toBe("shopify");
   });
 
   it("fremde Bestellnummer: nichts von der Bestellung wird angehängt, Absender wird nicht als Besitzer behandelt", async () => {
@@ -94,5 +108,33 @@ describe("Shopify-Bestellung (ORDER_SOURCE=shopify)", () => {
     expect(fetchMock).toHaveBeenCalled();
     expect(r.status).toBe("needs_review");
     expect(r.status_reasons).toContain(SHOP_UNAVAILABLE);
+  });
+
+  it("Token: einmal geholt, unter 24 h im Speicher, danach neu; nie im Ergebnis", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-03T08:00:00Z"));
+    const { tokenCalls } = fakeShopify();
+    await shopifyGraphQL("{ shop { name } }");
+    await shopifyGraphQL("{ shop { name } }");
+    expect(tokenCalls.n).toBe(1);
+    expect(TOKEN_MAX_CACHE_S).toBeLessThan(24 * 3600);
+    vi.setSystemTime(new Date(Date.parse("2026-12-03T08:00:00Z") + TOKEN_MAX_CACHE_S * 1000 + 1000));
+    await shopifyGraphQL("{ shop { name } }");
+    expect(tokenCalls.n).toBe(2);
+    vi.useRealTimers();
+    const r = await runAgent(ticket("lena.becker@example.com", "Wo ist meine Bestellung #200101?"));
+    expect(JSON.stringify(r)).not.toContain("fake-token-secret");
+  });
+
+  it("ohne SHOPIFY_*: Demodaten, kein Aufruf bei Shopify", async () => {
+    const { fetchMock } = fakeShopify();
+    for (const k of Object.keys(SHOP_ENV)) delete process.env[k];
+    try {
+      const c = await buildContextAsync(ticket("lena.becker@example.com", "Wo ist meine Bestellung #200101?"));
+      expect(c.order_source).toBe("demo");
+      expect(fetchMock).not.toHaveBeenCalled();
+    } finally {
+      Object.assign(process.env, SHOP_ENV);
+    }
   });
 });

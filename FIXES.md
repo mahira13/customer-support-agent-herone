@@ -650,3 +650,23 @@ Tests (`tests/delete-ticket.test.ts`):
 Tests (`tests/shopify.test.ts`, fake Shopify, no network): matching email, foreign order number, Shopify unreachable.
 
 **Field check on #200101:** order email present, customer name present, customer email present.
+
+## 33. Shopify is the order source whenever it is configured
+
+**Problem:** The dev store was only used with `ORDER_SOURCE=shopify`. With the SHOPIFY_* variables set but no `ORDER_SOURCE`, the email intake still answered from the JSON demo data, and the ticket did not say where its order came from.
+
+**Cause:** The lookup was opt-in (entry 32). The context had no field for its source.
+
+**Fix:**
+- `useShopify()`: on when the three SHOPIFY_* variables are set, unless `ORDER_SOURCE=demo`. Without them: JSON demo data.
+- Eval runs (`run-herone-tests.ts`, `rerun-one.ts`) and vitest set `ORDER_SOURCE=demo`, so test runs stay comparable.
+- Token: cached at most 23 h (`TOKEN_MAX_CACHE_S`), and at most until one minute before Shopify's own expiry. It is server-side only; no file the page loads imports `lib/shopify.ts`.
+- `Context.order_source` ("shopify" or "demo"). The ticket shows the chip "Quelle: Shopify Dev Store", plus "Shop nicht erreichbar" when Shopify did not answer.
+- AI unreachable before the order lookup: the lookup now runs from the same source. Before this, it always used the JSON data.
+- The order-owner email check is unchanged.
+
+Tests (`tests/shopify.test.ts`): the 3 tests from entry 32 pass unchanged in substance. New tests:
+- the token is fetched once, fetched again after 23 h, and never appears in the result
+- without SHOPIFY_* the demo data is used and Shopify is not called
+
+Live check with the current `.env`: #200103 is found from Shopify ("source: shopify"); with `ORDER_SOURCE=demo` the demo data are used.

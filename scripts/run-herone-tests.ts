@@ -18,7 +18,7 @@
 import "./load-env"; // first, so lib/llm.ts sees the variables from .env.local / .env
 process.env.BRAND ||= "herone";
 // The eval sets always use the JSON demo data (data/herone/orders.json), never the Shopify dev store: runs stay comparable.
-delete process.env.ORDER_SOURCE;
+process.env.ORDER_SOURCE = "demo";
 
 import fs from "node:fs";
 import path from "node:path";
