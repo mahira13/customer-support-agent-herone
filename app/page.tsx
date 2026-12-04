@@ -9,6 +9,7 @@ import type { Avoidance, Lever, TestRun } from "@/app/api/inbox/route";
 import { LEVERS } from "@/lib/avoidance";
 import { ISSUE_LABELS } from "@/lib/types";
 import { removedParts } from "@/lib/removed";
+import { stripFrame } from "@/lib/frame";
 import { serviceCost, type CostInputs, type Metrics, type Source } from "@/lib/metrics";
 import { matchesQuery, USERS, type Knowledge, type User } from "@/lib/knowledge-view";
 import type { Fit, GorgiasRow } from "@/lib/gorgias";
@@ -77,13 +78,14 @@ function detailOf<T>(steps: StoredStep[], step: string): T | undefined {
 
 function liveView(t: StoredTicket, model: string): View {
   const triage = detailOf<Triage>(t.steps, "triage");
-  const decision = detailOf<{ reasons: string[] }>(t.steps, "decision");
+  const decision = detailOf<{ reasons: string[]; compliance?: ComplianceResult }>(t.steps, "decision");
   const received = t.steps.find((s) => s.step === "received");
   return {
     id: t.ticket_id, from: t.from_masked, subject: t.subject, body: t.body,
     routing: detailOf<RouteDecision>(t.steps, "routing"), triage,
     context: detailOf<Context>(t.steps, "context"), draft: detailOf<Draft>(t.steps, "draft"),
-    compliance: detailOf<ComplianceResult>(t.steps, "compliance"),
+    // The decision step carries the reply with greeting and signature (set by code after the check).
+    compliance: decision?.compliance ?? detailOf<ComplianceResult>(t.steps, "compliance"),
     status: (t.status as FinalStatus) || "processing", status_reasons: decision?.reasons ?? [],
     model, total_ms: Math.max(0, new Date(t.updated_at).getTime() - new Date(t.received_at).getTime()),
     notProcessed: !triage && t.status !== "processing" ? received?.label_de : undefined,
@@ -181,13 +183,35 @@ function WordListTest({ examples }: { examples: string[] }) {
   );
 }
 
+// ---------- removed by the check ----------
+
+const normWords = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+
+/** What the checks removed, each with a reason if one is known (code check, word list, AI review). Pure. */
+function removedWithReasons(draft: string, c: ComplianceResult): { text: string; reason?: string }[] {
+  // Greeting and signature are set by code after the check: compare the bodies only.
+  const parts = removedParts(stripFrame(draft), stripFrame(c.final_reply_de));
+  const known = [
+    ...(c.guard_removed ?? []).map((g) => ({ quote: g.text, reason: g.reason })),
+    ...c.review.issues.map((x) => ({ quote: x.quote, reason: `${ISSUE_LABELS[x.category as keyof typeof ISSUE_LABELS] ?? x.category}${x.explanation_de ? `: ${x.explanation_de}` : ""}` })),
+  ];
+  const reasonFor = (part: string) => {
+    const p = normWords(part);
+    return known.find((k) => { const q = normWords(k.quote); return q && (p.includes(q) || q.includes(p)); })?.reason;
+  };
+  const out = parts.map((text) => ({ text, reason: reasonFor(text) }));
+  // A facts list removed before the review is not in the AI's draft body comparison when the draft was only that list.
+  for (const g of c.guard_removed ?? []) if (!out.some((o) => normWords(o.text).includes(normWords(g.text)) || normWords(g.text).includes(normWords(o.text)))) out.push({ text: g.text, reason: g.reason });
+  return out;
+}
+
 // ---------- result card ----------
 
 function ResultCard({ v, wordListExamples }: { v: View; wordListExamples: string[] }) {
   if (v.notProcessed) return <div className="card"><p className="muted">{v.notProcessed}. Die KI hat dieses Ticket nicht bearbeitet.</p></div>;
 
   const final = v.compliance?.final_reply_de ?? "";
-  const removed = v.draft && v.compliance ? removedParts(v.draft.reply_de, final) : [];
+  const removed = v.draft && v.compliance ? removedWithReasons(v.draft.reply_de, v.compliance) : [];
   const blocked = v.status === "blocked";
 
   return (
@@ -227,7 +251,7 @@ function ResultCard({ v, wordListExamples }: { v: View; wordListExamples: string
         <section>
           <h3>Von der Prüfung entfernt</h3>
           {removed.length ? (
-            <ul className="removed">{removed.map((r, i) => <li key={i}><s>{r}</s></li>)}</ul>
+            <ul className="removed">{removed.map((r, i) => <li key={i}><s>{r.text}</s>{r.reason && <span className="muted small"> · {r.reason}</span>}</li>)}</ul>
           ) : (
             <p className="muted">Nichts entfernt.</p>
           )}
@@ -297,6 +321,8 @@ function ExamplesTab({ data }: { data: InboxData }) {
   const current = list.find((e) => e.ticket.id === selected) ?? list[0];
 
   return (
+    <>
+    <p className="muted small tab-note">Gespeicherte Ergebnisse aus dem Testset (Demo-Daten). Shopify-Bestellungen live testen unter Ausprobieren.</p>
     <div className="split">
       <aside>
         <div className="filters">
@@ -325,8 +351,12 @@ function ExamplesTab({ data }: { data: InboxData }) {
           : <div className="card"><p className="muted">Für dieses Ticket gibt es noch kein gespeichertes Ergebnis. Starte <code>npm run eval</code>.</p></div>}
       </section>
     </div>
+    </>
   );
 }
+
+/** Sample message for the fill button: a normal order-status question about the test order. */
+const sampleMessage = (orderNumber: string) => `Hallo, wo ist meine Bestellung ${orderNumber}? Ich warte schon ein paar Tage und finde keine Sendungsnummer.`;
 
 function TryTab({ data, onSent }: { data: InboxData; onSent: () => void }) {
   const [email, setEmail] = useState("");
@@ -362,13 +392,19 @@ function TryTab({ data, onSent }: { data: InboxData; onSent: () => void }) {
     <div className="split">
       <aside>
         <div className="card form">
+          {data.test_order && (
+            <div className="test-hint">
+              <p className="muted small">Zum Testen mit Shopify: Bestellung {data.test_order.number} mit {data.test_order.email}.</p>
+              <button type="button" className="btn small" onClick={() => { setEmail(data.test_order!.email); setText(sampleMessage(data.test_order!.number)); }}>
+                Beispiel einfügen
+              </button>
+            </div>
+          )}
           <label>
             Absender-E-Mail
-            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="lena.k@example.com" />
+            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={data.test_order?.email ?? "lena.k@example.com"} />
           </label>
-          {data.test_order ? (
-            <p className="muted small">Zum Testen: Bestellung {data.test_order.number} mit {data.test_order.email}</p>
-          ) : (
+          {data.test_order ? null : (
             <p className="muted small">Erfundene Kundinnen: lena.k@example.com hat #100231, mira.s@example.com hat #100245.</p>
           )}
           <label>

@@ -24,6 +24,16 @@ const CLOSING_INLINE = /\s+((liebe|viele|beste|herzliche)\s+grüße|(best|kind)\
 
 export type Frame = { greeting: string; closing: string };
 
+/** A line that is only a greeting, closing or signature (code replaces these with the fixed frame). */
+export function isFrameLine(line: string): boolean {
+  return GREETING_LINE.test(line) || CLOSING_LINE.test(line) || SIGNATURE_LINE.test(line) || BRAND_LINE.test(line);
+}
+
+/** The text without a greeting at its very start ("Hallo Mira, deine Bestellung …" → "deine Bestellung …"). */
+export function withoutInlineGreeting(text: string): string {
+  return text.replace(GREETING_INLINE, "");
+}
+
 /** Removes every greeting and closing the AI wrote. Returns only the body. */
 export function stripFrame(text: string): string {
   let lines = text.replace(/\r/g, "").split("\n");

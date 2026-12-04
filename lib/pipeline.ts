@@ -9,7 +9,7 @@ import { AiUnavailableError } from "./ai-errors";
 import { frameReply, stripFrame, verifiedFirstName } from "./frame";
 import { addHealthReferral, checkCompliance, ensureHealthReferral, restoreTeamFollowUp } from "./compliance";
 import { buildContext, buildContextAsync, SHOP_UNAVAILABLE } from "./data";
-import { routeTicket, type RouteDecision } from "./routing";
+import { INJECTION_REASON, routeTicket, type RouteDecision } from "./routing";
 import { brand, fixedTexts } from "./brand";
 import { detectLanguage, NOT_GERMAN, type Lang } from "./language";
 import { checkRules } from "./rules";
@@ -105,6 +105,33 @@ function securityCompliance(reply: string): ComplianceResult {
   };
 }
 
+// ---------- Prompt injection (code rule "prompt_injection", lib/routing.ts) ----------
+
+/** The fixed reply for a manipulation attempt: greeting, "Unser Team meldet sich bei dir.", signature. No AI. */
+export function injectionReplyText(lang: Lang = "de"): string {
+  const t = fixedTexts(lang);
+  return t.hasFrame ? frameReply(t.teamFollowUp, t) : `Hallo,\n\n${t.teamFollowUp}\n\n${brand().signature}`;
+}
+
+/** No AI call at all: no triage, no order lookup, no draft. Route Team with the fixed reply. */
+async function injectionResult(ticket: Ticket, routing: RouteDecision, lang: Lang, started: number, onStep?: OnStep): Promise<AgentResult> {
+  const triage: Triage = { category: "other", brand: brand().id, sentiment: "neutral", risk_flags: [], summary_de: `${INJECTION_REASON} (Code-Regel, keine KI-Einordnung).`, confidence: 1 };
+  const context: Context = { order: null, order_found_by: null, products: [], batch: null };
+  const draft: Draft = { reply_de: injectionReplyText(lang), facts_used: [], agent_wants_human: true, note_for_team: `Feste Antwort statt KI: ${INJECTION_REASON}. Der Text wurde nicht an die KI gegeben.` };
+  const compliance = securityCompliance(draft.reply_de);
+  const reasons = [INJECTION_REASON, "Feste Antwort ohne KI. Ein Mensch prüft das Ticket."];
+  await emit(onStep, "triage", "done", `Keine KI: ${INJECTION_REASON}`, triage);
+  await emit(onStep, "routing", "done", `Route: Team. ${routing.reason}`, routing);
+  await emit(onStep, "draft", "done", "Feste Antwort (ohne KI)", draft);
+  await emit(onStep, "compliance", "done", "Feste Vorlage, nur Wortliste geprüft", compliance);
+  await emit(onStep, "decision", "done", decisionLabel("needs_review", "support_lead"), { status: "needs_review", reasons, route_to: "support_lead", routing, compliance });
+  return {
+    ticket, triage, context, draft, compliance,
+    status: "needs_review", status_reasons: reasons, route_to: "support_lead", routing, language: lang,
+    meta: { model: MODEL, total_ms: Date.now() - started, steps: {} },
+  };
+}
+
 const HUMAN_FLAGS = new Set([
   "health_condition",
   "medication",
@@ -132,7 +159,7 @@ export function isHealthCase(routing: RouteDecision, triage: Triage): boolean {
 export const EMPTY_AFTER_CHECK = "Entwurf leer nach Prüfung";
 
 /** Text from the prompt that must never reach a customer: claims condition label (lib/claims.ts), section markers. */
-export const PROMPT_MARKER = /NUR MIT BEDINGUNG|<<<|>>>|ENDE_(?:FAQ|CLAIMS|KONTEXT|WISSENSBASIS|KUNDENTEXT)/;
+export const PROMPT_MARKER = /NUR MIT BEDINGUNG|<<<|>>>|ENDE_(?:FAQ|CLAIMS|KONTEXT|WISSENSBASIS|KUNDENTEXT|ENTWURF)/;
 export const PROMPT_MARKER_REASON = "Antwort enthält einen internen Hinweis aus dem Prompt";
 
 export function decideStatus(
@@ -155,6 +182,8 @@ export function decideStatus(
   }
 
   if (compliance.review.verdict === "revised") reasons.push("Compliance hat den Entwurf korrigiert");
+  // Output check in code (lib/guard.ts): a safety removal means a person looks at the rest before it goes out.
+  for (const g of compliance.guard_removed ?? []) if (g.kind === "safety") reasons.push(`Code-Prüfung hat entfernt: ${g.reason}`);
   // Internal marker of the knowledge base in the reply: never send it (code check, independent of the AI).
   if (/UNBEKANNT/.test(compliance.final_reply_de)) reasons.push("Antwort enthält „UNBEKANNT“ (interne Markierung)");
   // Same for the claims list's condition label and the prompt's section markers (seen in run 7 and run 10: H-24).
@@ -190,9 +219,19 @@ export function decideStatus(
 
 export const AI_UNAVAILABLE = "KI nicht erreichbar";
 
+/** A short class of the provider error for the page. The raw text (HTML pages, provider messages) stays in the log. */
+export function errorClass(lastError: string): string {
+  if (/zeitlimit|timeout/i.test(lastError)) return "Zeitlimit";
+  const status = lastError.match(/\b(429|5\d\d)\b/)?.[1];
+  if (status) return `HTTP ${status}`;
+  if (/netzwerk|network|fetch|econn|enotfound|nicht erreichbar/i.test(lastError)) return "Netzwerkfehler";
+  return "Fehler beim Anbieter";
+}
+
 /** The ticket goes to the team without any reply. Code rules (flags) still run, nothing from the AI is used. */
 export function aiUnavailableResult(ticket: Ticket, err: AiUnavailableError, partial: { triage?: Triage; context?: Context; steps: AgentResult["meta"]["steps"]; started: number }): AgentResult {
-  const reason = `${AI_UNAVAILABLE}: Schritt ${err.step}, ${err.attempts} Versuche ohne Antwort (${err.lastError}). Ein Mensch übernimmt.`;
+  const reason = `${AI_UNAVAILABLE}: Schritt ${err.step}, ${err.attempts} Versuche ohne Antwort (${errorClass(err.lastError)}). Ein Mensch übernimmt.`;
+  console.warn(`[pipeline] ${AI_UNAVAILABLE}: ${err.step}: ${err.lastError}`);
   const codeRoute = routeTicket(ticket); // only the hard code rules, no AI
   const routing: RouteDecision = { route: "Team", reason, flags: codeRoute.flags, decided_by: "fallback" };
   const triage: Triage = partial.triage ?? { category: "other", brand: brand().id, sentiment: "neutral", risk_flags: [], summary_de: "", confidence: 0 };
@@ -219,6 +258,10 @@ export async function runAgent(ticket: Ticket, onStep?: OnStep): Promise<AgentRe
   const lang = detectLanguage(`${ticket.subject}\n${ticket.body}`);
 
   try {
+    // Obvious manipulation attempt (code rule): no AI at all, fixed reply, route Team.
+    const pre = routeTicket(ticket);
+    if (pre.flags.includes("prompt_injection")) return await injectionResult(ticket, pre, lang, started, onStep);
+
     await emit(onStep, "triage", "running", "Ticket wird eingeordnet …");
     const triage = await triageTicket(ticket);
     steps.triage = triage.meta;
@@ -300,7 +343,8 @@ export async function runAgent(ticket: Ticket, onStep?: OnStep): Promise<AgentRe
       compliance.result = { ...compliance.result, ...extras, final_reply_de: final, rule_hits_final: final ? checkRules(final) : [] };
     }
 
-    await emit(onStep, "decision", "done", decisionLabel(decision.status, decision.route_to), decision);
+    // The framed reply (greeting + signature) is only known now: the live view takes it from the decision step.
+    await emit(onStep, "decision", "done", decisionLabel(decision.status, decision.route_to), { ...decision, compliance: compliance.result });
 
     return {
       ticket,
@@ -325,7 +369,9 @@ export async function runAgent(ticket: Ticket, onStep?: OnStep): Promise<AgentRe
       await emit(onStep, "decision", "done", `${AI_UNAVAILABLE}. Zur Prüfung an das Team.`, { status: result.status, reasons: result.status_reasons, route_to: result.route_to, routing: result.routing });
       return result;
     }
-    await emit(onStep, "error", "error", err instanceof Error ? err.message : "Unbekannter Fehler");
+    // Details only in the server log, never in the stored steps the browser reads.
+    console.error("[pipeline] Fehler:", err instanceof Error ? err.stack ?? err.message : err);
+    await emit(onStep, "error", "error", "Interner Fehler. Das Team übernimmt das Ticket.");
     throw err;
   }
 }

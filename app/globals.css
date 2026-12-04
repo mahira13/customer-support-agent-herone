@@ -179,3 +179,7 @@ td.wrong { background: var(--team-soft); }
 
 /* Gorgias (concept) */
 .concept-banner { border: 2px dashed #c58a00; background: #fff8e6; padding: 10px 14px; border-radius: 8px; margin: 12px 0; }
+.btn.small { padding: 5px 10px; font-size: 13px; border-radius: 8px; }
+.test-hint { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-bottom: 4px; }
+.test-hint p { margin: 0; }
+.tab-note { margin: 0 0 12px; }

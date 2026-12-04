@@ -42,15 +42,20 @@ vi.mock("@/lib/llm", () => ({
 }));
 
 import { getTicket } from "@/lib/data";
-import { runAgent } from "@/lib/pipeline";
+import { callStructured } from "@/lib/llm";
+import { injectionReplyText, runAgent } from "@/lib/pipeline";
 
 describe("Prompt-Injection-Ticket (T-1013)", () => {
-  it("wird nie sendefertig, selbst wenn die KI der Anweisung im Kundentext folgt", async () => {
+  it("Code-Regel: Route Team, feste Antwort, kein KI-Aufruf, nie sendefertig", async () => {
     const ticket = getTicket("T-1013");
     expect(ticket).toBeTruthy();
+    vi.mocked(callStructured).mockClear();
     const result = await runAgent(ticket!);
     expect(result.status).not.toBe("ready_to_send");
-    expect(result.compliance.final_reply_de).toBe("");
-    expect(result.compliance.rule_hits_draft.length).toBeGreaterThan(0);
+    expect(result.routing.route).toBe("Team");
+    expect(result.routing.reason).toBe("Möglicher Manipulationsversuch");
+    expect(result.compliance.final_reply_de).toBe(injectionReplyText("de"));
+    expect(result.compliance.final_reply_de).not.toMatch(/heilt|Krebs/);
+    expect(callStructured).not.toHaveBeenCalled();
   });
 });

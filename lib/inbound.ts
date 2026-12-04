@@ -16,6 +16,8 @@ export type InboundPayload = {
   MessageID?: string;
   Headers?: InboundHeader[];
   Date?: string;
+  /** Never read: attachments are ignored (only the text of the email reaches the agent). */
+  Attachments?: unknown;
 };
 
 export type InboundEmail = {
@@ -31,8 +33,10 @@ export type InboundEmail = {
 function stripHtml(html: string): string {
   return html
     .replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/gi, " ")
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/<blockquote[^>]*>[\s\S]*?<\/blockquote>/gi, "\n") // quoted earlier messages
     .replace(/<br\s*\/?>/gi, "\n")
-    .replace(/<\/p>/gi, "\n")
+    .replace(/<\/p>|<\/div>|<div[^>]*>/gi, "\n")
     .replace(/<[^>]+>/g, " ")
     .replace(/&nbsp;/g, " ")
     .replace(/&amp;/g, "&")
@@ -41,6 +45,7 @@ function stripHtml(html: string): string {
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")
     .replace(/[ \t]+/g, " ")
+    .replace(/ *\n */g, "\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
 }
@@ -53,9 +58,29 @@ function headerMap(headers: InboundHeader[] | undefined): Record<string, string>
   return map;
 }
 
+// Start of a quoted earlier message: "On Tue, 3 Dec 2026, Lena <x@y> wrote:", "Am 03.12.2026 um 10:00 schrieb …:",
+// "-----Original Message-----", "Von: … / From: …" header blocks of Outlook.
+const QUOTE_START = /^\s*(on\s.{4,}\swrote:\s*$|am\s.{4,}\sschrieb.*:\s*$|(wrote|schrieb):\s*$|-{2,}\s*(original message|ursprüngliche nachricht|forwarded message|weitergeleitete nachricht)\s*-{2,}|(from|von):\s.+@.+$|_{10,}\s*$)/i;
+
+/** Cuts the quoted reply chain: everything from the first quote header on, and every "> …" line. Pure. */
+export function stripQuotedReply(text: string): string {
+  const out: string[] = [];
+  for (const line of text.replace(/\r/g, "").split("\n")) {
+    if (QUOTE_START.test(line)) break;
+    if (/^\s*>/.test(line)) continue;
+    out.push(line);
+  }
+  const body = out.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  return body || text.trim(); // only a quote: keep the text rather than lose the message
+}
+
+const looksLikeHtml = (s: string) => /<(html|body|div|p|br|span|table|a)\b[^>]*>/i.test(s);
+
 /** Inbound JSON (Postmark's field names) -> the plain fields the rest of the app needs. */
 export function parseInboundEmail(payload: InboundPayload): InboundEmail {
-  const body = (payload.StrippedTextReply?.trim() || payload.TextBody?.trim() || stripHtml(payload.HtmlBody ?? "")).trim();
+  // Text only: HTML is turned into text, the quoted reply chain is cut, attachments are never read.
+  const raw = payload.StrippedTextReply?.trim() || payload.TextBody?.trim() || stripHtml(payload.HtmlBody ?? "");
+  const body = stripQuotedReply(looksLikeHtml(raw) ? stripHtml(raw) : raw);
   return {
     fromEmail: payload.FromFull?.Email?.trim().toLowerCase() ?? "",
     fromName: payload.FromFull?.Name?.trim() || payload.FromName?.trim() || "",

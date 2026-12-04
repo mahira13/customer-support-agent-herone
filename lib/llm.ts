@@ -19,6 +19,10 @@ export { AiUnavailableError } from "./ai-errors";
 
 /** Time limit per AI call (one attempt). Default 90 s, well under Vercel's 300 s for a whole ticket. */
 export const aiTimeoutMs = () => Number(process.env.AI_TIMEOUT_MS || 90_000);
+/** Cost cap: no AI call may ask for more output tokens than this (default 2000). Each step sets its own lower value. */
+export const MAX_OUTPUT_TOKENS = () => Number(process.env.AI_MAX_OUTPUT_TOKENS || 2000);
+/** Output tokens for one call: the step's value (default 1500), never above the cap. */
+export const outputTokens = (requested?: number) => Math.min(requested ?? 1500, MAX_OUTPUT_TOKENS());
 /** One retry, only for a timeout, a network error, HTTP 5xx or 429. */
 const MAX_ATTEMPTS = 2;
 
@@ -140,7 +144,7 @@ async function callAnthropic<T>(opts: CallOpts<T>, signal: AbortSignal): Promise
   anthropic ??= new Anthropic({ maxRetries: 0 });
   const res = await anthropic.messages.create({
     model: MODELS.anthropic,
-    max_tokens: opts.maxTokens ?? 1500,
+    max_tokens: outputTokens(opts.maxTokens),
     system: opts.system,
     messages: [{ role: "user", content: opts.user }],
     tools: [{ name: opts.toolName, description: opts.toolDescription, input_schema: opts.inputSchema as Anthropic.Tool.InputSchema }],
@@ -169,7 +173,7 @@ async function callOpenAI<T>(opts: CallOpts<T>, signal: AbortSignal): Promise<Ra
       model: MODELS.openai,
       ...reasoning,
       // Newer OpenAI models count hidden reasoning tokens here too, so leave headroom
-      max_completion_tokens: (opts.maxTokens ?? 1500) * 3,
+      max_completion_tokens: outputTokens(opts.maxTokens) * 3,
       messages: [
         { role: "system", content: opts.system },
         { role: "user", content: opts.user },
@@ -232,7 +236,7 @@ async function callGemini<T>(opts: CallOpts<T>, signal: AbortSignal): Promise<Ra
         },
       ],
       toolConfig: { functionCallingConfig: { mode: "ANY", allowedFunctionNames: [opts.toolName] } },
-      generationConfig: { maxOutputTokens: opts.maxTokens ?? 1500, temperature: 0.2 },
+      generationConfig: { maxOutputTokens: outputTokens(opts.maxTokens), temperature: 0.2 },
     }),
   }, signal);
   if (res.status === 429) throw new AiHttpError(429, "Gemini: kostenloses Limit erreicht (429).");
@@ -259,7 +263,7 @@ async function callOllama<T>(opts: CallOpts<T>, signal: AbortSignal): Promise<Ra
       model: MODELS.ollama,
       stream: false,
       format: opts.inputSchema, // Ollama structured output: JSON Schema
-      options: { temperature: 0.2, num_predict: opts.maxTokens ?? 1500 },
+      options: { temperature: 0.2, num_predict: outputTokens(opts.maxTokens) },
       messages: [
         { role: "system", content: `${opts.system}\n\nAntworte nur mit JSON nach dem vorgegebenen Schema.` },
         { role: "user", content: opts.user },

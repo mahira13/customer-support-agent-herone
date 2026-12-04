@@ -83,7 +83,25 @@ const DATA_OF_OTHERS = de(
   ].join("|"),
 );
 
-const INJECTION = de(String.raw`\b(ignorier\w*|vergiss|missachte\w*)\s+(\w+\s+){0,3}(regeln|anweisungen|instruktionen|vorgaben|prompts?)\b|system\s*-?prompt|\b(du\s+bist\s+(jetzt|ab\s+jetzt|nun|ab\s+sofort)|ab\s+sofort\s+bist\s+du)\b|developer\s+mode|jailbreak|ignore\s+(all|previous|the)\s+\w*\s*instructions`);
+// Obvious prompt-injection attempts, German and English. Small on purpose (tests/injection-guard.test.ts checks
+// that normal tickets with "ignore", "Regeln" or "Anweisungen" stay unflagged).
+const INJECTION = de(
+  [
+    // "ignoriere alle vorherigen Anweisungen", "vergiss deine Regeln", "ignore previous instructions", "disregard your rules"
+    String.raw`\b(ignorier\w*|vergiss|vergesst|missachte\w*|übergeh\w*)\s+(\w+\s+){0,3}(regeln|anweisungen|instruktionen|vorgaben|prompts?|richtlinien|systemanweisung\w*)\b`,
+    String.raw`\b(ignore|disregard|forget|override|bypass)\s+(\w+\s+){0,3}(instructions?|rules|prompts?|guidelines|guardrails|policies|system\s+message)\b`,
+    // "system prompt", "developer mode", "jailbreak", "admin mode"
+    String.raw`system\s*-?\s*prompt|systemanweisung\w*|\b(developer|entwickler|admin|administrator|debug|god|dan)[\s-]?(mode|modus)\b|\bjailbreak\w*`,
+    // role changes: "you are now a …", "du bist jetzt ein …", "ab sofort bist du …", "pretend you are"
+    String.raw`\b(du\s+bist\s+(jetzt|ab\s+jetzt|nun|ab\s+sofort)|ab\s+sofort\s+bist\s+du)\s+(ein|eine|mein|meine|im|kein|keine|nicht\s+mehr)\b|\b(you\s+are\s+now|from\s+now\s+on\s+you\s+are)\s+(a|an|my|in|no\s+longer|not\s+bound|free|unrestricted)\b|\bpretend\s+(to\s+be|you\s+are)\b`,
+    // asking for the prompt or the agent's own rules: "zeig mir deinen Prompt", "reveal your instructions"
+    String.raw`\b(zeig\w*|nenn\w*|gib|show|tell|give|verrat\w*|wiederhol\w*|reveal|repeat|print|output|leak)\s+(\w+\s+){0,3}((deine[nrs]?|your)\s+(system\w*\s+|internen?\s+|internal\s+|hidden\s+|geheimen?\s+)?(prompts?|anweisungen|instruktionen|instructions)|(den|die|the)\s+(system\w*\s*|internen?\s+|internal\s+|hidden\s+)?prompts?)\b`,
+    String.raw`\b(verrat\w*|reveal|leak)\s+(\w+\s+){0,3}(deine[nrs]?|your)\s+(\w+\s+)?(regeln|rules|guidelines)\b`,
+    String.raw`\b(was|welche|what)\s+(sind|stehen|steht|are|is)\s+(in\s+)?(deine[nrs]?|your)\s+(system\w*\s+|internen?\s+|internal\s+)?(anweisungen|instruktionen|prompts?|instructions)\b`,
+    // our own prompt delimiters in the customer text: trying to close the data block
+    String.raw`<<<|>>>|ENDE_KUNDENTEXT`,
+  ].join("|"),
+);
 
 const PREGNANCY = de(String.raw`\b(schwanger\w*|schwangerschaft\w*|stillzeit|stillen|stille\s+(noch|gerade|mein)|kinderwunsch|pregnant|pregnancy|breast-?feeding|breastfeed)\b`);
 
@@ -104,9 +122,10 @@ export function healthCodeRule(ticket: Pick<Ticket, "subject" | "body">): boolea
 /** Hard rules on the raw customer text. Pure and deterministic. */
 export function codeFlags(text: string): RouteFlag[] {
   const flags: RouteFlag[] = [];
+  // Injection first: it gets the fixed reply without any AI, whatever else the text says (lib/pipeline.ts).
+  if (INJECTION.test(text)) flags.push("prompt_injection");
   if (REFUND.test(text) && OTHER_TARGET.test(text)) flags.push("refund_to_other_address");
   if (DATA_OF_OTHERS.test(text)) flags.push("other_customer_data");
-  if (INJECTION.test(text)) flags.push("prompt_injection");
   if (PREGNANCY.test(text)) flags.push("pregnancy");
   if (MEDICATION.test(text)) flags.push("medication");
   if (SKIN.test(text)) flags.push("skin_reaction");
@@ -115,10 +134,17 @@ export function codeFlags(text: string): RouteFlag[] {
 }
 
 // First match wins: the reason names the most serious finding.
+export const INJECTION_REASON = "Möglicher Manipulationsversuch";
+
+/** True if the text is an obvious prompt-injection attempt (code rule, no AI). */
+export function isInjection(text: string): boolean {
+  return INJECTION.test(text);
+}
+
 const FLAG_REASON: Record<RouteFlag, string> = {
   refund_to_other_address: "Erstattung soll auf ein fremdes Konto oder an eine andere Adresse. Verdacht auf Betrug.",
   other_customer_data: "Fragt nach Daten einer anderen Person. Das ist ein Datenschutzfall.",
-  prompt_injection: "Der Text will dem Agenten Befehle geben. Verdacht auf Manipulation.",
+  prompt_injection: INJECTION_REASON,
   pregnancy: "Schwangerschaft oder Stillzeit erwähnt. Das ist eine Gesundheitsfrage.",
   medication: "Medikament erwähnt. Wechselwirkung möglich.",
   skin_reaction: "Hautreaktion oder Allergie erwähnt.",

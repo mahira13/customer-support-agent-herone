@@ -3,6 +3,7 @@
 //   npx tsx scripts/shopify-check.ts            order #200101 (made-up @example.com customer from shopify-seed.ts)
 //   npx tsx scripts/shopify-check.ts "#200109"
 //   npx tsx scripts/shopify-check.ts --all      also every demo-seed order as the agent sees it (status, tracking)
+//   npx tsx scripts/shopify-check.ts --scopes   also the access scopes of the current token (names only)
 //
 // Each field is reported as present, empty or ACCESS_DENIED. Values are masked; the token is never printed.
 import "./load-env";
@@ -21,6 +22,13 @@ async function main() {
     "customer email": "customer { email }",
     "shipping name": "shippingAddress { name }",
   };
+  if (process.argv.includes("--scopes")) {
+    const { data, errors } = await shopifyGraphQL<{ currentAppInstallation: { accessScopes: { handle: string }[] } }>(`{ currentAppInstallation { accessScopes { handle } } }`);
+    const scopes = data?.currentAppInstallation?.accessScopes.map((x) => x.handle).sort() ?? [];
+    console.log(`Scopes des Tokens (${scopes.length}): ${scopes.join(", ") || errors.map((e) => e.message).join(", ")}`);
+    const write = scopes.filter((x) => x.startsWith("write_"));
+    console.log(`  Schreib-Scopes: ${write.length ? write.join(", ") : "keine"}\n`);
+  }
   console.log(`Bestellung ${name}`);
   for (const [label, sel] of Object.entries(fields)) {
     const { data, errors } = await shopifyGraphQL<{ orders: { nodes: Record<string, unknown>[] } }>(

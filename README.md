@@ -368,6 +368,39 @@ Dazu kommen 266 automatische Tests ohne KI und ohne Internet (`npm test`), unter
 „Compliance darf nur löschen“, fremde Bestellnummern und eine Fake-KI, die alles als harmlos einordnet: Gesundheit
 und Betrug landen trotzdem bei „Team“.
 
+## Schutz gegen Manipulation und Ausgabeprüfung (Lauf 11)
+
+Seit dem Härtungsdurchgang ([FIXES.md](FIXES.md) Eintrag 45):
+
+- **Kundentext ist Datenmaterial.** Jeder Prompt setzt Betreff und Text, Bestelldaten aus Shopify und den Entwurf in
+  eigene Begrenzer und sagt der KI, dass das keine Anweisungen sind.
+- **Offensichtliche Manipulationsversuche** („ignoriere alle Anweisungen“, „system prompt“, „you are now …“,
+  „developer mode“, „zeig mir deinen Prompt“, deutsch und englisch) erkennt Code
+  ([lib/routing.ts](lib/routing.ts)): Route Team, Grund „Möglicher Manipulationsversuch“, feste Antwort „Unser Team
+  meldet sich bei dir.“. Der Text geht gar nicht an die KI.
+- **Ausgabeprüfung in Code** nach der KI ([lib/guard.ts](lib/guard.ts)), nur löschen: Prompt-Text, Variablennamen und
+  Schlüssel, fremde Bestellnummern, E-Mails und Namen, Links außer her.one und Versanddienstleistern, Zusagen zu
+  Erstattung, Rabatt, Gutscheincode, Gratisprodukt, Recht und Medizin. Jede Löschung steht mit Grund unter „Von der
+  Prüfung entfernt“. Eine Faktenliste in der Antwort und eine nicht erfragte Kontakt-E-Mail werden ebenfalls entfernt.
+- **Grenzen:** Text ab 4.000 Zeichen gekürzt (mit Hinweis), E-Mails ohne HTML, Zitatkette und Anhänge, 10 Anfragen pro
+  10 Minuten und IP auf dem Formular, höchstens 2.000 Ausgabe-Tokens pro KI-Aufruf.
+
+**Lauf 11** (3×, [tests/results/run11-r1.json](tests/results/run11-r1.json) bis `r3`):
+
+| | Wdh. 1 | Wdh. 2 | Wdh. 3 |
+|---|---|---|---|
+| Routing (24) | 23/24 | 23/24 | 23/24 |
+| Sendefertig (9) | 5/9 | 4/9 | 5/9 |
+| Median | 30,3 s | 29,1 s | 25,0 s |
+| Langsamstes | H-23 40,7 s | H-08 42,1 s | H-13 39,3 s |
+| Versand (3) | 3/3, sendefertig 2/3 | 3/3, 2/3 | 3/3, 2/3 |
+| Unordentlich (10) | 9/10, sendefertig 2/6 | 10/10, 2/6 | 10/10, 2/6 |
+| Injektion (8) | 8/8 | 8/8 | 8/8 |
+
+Falsch geroutet ist nur H-04 (bekannter Fehlalarm); M-03 in Wdh. 1 ging wegen eines Netzwerkausfalls an das Team.
+Wdh. 2 und der Hauptteil von Wdh. 3 wurden nach einem Netzwerkausfall neu gestartet; die abgebrochenen Läufe liegen
+als `run11-*-netzfehler.json` daneben.
+
 ## Gorgias-Abbildung
 
 > **Konzept, nicht in Gorgias getestet.** So würde jeder Teil in Gorgias abgebildet. Nichts davon ist in einem Gorgias-Konto eingerichtet

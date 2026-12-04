@@ -14,6 +14,9 @@ import type { Ticket } from "./types";
 
 export type IntakeSource = "email" | "web";
 
+/** Appended when a message was longer than the limit (LIVE_BODY_MAX_CHARS, default 4000). */
+export const TRUNCATED_NOTE = "\n\n[… Nachricht gekürzt]";
+
 export type IntakeInput = {
   source: IntakeSource;
   /** Email address for "email", client IP for "web" — used only to mask/hash, never stored raw. */
@@ -30,7 +33,7 @@ export type IntakeInput = {
 // Read on every call (not once at import) so tests can change them.
 function limits() {
   return {
-    bodyMaxChars: Number(process.env.LIVE_BODY_MAX_CHARS || 2000),
+    bodyMaxChars: Number(process.env.LIVE_BODY_MAX_CHARS || 4000),
     daily: Number(process.env.LIVE_DAILY_LIMIT || 60),
     perSenderHour: Number(process.env.LIVE_PER_SENDER_HOUR || 5),
   };
@@ -67,7 +70,8 @@ export async function beginIntake(input: IntakeInput): Promise<BeginResult> {
   // Server time, not the email's Date header: a sender could fake that header
   // to slip past the daily count.
   const received_at = new Date().toISOString();
-  const body = input.body.slice(0, limit.bodyMaxChars);
+  const truncated = input.body.length > limit.bodyMaxChars;
+  const body = truncated ? `${input.body.slice(0, limit.bodyMaxChars)}${TRUNCATED_NOTE}` : input.body;
   const subject = input.subject.slice(0, 300);
 
   if (input.messageId && (await store.hasMessageId(input.messageId))) {
@@ -122,7 +126,7 @@ export async function beginIntake(input: IntakeInput): Promise<BeginResult> {
     return { ticket_id, ticket: null };
   }
 
-  await safeWrite("addStep", () => store.addStep(ticket_id, "received", "done", "Ticket empfangen"));
+  await safeWrite("addStep", () => store.addStep(ticket_id, "received", "done", truncated ? `Ticket empfangen (nach ${limit.bodyMaxChars} Zeichen gekürzt)` : "Ticket empfangen"));
 
   const ticket: Ticket = {
     id: ticket_id,

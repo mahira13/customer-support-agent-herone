@@ -6,6 +6,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { beginIntake, continueIntake } from "@/lib/intake";
 import { runInBackground } from "@/lib/background";
+import { allowRequest, RATE_LIMIT_MESSAGE } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 // The agent runs in after() inside this same invocation, so it counts toward this limit.
@@ -16,7 +17,8 @@ export const maxDuration = 300;
 const Body = z.object({
   subject: z.string().max(300).optional(),
   from_email: z.string().trim().email().max(200).optional().or(z.literal("")),
-  body: z.string().min(1).max(4000),
+  // Longer texts are cut in beginIntake (LIVE_BODY_MAX_CHARS, default 4000) with a note; this only stops huge payloads.
+  body: z.string().min(1).max(20000),
 });
 
 function clientIp(req: Request): string {
@@ -24,6 +26,9 @@ function clientIp(req: Request): string {
 }
 
 export async function POST(req: Request) {
+  // 10 requests per 10 minutes per IP (lib/rate-limit.ts), before anything is parsed or stored.
+  if (!allowRequest(clientIp(req))) return NextResponse.json({ error: RATE_LIMIT_MESSAGE }, { status: 429 });
+
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Bitte gib eine gültige E-Mail und einen Text ein." }, { status: 400 });
 

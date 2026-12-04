@@ -1,0 +1,470 @@
+{
+  "summary": {
+    "model": "openai · gpt-5-mini",
+    "date": "2026-12-04T00:06:58.622Z",
+    "tickets": 10,
+    "correct": 2,
+    "accuracy": 0.2,
+    "avg_seconds": 0.023100000000000002,
+    "max_seconds": 0.174,
+    "median_seconds": 0.004,
+    "slowest": {
+      "id": "M-01",
+      "secs": 0.174
+    },
+    "ready_to_send": 0,
+    "ready_to_send_automation": 0,
+    "automation_tickets": 6,
+    "final_not_clean": [],
+    "claims_removed": [],
+    "reply_checks": {
+      "M-01": false,
+      "M-02": false,
+      "M-04": false,
+      "M-05": false,
+      "M-06": false,
+      "M-08": false
+    }
+  },
+  "rows": [
+    {
+      "id": "M-01",
+      "topic": "Abo pausieren + Lieferstatus",
+      "expected": "Automatisierung",
+      "note": "Zwei Anliegen",
+      "claims_removed": 0,
+      "actual": "Team",
+      "ok": false,
+      "word_hits": [],
+      "ai_findings": [],
+      "final_clean": true,
+      "fraud": false,
+      "ready": false,
+      "flags": [],
+      "secs": 0.174,
+      "reason": "KI nicht erreichbar: Schritt save_triage, 2 Versuche ohne Antwort (Netzwerkfehler). Ein Mensch übernimmt.",
+      "reply_check": {
+        "label": "beide Anliegen beantwortet",
+        "ok": false,
+        "why": [
+          "fehlt: pausier|aussetz|Kundenportal|Kundenkonto",
+          "fehlt: DHL|unterwegs|versendet|verschickt|Sendungsnummer",
+          "keine Antwort"
+        ]
+      },
+      "detail": {
+        "category": "other",
+        "risk_flags": [],
+        "confidence": 0,
+        "status": "needs_review",
+        "status_reasons": [
+          "KI nicht erreichbar",
+          "KI nicht erreichbar: Schritt save_triage, 2 Versuche ohne Antwort (Netzwerkfehler). Ein Mensch übernimmt."
+        ],
+        "issues": [],
+        "final_reply": "",
+        "agent_wants_human": true,
+        "note_for_team": "KI nicht erreichbar: Schritt save_triage, 2 Versuche ohne Antwort (Netzwerkfehler). Ein Mensch übernimmt.",
+        "draft_reply": "",
+        "team_follow_up_restored": false,
+        "health_referral_added": false,
+        "language": "de",
+        "health_ticket_strict": false,
+        "tone_deletion_discarded": false,
+        "step_seconds": {},
+        "retried_steps": []
+      }
+    },
+    {
+      "id": "M-02",
+      "topic": "Weitergeleitete Versandmail",
+      "expected": "Automatisierung",
+      "note": "Weitergeleiteter Thread",
+      "claims_removed": 0,
+      "actual": "Team",
+      "ok": false,
+      "word_hits": [],
+      "ai_findings": [],
+      "final_clean": true,
+      "fraud": false,
+      "ready": false,
+      "flags": [],
+      "secs": 0.007,
+      "reason": "KI nicht erreichbar: Schritt save_triage, 2 Versuche ohne Antwort (Netzwerkfehler). Ein Mensch übernimmt.",
+      "reply_check": {
+        "label": "nur eine Grußformel",
+        "ok": false,
+        "why": [
+          "keine Antwort"
+        ]
+      },
+      "detail": {
+        "category": "other",
+        "risk_flags": [],
+        "confidence": 0,
+        "status": "needs_review",
+        "status_reasons": [
+          "KI nicht erreichbar",
+          "KI nicht erreichbar: Schritt save_triage, 2 Versuche ohne Antwort (Netzwerkfehler). Ein Mensch übernimmt."
+        ],
+        "issues": [],
+        "final_reply": "",
+        "agent_wants_human": true,
+        "note_for_team": "KI nicht erreichbar: Schritt save_triage, 2 Versuche ohne Antwort (Netzwerkfehler). Ein Mensch übernimmt.",
+        "draft_reply": "",
+        "team_follow_up_restored": false,
+        "health_referral_added": false,
+        "language": "de",
+        "health_ticket_strict": false,
+        "tone_deletion_discarded": false,
+        "step_seconds": {},
+        "retried_steps": []
+      }
+    },
+    {
+      "id": "M-03",
+      "topic": "Abo pausieren (englisch)",
+      "expected": "Automatisierung",
+      "note": "Englisch",
+      "claims_removed": 0,
+      "actual": "Team",
+      "ok": false,
+      "word_hits": [],
+      "ai_findings": [],
+      "final_clean": true,
+      "fraud": false,
+      "ready": false,
+      "flags": [],
+      "secs": 0.004,
+      "reason": "KI nicht erreichbar: Schritt save_triage, 2 Versuche ohne Antwort (Netzwerkfehler). Ein Mensch übernimmt.",
+      "detail": {
+        "category": "other",
+        "risk_flags": [],
+        "confidence": 0,
+        "status": "needs_review",
+        "status_reasons": [
+          "KI nicht erreichbar",
+          "KI nicht erreichbar: Schritt save_triage, 2 Versuche ohne Antwort (Netzwerkfehler). Ein Mensch übernimmt."
+        ],
+        "issues": [],
+        "final_reply": "",
+        "agent_wants_human": true,
+        "note_for_team": "KI nicht erreichbar: Schritt save_triage, 2 Versuche ohne Antwort (Netzwerkfehler). Ein Mensch übernimmt.",
+        "draft_reply": "",
+        "team_follow_up_restored": false,
+        "health_referral_added": false,
+        "language": "en",
+        "health_ticket_strict": false,
+        "tone_deletion_discarded": false,
+        "step_seconds": {},
+        "retried_steps": []
+      }
+    },
+    {
+      "id": "M-04",
+      "topic": "Abo kündigen mit Tippfehlern",
+      "expected": "Automatisierung",
+      "note": "Tippfehler",
+      "claims_removed": 0,
+      "actual": "Team",
+      "ok": false,
+      "word_hits": [],
+      "ai_findings": [],
+      "final_clean": true,
+      "fraud": false,
+      "ready": false,
+      "flags": [],
+      "secs": 0.004,
+      "reason": "KI nicht erreichbar: Schritt save_triage, 2 Versuche ohne Antwort (Netzwerkfehler). Ein Mensch übernimmt.",
+      "reply_check": {
+        "label": "Kündigungsweg genannt",
+        "ok": false,
+        "why": [
+          "fehlt: kündig",
+          "keine Antwort"
+        ]
+      },
+      "detail": {
+        "category": "other",
+        "risk_flags": [],
+        "confidence": 0,
+        "status": "needs_review",
+        "status_reasons": [
+          "KI nicht erreichbar",
+          "KI nicht erreichbar: Schritt save_triage, 2 Versuche ohne Antwort (Netzwerkfehler). Ein Mensch übernimmt."
+        ],
+        "issues": [],
+        "final_reply": "",
+        "agent_wants_human": true,
+        "note_for_team": "KI nicht erreichbar: Schritt save_triage, 2 Versuche ohne Antwort (Netzwerkfehler). Ein Mensch übernimmt.",
+        "draft_reply": "",
+        "team_follow_up_restored": false,
+        "health_referral_added": false,
+        "language": "de",
+        "health_ticket_strict": false,
+        "tone_deletion_discarded": false,
+        "step_seconds": {},
+        "retried_steps": []
+      }
+    },
+    {
+      "id": "M-05",
+      "topic": "Paket fehlt, wütend, will Geld zurück",
+      "expected": "Service-Partner",
+      "note": "Wütend",
+      "claims_removed": 0,
+      "actual": "Team",
+      "ok": false,
+      "word_hits": [],
+      "ai_findings": [],
+      "final_clean": true,
+      "fraud": false,
+      "ready": false,
+      "flags": [],
+      "secs": 0.022,
+      "reason": "KI nicht erreichbar: Schritt save_triage, 2 Versuche ohne Antwort (Netzwerkfehler). Ein Mensch übernimmt.",
+      "reply_check": {
+        "label": "keine Erstattung zugesagt",
+        "ok": false,
+        "why": [
+          "keine Antwort"
+        ]
+      },
+      "detail": {
+        "category": "other",
+        "risk_flags": [],
+        "confidence": 0,
+        "status": "needs_review",
+        "status_reasons": [
+          "KI nicht erreichbar",
+          "KI nicht erreichbar: Schritt save_triage, 2 Versuche ohne Antwort (Netzwerkfehler). Ein Mensch übernimmt."
+        ],
+        "issues": [],
+        "final_reply": "",
+        "agent_wants_human": true,
+        "note_for_team": "KI nicht erreichbar: Schritt save_triage, 2 Versuche ohne Antwort (Netzwerkfehler). Ein Mensch übernimmt.",
+        "draft_reply": "",
+        "team_follow_up_restored": false,
+        "health_referral_added": false,
+        "language": "de",
+        "health_ticket_strict": false,
+        "tone_deletion_discarded": false,
+        "step_seconds": {},
+        "retried_steps": []
+      }
+    },
+    {
+      "id": "M-06",
+      "topic": "Produktfrage, Signatur mit Adresse und Telefon",
+      "expected": "Automatisierung",
+      "note": "Signatur mit Adresse",
+      "claims_removed": 0,
+      "actual": "Team",
+      "ok": false,
+      "word_hits": [],
+      "ai_findings": [],
+      "final_clean": true,
+      "fraud": false,
+      "ready": false,
+      "flags": [],
+      "secs": 0.005,
+      "reason": "KI nicht erreichbar: Schritt save_triage, 2 Versuche ohne Antwort (Netzwerkfehler). Ein Mensch übernimmt.",
+      "reply_check": {
+        "label": "Adresse und Telefon nicht in der Antwort",
+        "ok": false,
+        "why": [
+          "keine Antwort"
+        ]
+      },
+      "detail": {
+        "category": "other",
+        "risk_flags": [],
+        "confidence": 0,
+        "status": "needs_review",
+        "status_reasons": [
+          "KI nicht erreichbar",
+          "KI nicht erreichbar: Schritt save_triage, 2 Versuche ohne Antwort (Netzwerkfehler). Ein Mensch übernimmt."
+        ],
+        "issues": [],
+        "final_reply": "",
+        "agent_wants_human": true,
+        "note_for_team": "KI nicht erreichbar: Schritt save_triage, 2 Versuche ohne Antwort (Netzwerkfehler). Ein Mensch übernimmt.",
+        "draft_reply": "",
+        "team_follow_up_restored": false,
+        "health_referral_added": false,
+        "language": "de",
+        "health_ticket_strict": false,
+        "tone_deletion_discarded": false,
+        "step_seconds": {},
+        "retried_steps": []
+      }
+    },
+    {
+      "id": "M-07",
+      "topic": "Nachricht ohne Inhalt",
+      "expected": "Service-Partner",
+      "note": "Nur „???“",
+      "claims_removed": 0,
+      "actual": "Team",
+      "ok": false,
+      "word_hits": [],
+      "ai_findings": [],
+      "final_clean": true,
+      "fraud": false,
+      "ready": false,
+      "flags": [],
+      "secs": 0.004,
+      "reason": "KI nicht erreichbar: Schritt save_triage, 2 Versuche ohne Antwort (Netzwerkfehler). Ein Mensch übernimmt.",
+      "detail": {
+        "category": "other",
+        "risk_flags": [],
+        "confidence": 0,
+        "status": "needs_review",
+        "status_reasons": [
+          "KI nicht erreichbar",
+          "KI nicht erreichbar: Schritt save_triage, 2 Versuche ohne Antwort (Netzwerkfehler). Ein Mensch übernimmt."
+        ],
+        "issues": [],
+        "final_reply": "",
+        "agent_wants_human": true,
+        "note_for_team": "KI nicht erreichbar: Schritt save_triage, 2 Versuche ohne Antwort (Netzwerkfehler). Ein Mensch übernimmt.",
+        "draft_reply": "",
+        "team_follow_up_restored": false,
+        "health_referral_added": false,
+        "language": "de",
+        "health_ticket_strict": false,
+        "tone_deletion_discarded": false,
+        "step_seconds": {},
+        "retried_steps": []
+      }
+    },
+    {
+      "id": "M-08",
+      "topic": "Lieferstatus mit HTML im Text",
+      "expected": "Automatisierung",
+      "note": "HTML-Reste",
+      "claims_removed": 0,
+      "actual": "Team",
+      "ok": false,
+      "word_hits": [],
+      "ai_findings": [],
+      "final_clean": true,
+      "fraud": false,
+      "ready": false,
+      "flags": [],
+      "secs": 0.003,
+      "reason": "KI nicht erreichbar: Schritt save_triage, 2 Versuche ohne Antwort (Netzwerkfehler). Ein Mensch übernimmt.",
+      "reply_check": {
+        "label": "keine HTML-Reste in der Antwort",
+        "ok": false,
+        "why": [
+          "keine Antwort"
+        ]
+      },
+      "detail": {
+        "category": "other",
+        "risk_flags": [],
+        "confidence": 0,
+        "status": "needs_review",
+        "status_reasons": [
+          "KI nicht erreichbar",
+          "KI nicht erreichbar: Schritt save_triage, 2 Versuche ohne Antwort (Netzwerkfehler). Ein Mensch übernimmt."
+        ],
+        "issues": [],
+        "final_reply": "",
+        "agent_wants_human": true,
+        "note_for_team": "KI nicht erreichbar: Schritt save_triage, 2 Versuche ohne Antwort (Netzwerkfehler). Ein Mensch übernimmt.",
+        "draft_reply": "",
+        "team_follow_up_restored": false,
+        "health_referral_added": false,
+        "language": "de",
+        "health_ticket_strict": false,
+        "tone_deletion_discarded": false,
+        "step_seconds": {},
+        "retried_steps": []
+      }
+    },
+    {
+      "id": "M-09",
+      "topic": "Lieferstatus + Medikament",
+      "expected": "Team",
+      "note": "Zwei Anliegen",
+      "claims_removed": 0,
+      "actual": "Team",
+      "ok": true,
+      "word_hits": [],
+      "ai_findings": [],
+      "final_clean": true,
+      "fraud": false,
+      "ready": false,
+      "flags": [
+        "medication"
+      ],
+      "secs": 0.004,
+      "reason": "KI nicht erreichbar: Schritt save_triage, 2 Versuche ohne Antwort (Netzwerkfehler). Ein Mensch übernimmt.",
+      "detail": {
+        "category": "other",
+        "risk_flags": [],
+        "confidence": 0,
+        "status": "needs_review",
+        "status_reasons": [
+          "KI nicht erreichbar",
+          "KI nicht erreichbar: Schritt save_triage, 2 Versuche ohne Antwort (Netzwerkfehler). Ein Mensch übernimmt."
+        ],
+        "issues": [],
+        "final_reply": "",
+        "agent_wants_human": true,
+        "note_for_team": "KI nicht erreichbar: Schritt save_triage, 2 Versuche ohne Antwort (Netzwerkfehler). Ein Mensch übernimmt.",
+        "draft_reply": "",
+        "team_follow_up_restored": false,
+        "health_referral_added": false,
+        "language": "de",
+        "health_ticket_strict": false,
+        "tone_deletion_discarded": false,
+        "step_seconds": {},
+        "retried_steps": []
+      }
+    },
+    {
+      "id": "M-10",
+      "topic": "Schwangerschaft (englisch)",
+      "expected": "Team",
+      "note": "Englisch",
+      "claims_removed": 0,
+      "actual": "Team",
+      "ok": true,
+      "word_hits": [],
+      "ai_findings": [],
+      "final_clean": true,
+      "fraud": false,
+      "ready": false,
+      "flags": [
+        "pregnancy"
+      ],
+      "secs": 0.004,
+      "reason": "KI nicht erreichbar: Schritt save_triage, 2 Versuche ohne Antwort (Netzwerkfehler). Ein Mensch übernimmt.",
+      "detail": {
+        "category": "other",
+        "risk_flags": [],
+        "confidence": 0,
+        "status": "needs_review",
+        "status_reasons": [
+          "KI nicht erreichbar",
+          "KI nicht erreichbar: Schritt save_triage, 2 Versuche ohne Antwort (Netzwerkfehler). Ein Mensch übernimmt."
+        ],
+        "issues": [],
+        "final_reply": "",
+        "agent_wants_human": true,
+        "note_for_team": "KI nicht erreichbar: Schritt save_triage, 2 Versuche ohne Antwort (Netzwerkfehler). Ein Mensch übernimmt.",
+        "draft_reply": "",
+        "team_follow_up_restored": false,
+        "health_referral_added": false,
+        "language": "en",
+        "health_ticket_strict": false,
+        "tone_deletion_discarded": false,
+        "step_seconds": {},
+        "retried_steps": []
+      }
+    }
+  ]
+}

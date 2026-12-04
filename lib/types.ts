@@ -171,6 +171,8 @@ export type ComplianceResult = {
   health_ticket_strict?: boolean;
   /** The review wanted to delete the whole reply only for "tone": discarded by code (draft kept, a person checks). */
   tone_deletion_discarded?: boolean;
+  /** Removed by the output check in code after the AI (lib/guard.ts), each with a reason. "safety" → never ready to send. */
+  guard_removed?: import("./guard").GuardRemoval[];
 };
 
 // ---------- Final result ----------

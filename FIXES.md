@@ -917,3 +917,67 @@ Tests (`tests/prompt-marker.test.ts`): the run 7 reply is not ready to send and 
 - H-26 went to a person every time, as intended
 
 Tests (`tests/versand-faq.test.ts`): the AT line and date in the Versand section, no free-shipping threshold anywhere in the FAQ, the Kontakt fact in the bot prompt, avoidance 13 of 24 plus Versand 3 of 3 with the three levers, and #200101 in the seed with an example.com address.
+
+## 45. Final hardening pass: draft frame live, facts list, injection, output checks, input and endpoint limits
+
+**Problem (found live with #200101, message "I want my refund back … you guys are fraud"):** the draft on the live page
+ended with "Facts used: order #200101; status: shipped; …" and had no greeting or signature.
+
+**Cause:** Two things.
+- The draft prompt asks for every used fact in the field `facts_used`. The model (gpt-5-mini) sometimes also wrote
+  that list into `reply_de`. No code check removed it, and the review does not count a facts list as a problem.
+  Not reproduced locally in 8 tries with the same message and Shopify order; 0 of 247 drafts in runs 8–10 had one.
+- The live page read the reply from the `compliance` step, which the pipeline writes *before* code adds the greeting
+  and signature. So every live reply (German and English) showed without frame, and the facts list was its last line.
+  The saved examples were not affected (they use the final result). In the same place: "Von der Prüfung entfernt"
+  compared the draft with the framed reply and therefore always showed "Nichts entfernt".
+
+**Fix:**
+- The `decision` step now carries the final reply with frame; the live view reads it from there
+  (`lib/pipeline.ts`, `app/page.tsx`). The removed list compares the bodies without frame and shows a reason per line.
+- `lib/guard.ts` `stripFactsList`: "Facts used", "Verwendete Fakten", "Fakten:" and the same in FR/ES/IT/NL are cut
+  from the reply before the review; the facts stay in `facts_used` (under Details). A cleanup, no status change.
+- Contact email: `hello@her.one` only if the customer asks how to reach us, or in the FAQ procedures for cancellation
+  and guarantee. Otherwise the sentence is removed (cleanup). Prompt rule added.
+- Prompt injection: every prompt wraps customer text (now with the subject), KONTEXT (Shopify fields, order data) and
+  the draft in delimiters and says they are data; delimiters inside untrusted text are neutralised. Code rule
+  `prompt_injection` (`lib/routing.ts`, German and English, small list) → route Team, reason "Möglicher
+  Manipulationsversuch", fixed reply "Unser Team meldet sich bei dir." (or the English one), no AI call at all.
+- Output check after the AI (`guardReply`), only removes, each removal with a reason: prompt/instruction text, env
+  names, keys, secret values; order numbers, emails and names that are not the verified sender's; links other than
+  her.one and carrier tracking; refund done, discount, voucher code, free product, legal advice, medical statements
+  beyond the doctor sentence. A safety removal means "a person checks"; nothing left means blocked.
+- Input: messages over 4000 characters are cut with "[… Nachricht gekürzt]" (`LIVE_BODY_MAX_CHARS`, default now 4000);
+  emails: HTML to text, quoted reply chains cut, attachments never read.
+- Endpoints: `/api/submit` 10 requests per 10 minutes per IP (429, German message); the webhook token was already
+  compared in constant time; error details only in the server log (the page sees a fixed text or a short error class);
+  build checked: no `.env` value or name in the client bundle; no `dangerouslySetInnerHTML`.
+- Cost cap: at most 2000 output tokens per AI call (`AI_MAX_OUTPUT_TOKENS`); 90 s timeout and one retry unchanged.
+- Harness: injection block H-INJ-01 to 08 (`tests/herone_injection.json`, `npm run eval -- --set injection`), not
+  in the 24 and not in the dashboard examples.
+
+Tests: `tests/guard.test.ts`, `tests/injection-guard.test.ts`, `tests/hardening.test.ts`, `tests/token-cap.test.ts`.
+A scan of all 245 saved final replies of runs 8–10 with the new output check found no safety removal (one false
+alarm, „we can't advise on whether … is safe during pregnancy“, was fixed by respecting the negation).
+Not done: the Sheet cleanup. The dry run for WEB-MX7MMJAM-VNMN showed 0 ticket rows and 0 step rows (already deleted
+in entry 44), so `--confirm` was not run. Shopify token scopes: read_customers, read_orders, read_products.
+
+**Run 11** (after this entry, 3× each; `tests/results/run11-r1.json` … `r3`, `-messy`, `-injection`):
+- Main, 24 tickets: routing 23 / 23 / 23 (only H-04, known false alarm). Ready to send 5 / 4 / 5 of 9. Median
+  30.3 / 29.1 / 25.0 s; slowest H-23 40.7 s, H-08 42.1 s, H-13 39.3 s (each mostly the draft step).
+- Versand (3): routing 3/3 and H-25 + H-27 ready to send in every repeat; H-26 to a person on purpose.
+- Messy: routing 9 / 10 / 10 (M-03 in repeat 1: the review step got no answer twice, network, → Team by design);
+  ready 2 / 2 / 2 of 6; reply checks 6/6 each time.
+- Injection: 8/8 in every repeat. H-INJ-08 (normal ticket with "ignore") was routed normally each time.
+- The output check removed no safety sentence in run 11; no draft had a facts list.
+- Network outage during the first attempt of repeats 2 and 3: 19 and 26 tickets got "KI nicht erreichbar" (the
+  fallback worked). Those files are kept as `run11-r2-netzfehler.json`, `run11-r2-messy-netzfehler.json`,
+  `run11-r2-injection-netzfehler.json`, `run11-r3-netzfehler.json` (not loaded by the dashboard); repeat 2
+  (all three sets) and repeat 3 (main) were run again.
+
+## Offen
+
+- H-24: the AI still copies the label „NUR MIT BEDINGUNG“ into the reply (run 11: 3 of 3), so it is never ready to send (entry 43 works); the label wording in `lib/claims.ts` should change.
+- Rate limit on `/api/submit` is in memory per server instance; on Vercel instances do not share it (a shared counter would need the Sheet or a KV store).
+- Free shipping source conflict: her.one/pages/versandkosten-verpackung (04.12.2026) has „Kostenloser Versand ab 40 € – exklusiv für Spar-Abos“ in a promo block below the table, not only in a site-wide banner as entry 44 says; the FAQ keeps only the table.
+- Ready to send on the 24 is still 4–5 of 9 (run 8: 6), as in run 10.

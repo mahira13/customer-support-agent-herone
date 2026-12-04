@@ -5,7 +5,7 @@ vi.mock("@/lib/llm", () => ({
   aiConfigured: () => true,
   MODEL: "fake · test-model",
   callStructured: vi.fn(async (opts: { user: string }) => {
-    const draft = opts.user.split("ANTWORTENTWURF:\n")[1].split("\n\nAUTOMATISCHE WORTLISTE")[0].split("\n\nTREFFER DER")[0];
+    const draft = opts.user.split("<<<ENTWURF>>>\n")[1].split("\n<<<ENDE_ENTWURF>>>")[0];
     return { data: { verdict: "pass", issues: [], revised_reply_de: draft }, meta: { ms: 1 } };
   }),
 }));

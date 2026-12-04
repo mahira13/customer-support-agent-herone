@@ -9,7 +9,7 @@ vi.mock("@/lib/llm", () => ({
   }),
 }));
 
-import { beginIntake } from "@/lib/intake";
+import { beginIntake, TRUNCATED_NOTE } from "@/lib/intake";
 import { getStore, resetStore } from "@/lib/store";
 
 const ENV_KEYS = ["ENABLE_LIVE", "LIVE_DAILY_LIMIT", "LIVE_PER_SENDER_HOUR", "SHEET_API_URL", "SHEET_API_SECRET"] as const;
@@ -74,11 +74,12 @@ describe("Limits (beginIntake mit MemoryStore)", () => {
     expect(results.filter((r) => r.ticket !== null)).toHaveLength(5);
   });
 
-  it("kürzt den Text auf 2.000 Zeichen und speichert nur die maskierte Adresse", async () => {
+  it("kürzt den Text auf 4.000 Zeichen mit Hinweis und speichert nur die maskierte Adresse", async () => {
     const r = await beginIntake({ ...mail("jana.becker@firma.de", 1), body: "x".repeat(5000) });
-    expect(r.ticket!.body).toHaveLength(2000);
+    expect(r.ticket!.body).toBe("x".repeat(4000) + TRUNCATED_NOTE);
     const [stored] = await getStore().listRecent(1);
-    expect(stored.body).toHaveLength(2000);
+    expect(stored.body).toBe("x".repeat(4000) + TRUNCATED_NOTE);
+    expect(stored.steps.at(-1)?.label_de ?? "").toMatch(/gekürzt/);
     expect(stored.from_masked).toBe("j***@firma.de");
     expect(JSON.stringify(stored)).not.toContain("jana.becker");
   });
